@@ -1,0 +1,13 @@
+.cb-roulette-admin { display:grid; gap:10px; padding:14px; margin-bottom:12px; border:1px solid #b37846; border-radius:14px; }
+.cb-roulette-admin h3,.cb-roulette-admin p { margin:0; }
+.cb-roulette-admin p:empty { display:none; }
+.cb-roulette-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.cb-roulette-toolbar > div { margin-right:auto; }
+.cb-roulette-settings,.cb-roulette-admin fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:8px; margin:0 0 8px; }
+.cb-roulette-admin fieldset { border:1px solid #a68a76; border-radius:9px; padding:8px 10px 10px; }
+.cb-roulette-admin label { display:grid; gap:4px; font-size:14px; align-content:center; }
+.cb-roulette-admin input:not([type=checkbox]),.cb-roulette-admin select { min-width:0;width:100%;min-height:41px;border:1px solid #a68a76;border-radius:7px;padding:5px 8px;color:inherit;background:transparent;font:inherit; }
+.cb-roulette-admin select option { color:#242020; background:#fff; }
+.cb-roulette-admin .cb-roulette-check { display:flex;align-items:center;gap:7px; }
+.cb-roulette-editor-actions [data-total] { margin-left:auto; }
+.cb-roulette-editor-actions [data-valid=false] { color:#bf5537; }
