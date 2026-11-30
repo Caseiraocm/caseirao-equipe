@@ -1,19 +1,135 @@
-/* Apenas a Central ADM recebe as preferências; impressão e outras áreas não usam estas regras. */
 @media screen {
-body.teamApp .proAdmin.ca-custom,body.teamApp .proAdmin.ca-custom :is(.proMain,#admContent,.admWorkspaceMain){background:var(--ca-background)!important;color:var(--ca-background-ink)!important}
-body.teamApp .proAdmin.ca-custom :is(.proSidebar,.proSidebarHead,.proSidebarFoot){background:var(--ca-menu)!important;color:var(--ca-menu-ink)!important}
-body.teamApp .proAdmin.ca-custom :is(.proNavButton,.proNavLabel,.proSidebarHead b,.proSidebarFoot b,.proSidebarFoot small){color:var(--ca-menu-ink)!important}
-body.teamApp .proAdmin.ca-custom :is(.primary,#proManualOrder,.proNavButton.active,.statusNext){background:var(--ca-accent)!important;color:var(--ca-accent-ink)!important;border-color:var(--ca-accent)!important}
-body.teamApp .proAdmin.ca-custom :is(.statusNext span,.statusNext b,.proNavButton.active b,.proNavButton.active span){color:var(--ca-accent-ink)!important;-webkit-text-fill-color:var(--ca-accent-ink)!important}
-body.teamApp .proAdmin.ca-custom :is(.proMetrics article,.metric,.paymentMetric,.slaCard,.restaurantTableCard,.orderDetailed[data-premium-tone],.orderDetailed[data-premium-tone]>.orderSummary,.orderDetailed[data-premium-tone] .orderBody){background:var(--ca-panel)!important;color:var(--ca-panel-ink)!important}
-body.teamApp .proAdmin.ca-custom :is(.orderDetailed .summaryCustomer b,.orderDetailed .summaryCustomer span,.orderDetailed .summaryRight,.proMetrics article b,.proMetrics article small,.proMetrics article em){color:var(--ca-panel-ink)!important;-webkit-text-fill-color:var(--ca-panel-ink)!important}
-body.teamApp .proAdmin.ca-custom .kanbanColumn{background:var(--ca-column)!important;color:var(--ca-column-ink)!important}
-body.teamApp .proAdmin.ca-custom .kanbanColumn>header{color:var(--ca-column-ink)!important}
-body.teamApp .proAdmin.ca-custom .premiumQuick>.premiumWhatsApp{background:var(--ca-whatsapp)!important;color:var(--ca-whatsapp-ink)!important;border-color:var(--ca-whatsapp)!important}
-body.teamApp .proAdmin.ca-custom .premiumQuick>.premiumPrint{background:var(--ca-bluetooth)!important;color:var(--ca-bluetooth-ink)!important;border-color:var(--ca-bluetooth)!important}
+  .ca-scope[data-ca-colors~="background"], .ca-scope[data-ca-colors~="background"] :is(.proMain,#admContent,.admWorkspaceMain) {
+    background:var(--ca-background)!important; color:var(--ca-background-ink)!important;
+  }
+  .ca-scope[data-ca-colors~="header"] .proHeader {
+    background:var(--ca-header)!important; color:var(--ca-header-ink)!important;
+  }
+  .ca-scope[data-ca-colors~="header"] :is(.proMenu,.proBrand,.proBrand b,.proBrand em,.proHeaderSection) {
+    color:var(--ca-header-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="menu"] :is(.proSidebar,.proSidebarHead,.proSidebarFoot) {
+    background:var(--ca-menu)!important; color:var(--ca-menu-ink)!important;
+  }
+  .ca-scope[data-ca-colors~="menu"] :is(.proNavButton,.proNavButton b,.proNavButton span,.proNavLabel,.proSidebarHead b,.proSidebarFoot b,.proSidebarFoot small) {
+    color:var(--ca-menu-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="secondary"] :is(button:not(.primary,.danger,.premiumPrint,.premiumWhatsApp,.proNavButton,.statusNext,.proBackdrop),a[role="button"]:not(.primary,.danger)) {
+    background:var(--ca-secondary)!important; color:var(--ca-secondary-ink)!important;
+    border-color:currentColor!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="accent"] :is(.primary,#proManualOrder,.proNavButton.active,.statusNext,.proFilters button.on) {
+    background:var(--ca-accent)!important; color:var(--ca-accent-ink)!important; border-color:var(--ca-accent)!important;
+  }
+  .ca-scope[data-ca-colors~="accent"] :is(.statusNext span,.statusNext b,.proNavButton.active b,.proNavButton.active span) {
+    color:var(--ca-accent-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="danger"] :is(button.danger,.closeNow,[data-st="cancelado"],#cancelTable) {
+    background:var(--ca-danger)!important; color:var(--ca-danger-ink)!important; border-color:var(--ca-danger)!important;
+  }
+  .ca-scope[data-ca-colors~="panel"] :is(.proMetrics article,.metric,.paymentMetric,.slaCard,.restaurantTableCard,.orderDetailed[data-premium-tone],.orderDetailed[data-premium-tone]>.orderSummary,.orderDetailed[data-premium-tone] .orderBody) {
+    background:var(--ca-panel)!important; color:var(--ca-panel-ink)!important;
+  }
+  .ca-scope[data-ca-colors~="panel"] :is(.orderDetailed .summaryCustomer b,.orderDetailed .summaryCustomer span,.orderDetailed .summaryRight,.proMetrics article b,.proMetrics article small,.proMetrics article em) {
+    color:var(--ca-panel-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="column"] .kanbanColumn {
+    background:var(--ca-column)!important; color:var(--ca-column-ink)!important;
+  }
+  body.teamApp .ca-scope[data-ca-colors~="column"] .kanbanColumn>header :is(b,small) {
+    color:var(--ca-column-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-colors~="whatsapp"] .premiumQuick>.premiumWhatsApp {
+    background:var(--ca-whatsapp)!important; color:var(--ca-whatsapp-ink)!important; border-color:var(--ca-whatsapp)!important;
+  }
+  .ca-scope[data-ca-colors~="bluetooth"] .premiumQuick>.premiumPrint {
+    background:var(--ca-bluetooth)!important; color:var(--ca-bluetooth-ink)!important; border-color:var(--ca-bluetooth)!important;
+  }
+  body.teamApp .ca-scope .ca-button-color.ca-button-color {
+    background:var(--ca-button)!important; color:var(--ca-button-ink)!important; border-color:var(--ca-button)!important;
+    -webkit-text-fill-color:var(--ca-button-ink)!important;
+  }
+  body.teamApp .ca-scope .ca-button-color.ca-button-color > :is(b,span:not(.supportBadge):not(.ca-filter-count)) {
+    color:var(--ca-button-ink)!important; -webkit-text-fill-color:var(--ca-button-ink)!important;
+  }
+  .ca-scope .proMetrics article.ca-metric-color.ca-metric-color {background:var(--ca-metric)!important}
+  .ca-scope .proMetrics article.ca-metric-color.ca-metric-color :is(b,small,em) {
+    color:var(--ca-metric-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .ca-scope[data-ca-radius="6"] {--ca-card-radius:6px}
+  .ca-scope[data-ca-radius="12"] {--ca-card-radius:12px}
+  .ca-scope[data-ca-radius="20"] {--ca-card-radius:20px}
+  body.teamApp .ca-scope[data-ca-radius]:not([data-ca-radius=""]) :is(.proMetrics article,.orderDetailed,.orderDetailed>.orderSummary,.restaurantTableCard,.metric,.paymentMetric,.slaCard) {
+    border-radius:var(--ca-card-radius)!important;
+  }
+  .ca-scope[data-ca-density="compacta"] .orderDetailed>.orderSummary {padding:8px!important;gap:6px!important}
+  .ca-scope[data-ca-density="confortavel"] .orderDetailed>.orderSummary {padding:16px!important;gap:12px!important}
+  .ca-scope[data-ca-colors~="background"] :is(.proPageTitle h1,.proPageTitle small,.proToolbar h1) {
+    color:var(--ca-background-ink)!important; -webkit-text-fill-color:currentColor!important;
+  }
+  .proBrand .ca-brand-custom em {display:none}
 }
-body.teamApp .ca-settings{background:#fff;color:#23303e;border:1px solid #dce3ea;border-radius:18px;padding:24px;max-width:1160px;margin:0 auto}
-.ca-settings *{box-sizing:border-box}.ca-settings h2{font-size:26px;margin:6px 0 10px}.ca-settings p{line-height:1.6}.ca-settings header p{color:#526275;margin:0 0 22px}.ca-eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#80601c}
-.ca-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(240px,1fr);gap:28px}.ca-presets,.ca-actions{display:flex;flex-wrap:wrap;gap:8px}.ca-settings button{min-height:44px;border:1px solid #cbd5df;border-radius:10px;background:#f5f7fa;color:#23303e;padding:10px 14px;font:700 13px system-ui;cursor:pointer}.ca-settings button:focus-visible,.ca-settings input:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.ca-fields{margin-top:16px;display:grid;gap:6px}.ca-field{display:grid;grid-template-columns:1fr 45px 72px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f4;font:600 13px system-ui}.ca-field input{width:44px;height:38px;padding:2px;background:white;border:1px solid #cbd5df;border-radius:8px;cursor:pointer}.ca-field output{font:12px ui-monospace,monospace;color:#526275}
-.ca-preview{border:1px solid #dce3ea;border-radius:14px;overflow:hidden;font:14px system-ui}.ca-preview-menu{padding:20px;background:var(--ca-menu);color:var(--ca-menu-ink);font-weight:800}.ca-preview-menu small{display:block;margin-top:8px;font-weight:400}.ca-preview-main{padding:20px;background:var(--ca-background);color:var(--ca-background-ink)}.ca-preview-column{padding:12px;margin-top:16px;border-radius:12px;background:var(--ca-column)}.ca-preview-card{padding:18px;border-radius:10px;background:var(--ca-panel);color:var(--ca-panel-ink)}.ca-preview-card p{font-size:13px}.ca-settings .ca-preview-accent{background:var(--ca-accent);color:var(--ca-accent-ink);border:0;width:100%;pointer-events:none}.ca-preview-actions{display:flex;gap:8px;margin-top:10px}.ca-preview-actions span{flex:1;padding:10px 4px;text-align:center;border-radius:8px;font-size:11px;font-weight:700;background:var(--ca-whatsapp);color:var(--ca-whatsapp-ink)}.ca-preview-actions span+span{background:var(--ca-bluetooth);color:var(--ca-bluetooth-ink)}.ca-note{font-size:12px;color:#526275}.ca-actions{margin-top:24px;border-top:1px solid #edf0f4;padding-top:20px}.ca-settings #caSave{background:#23303e;color:#fff;border-color:#23303e}.ca-settings #caMessage{font-size:13px;font-weight:700;margin-bottom:0}
-@media(max-width:760px){body.teamApp .ca-settings{padding:16px}.ca-layout{grid-template-columns:1fr;gap:18px}.ca-actions button{flex:1 1 160px}.ca-field{grid-template-columns:1fr 44px 66px;gap:6px}}
+
+body.teamApp .ca-settings {
+  color:#172337; background:#fff; border:1px solid #d8e0e9; border-radius:18px;
+  padding:clamp(14px,3vw,28px); max-width:1160px; margin:0 auto;
+}
+.ca-settings * {box-sizing:border-box}
+.ca-settings > header p {margin:0 0 14px;color:#44566b}
+.ca-tabs,.ca-actions,.ca-presets {display:flex;flex-wrap:wrap;gap:8px}
+.ca-tabs {border-bottom:1px solid #d8e0e9;padding-bottom:16px;margin-bottom:18px}
+body.teamApp .ca-settings.ca-settings button {
+  min-height:44px; border:1px solid #c6d1de!important; border-radius:9px;
+  background:#f4f7fb!important; color:#172337!important; -webkit-text-fill-color:currentColor!important;
+  padding:8px 13px;font:700 0.875rem system-ui;cursor:pointer;
+}
+body.teamApp .ca-settings.ca-settings button[aria-pressed="true"],body.teamApp .ca-settings.ca-settings #caSave {
+  background:#143e4a!important; color:#fff!important; border-color:#143e4a!important;
+}
+body.teamApp .ca-settings.ca-settings button:disabled {opacity:.45;cursor:default}
+.ca-settings :is(button,input,select):focus-visible {outline:3px solid #2563eb;outline-offset:2px}
+.ca-layout {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(235px,1fr);gap:24px;align-items:start}
+.ca-layout aside {position:sticky;top:10px;align-self:start}
+.ca-layout aside h2 {font-size:1rem;margin:0 0 10px}
+.ca-controls #caFields,.ca-palette {display:grid;gap:10px}
+.ca-settings fieldset {margin:0;min-width:0;padding:10px;border:1px solid #d8e0e9;border-radius:10px}
+.ca-settings legend {color:#24374c;font-size:.9rem;font-weight:750;padding:0 5px}
+.ca-text {display:grid;gap:5px;min-width:0;font:650 .875rem system-ui;color:#23354a}
+.ca-text input,.ca-text select {
+  width:100%; min-width:0; min-height:42px; padding:7px 9px; color:#172337; background:#fff;
+  border:1px solid #b9c8d8;border-radius:8px;font:400 1rem system-ui;
+}
+.ca-text input::placeholder {color:#546578;opacity:1}
+.ca-menu-row,.ca-action-row,.ca-palette>div {display:grid;align-items:end;gap:7px;padding:8px 0;border-bottom:1px solid #eef1f5}
+.ca-menu-row,.ca-action-row {grid-template-columns:minmax(0,1fr) auto auto}
+.ca-palette>div {grid-template-columns:minmax(0,1fr) auto}
+.ca-color {display:flex;align-items:center;gap:7px;min-width:0;font:650 .875rem system-ui}
+.ca-palette .ca-color {justify-content:space-between}
+.ca-action-row .ca-color span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ca-color input {flex:none;width:42px;height:44px;padding:3px;background:#fff;border:1px solid #b9c8d8;border-radius:8px;cursor:pointer}
+.ca-preview {overflow:hidden;border:1px solid #d8e0e9;border-radius:14px;font:0.875rem system-ui;overflow-wrap:anywhere}
+.ca-preview-header {display:flex;gap:10px;justify-content:space-between;padding:12px;background:var(--ca-header);color:var(--ca-header-ink)}
+.ca-preview-menu {padding:12px;background:var(--ca-menu);color:var(--ca-menu-ink)}
+.ca-preview-menu small,.ca-preview-owner {display:block;margin-top:6px}
+.ca-preview-main {padding:13px;background:var(--ca-background);color:var(--ca-background-ink)}
+.ca-preview-column {padding:9px;margin-top:9px;border-radius:10px;background:var(--ca-column)}
+.ca-preview-column-title {display:block;margin:0 0 6px;color:var(--ca-column-ink)}
+.ca-preview-card {padding:13px;border-radius:var(--ca-preview-radius);background:var(--ca-panel);color:var(--ca-panel-ink)}
+.ca-preview[data-ca-density="compacta"] .ca-preview-card {padding:8px}
+.ca-preview[data-ca-density="confortavel"] .ca-preview-card {padding:19px}
+.ca-preview-metric,.ca-preview-accent,.ca-preview-actions>span {
+  display:block;padding:8px;margin-top:8px;border-radius:8px;text-align:center;font-weight:700;
+}
+.ca-preview-metric {background:var(--ca-metric,var(--ca-secondary));color:var(--ca-metric-ink,var(--ca-secondary-ink))}
+.ca-preview-accent {background:var(--ca-example,var(--ca-accent));color:var(--ca-example-ink,var(--ca-accent-ink))}
+.ca-preview-actions {display:flex;flex-wrap:wrap;gap:6px}
+.ca-preview-actions>span {flex:1;background:var(--ca-whatsapp);color:var(--ca-whatsapp-ink)}
+.ca-preview-actions>span+span {background:var(--ca-bluetooth);color:var(--ca-bluetooth-ink)}
+.ca-actions {margin-top:20px;padding-top:15px;border-top:1px solid #d8e0e9}
+.ca-note {font-size:.875rem;color:#44566b}
+#caMessage {font-size:.875rem;font-weight:700;margin-bottom:0}
+@media(max-width:720px) {
+  .ca-layout {grid-template-columns:1fr}
+  .ca-layout aside {position:static;grid-row:1}
+  .ca-settings .ca-actions button {flex:1 1 145px}
+}
