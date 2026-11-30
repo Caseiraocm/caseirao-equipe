@@ -159,7 +159,7 @@ body.teamApp .driverDashboard {
 
 .driverDashboardNav {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-bottom: 1px solid var(--driver-border);
 }
 
@@ -188,6 +188,19 @@ body.teamApp .driverDashboard {
 
 .driverDashboardNav span { color: var(--driver-gold); font-weight: 800; }
 .driverDashboardList { display: grid; }
+
+.driverPreviewList { list-style: none; margin: 0; padding: 0; }
+.driverDeliveryPreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--driver-border);
+}
+.driverDeliveryPreview small { display: block; color: var(--driver-muted); }
+.driverDeliveryPreview > span { text-align: right; font-size: 13px; }
+.driverCancelledOrders .driverDeliveryPreview > span { color: #9e302b; }
 
 body.teamApp .driverDashboard .driverQueueOrder {
   margin: 0;
