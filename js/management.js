@@ -237,12 +237,6 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
 
 /* Pedido de balcão com adicionais vinculados ao produto. */
 (() => {
-  const adminCallBase=adminCall;
-  adminCall=async function(action='snapshot',payload={},allowRetry=true){
-    if(action==='create_manual_order'&&payload?.type==='counter')payload={...payload,customer:{...(payload.customer||{}),phone:''}};
-    return adminCallBase(action,payload,allowRetry);
-  };
-
   function allowedManualAddons(productId){
     const links=admin?.product_addons||data.product_addons||[];
     const allowed=new Set(links.filter(link=>String(link.product_id)===String(productId)).map(link=>String(link.addon_id)));
@@ -354,9 +348,7 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
     }
     function syncType(){
       const isCounter=manualType==='counter',isDelivery=manualType==='delivery';
-      $('#manualPhoneField').hidden=isCounter;
-      $('#manualNameField').classList.toggle('manualFullField',isCounter);
-      $('#mPhone').disabled=isCounter;
+      $('#manualPhoneField label').textContent=isCounter?'WhatsApp (opcional no balcão)':'WhatsApp';
       $('#manualAddress').hidden=!isDelivery;
       $('#manualTotalLabel').textContent=isDelivery?'Total dos itens':'Total estimado';
     }
@@ -420,6 +412,7 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
       addonSelections.set(id,selected);drawBasket();
     });
     const button=$('#saveManual'),errorBox=$('#manualOrderError');
+    let pendingOrder=null;
     button.onclick=async()=>{
       if(button.disabled)return;
       errorBox.hidden=true;
@@ -444,7 +437,8 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
         if(manualType!=='counter'&&!validPhone(phone))throw new Error('Informe um telefone válido com DDD.');
         if(!items.length)throw new Error('Adicione pelo menos um item.');
         const payment=$('#mPayment').value;
-        const payload={customer:{name,phone:manualType==='counter'?'':phone},type:manualType,payment,
+        if(phone&&!validPhone(phone))throw new Error('Confira o WhatsApp com DDD.');
+        const payload={customer:{name,phone},type:manualType,payment,change_use:Boolean(phone),
           change_for:payment==='Dinheiro'?$('#mChange').value.trim():'',coupon_code:'',
           notes:$('#mNotes').value.trim(),items,source:'manual'};
         if(manualType==='delivery'){
@@ -452,9 +446,11 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
           if(!street||!number||!neighborhood)throw new Error('Preencha rua, número e bairro.');
           payload.address={street,number,neighborhood_id:neighborhood,complement:$('#mComplement').value.trim(),reference:$('#mReference').value.trim()};
         }
+        const fingerprint=JSON.stringify(payload);
+        if(pendingOrder?.fingerprint!==fingerprint)pendingOrder={fingerprint,id:crypto.randomUUID()};
         button.disabled=true;
         button.textContent='Criando…';
-        made=await adminCall('create_manual_order',payload);
+        made=await adminCall('create_manual_order',{...payload,client_request_id:pendingOrder.id});
       }catch(error){
         errorBox.textContent=error.message||String(error);
         errorBox.hidden=false;
@@ -474,7 +470,10 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
         }
       }catch(error){console.warn('Caseirão: pedido criado, atualização da Central pendente.',error);}
       if(workspace.isConnected){adminTab='pedidos';renderAdmin();}
-      showAppToast(refreshed?`Pedido #${made.order_number} criado com sucesso.`:`Pedido #${made.order_number} criado. Atualize a Central se ele ainda não aparecer.`,'ok');
+      const credit=Number(made.change_credit_cents||0);
+      showAppToast(credit>0
+        ? `Pedido #${made.order_number} · Crédito de troco ${fmt(credit/100)} · A pagar ${fmt(made.total)}`
+        : refreshed?`Pedido #${made.order_number} criado com sucesso.`:`Pedido #${made.order_number} criado. Atualize a Central se ele ainda não aparecer.`,'ok');
     };
   };
 })();
