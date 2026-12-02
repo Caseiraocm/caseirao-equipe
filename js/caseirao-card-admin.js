@@ -51,7 +51,6 @@
   async function draw(box){
     box.innerHTML=`<section class="admCardCaseirao">
       <div class="admCardActions admCardToolbar">
-        <button type="button" class="secondary" data-card-manage>Cartões e compras</button>
         <button type="button" class="secondary" data-card-requests>Solicitações</button>
         <button type="button" class="secondary" data-card-messages>Mensagens WhatsApp</button>
         <button type="button" class="secondary" data-card-simulator>Simular taxa</button>
@@ -59,7 +58,7 @@
       </div>
       <div class="admCardWorkspace">
         <section class="admCardPanel admCardClients" aria-labelledby="admCardClientsTitle">
-          <h2 id="admCardClientsTitle">Clientes</h2>
+          <div class="admCardClientsHead"><h2 id="admCardClientsTitle">Clientes</h2><span data-card-client-count></span></div>
           <input type="search" class="in admCardSearch" aria-label="Buscar por nome ou telefone" placeholder="Buscar por nome ou telefone">
           <div class="admCardClientList" data-card-clients><p role="status">Consultando cartões…</p></div>
         </section>
@@ -114,11 +113,7 @@
     const search=root.querySelector('.admCardSearch');
     const detail=root.querySelector('[data-card-detail]');
     const toolbar=root.querySelector('.admCardToolbar');
-    const title=box.closest('.proAdmin')?.querySelector('.proPageTitle');
-    if(title){
-      title.querySelector('.admCardToolbar')?.remove();
-      title.append(toolbar);
-    }
+    const clientCount=root.querySelector('[data-card-client-count]');
     const dialog=root.querySelector('[data-card-dialog]');
     const form=root.querySelector('[data-card-approve]');
     const close=dialog.querySelector('[data-card-close]');
@@ -126,7 +121,6 @@
     const applicationDetails=dialog.querySelector('[data-application-details]');
     const approve=form.querySelector('button');
     const release=toolbar.querySelector('[data-card-release]');
-    const manage=toolbar.querySelector('[data-card-manage]');
     const simulate=toolbar.querySelector('[data-card-simulator]');
     const requestsButton=toolbar.querySelector('[data-card-requests]');
     const requestsDialog=root.querySelector('[data-card-request-dialog]');
@@ -178,7 +172,6 @@
     let accounts=[];
     let detailRequest=0;
 
-    manage.onclick=()=>search.focus();
     simulate.onclick=()=>{
       toolbar.remove();
       simulator();
@@ -286,6 +279,7 @@
       const searchesPhone=digits&&/^[+()\d\s.-]+$/.test(query);
       const visible=accounts.filter(account=>searchKey(account.name).includes(query)
         ||(searchesPhone&&phoneDigits(account.phone).includes(digits)));
+      clientCount.textContent=visible.length+' '+(visible.length===1?'cliente':'clientes');
       clients.innerHTML=visible.length?visible.map(account=>{
         const initials=String(account.name||'').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toLocaleUpperCase('pt-BR');
         return `<button type="button" data-card-client="${esc(account.id)}" aria-pressed="${String(account.id)===selected}">
@@ -298,6 +292,7 @@
         selected=button.dataset.cardClient;
         reflectSelection();
         loadDetail();
+        if(matchMedia('(max-width: 690px)').matches)detail.scrollIntoView({block:'start'});
       });
     }
 
@@ -385,20 +380,37 @@
   function renderDetail(detail,account,charges,refresh,templates){
     const active=charges.filter(c=>!c.cancelled_at&&!c.payment_id);
     const balance=active.reduce((sum,c)=>sum+c.principal+c.interest,0);
-    const invoices=Array.from(new Set(active.map(c=>c.due_date))).sort();
+    const invoiceAmounts=new Map();
+    for(const charge of active){
+      const amount=(invoiceAmounts.get(charge.due_date)||0)+charge.principal+charge.interest;
+      invoiceAmounts.set(charge.due_date,amount);
+    }
+    const invoices=[...invoiceAmounts.keys()].sort();
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const recent=[...charges].sort((first,second)=>String(second.purchased_at||'').localeCompare(String(first.purchased_at||'')));
     detail.innerHTML=`
       <header class="admCardIdentity">
         <h2>${esc(account.name)}</h2>
-        <span class="admCardBadge ${account.active?'is-active':'is-closed'}">${account.active?'Cartão ativo':'Cartão bloqueado'}</span>
-        ${invoices.some(day=>day<today)?'<span class="admCardBadge is-overdue">Fatura vencida</span>':''}
+        <div class="admCardIdentityState">
+          <span class="admCardBadge ${account.active?'is-active':'is-closed'}">${account.active?'Cartão ativo':'Cartão bloqueado'}</span>
+          ${invoices.some(day=>day<today)?'<span class="admCardBadge is-overdue">Fatura vencida</span>':''}
+        </div>
       </header>
       <dl class="admCardSummary admCardBalances">
-        <div><dt>Limite disponível</dt><dd>${money(Math.max(0,account.credit_limit-balance))}</dd><small>Limite total ${money(account.credit_limit)}</small></div>
-        <div><dt>Valor em aberto</dt><dd>${money(balance)}</dd></div>
+        <div><dt>Limite disponível</dt><dd>${money(Math.max(0,account.credit_limit-balance))}</dd></div>
+        <div><dt>Em aberto no vencimento</dt><dd>${money(balance)}</dd></div>
+        <div><dt>Limite total</dt><dd>${money(account.credit_limit)}</dd></div>
       </dl>
       ${account.active?`<div class="admCardActions">${messageLink('welcome',account.phone,account.name,{limite:money(account.credit_limit)},templates,'Enviar boas-vindas')}</div>`:''}
+      <section class="admCardInvoices">
+        <h3>Faturas em aberto</h3>
+        <div class="admCardInvoiceList">${invoices.map(due=>`
+          <button type="button" class="secondary" data-card-invoice="${esc(due)}">
+            <span><span class="admCardInvoiceStatus ${due<today?'is-overdue':''}">${due<today?'Vencida':'Vencimento'}</span><b>${esc(date(due))}</b></span>
+            <strong>${money(invoiceAmounts.get(due))}</strong>
+          </button>`).join('')||'<p>Nenhuma fatura em aberto.</p>'}</div>
+        <div data-card-settlement></div>
+      </section>
       <section class="admCardPurchases">
         <h3>Compras recentes</h3>
         <div class="admCardTable"><table>
@@ -421,11 +433,6 @@
               <td><span class="admCardBadge ${tone}">${state}</span>${confirmation?`<div class="admCardPurchaseAction">${confirmation}</div>`:''}</td></tr>`;
           }).join('')||'<tr><td colspan="4">Nenhuma compra registrada.</td></tr>'}</tbody>
         </table></div>
-      </section>
-      <section class="admCardInvoices">
-        <h3>Faturas em aberto</h3>
-        <div class="admCardActions">${invoices.map(due=>`<button type="button" class="secondary" data-card-invoice="${esc(due)}">${due<today?'Vencida · ':''}${esc(date(due))}</button>`).join('')||'<p>Nenhuma fatura em aberto.</p>'}</div>
-        <div data-card-settlement></div>
       </section>
       <details class="admCardPanel admCardAccountSettings">
         <summary>Gerenciar cartão</summary>
