@@ -130,8 +130,20 @@ body.teamApp .admCardRequests article {
 body.teamApp .admCardRequests article small { display: block; margin-top: 4px; }
 body.teamApp .admCardRequests article .admCardActions { margin: 0; }
 
-body.teamApp .admCardApplicationDetails p { margin: 0 0 6px; }
-body.teamApp .admCardApplicationDetails:not([hidden]) { margin-bottom: 12px; }
+body.teamApp .admCardRequestFilter { display: grid; gap: 4px; max-width: 210px; }
+body.teamApp details.admCardApplicationDetails { flex-basis: 100%; }
+body.teamApp .admCardApplicationDetails summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+body.teamApp .admCardApplicationDetails dl {
+  display: grid;
+  gap: 8px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #c6c6c6);
+  border-radius: 10px;
+}
+body.teamApp .admCardApplicationDetails dt { font-size: .875rem; }
+body.teamApp .admCardApplicationDetails dd { margin: 3px 0 0; font-weight: 700; overflow-wrap: anywhere; }
 
 body.teamApp [data-messages-form] textarea { width: 100%; resize: vertical; }
 body.teamApp .admCardPurchaseAction { margin-top: 8px; }
