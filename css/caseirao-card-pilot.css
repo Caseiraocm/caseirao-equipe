@@ -117,3 +117,27 @@ body.teamApp .admCardSummary dd { margin:4px 0; font-weight:700; overflow-wrap:a
 body.teamApp .admCardTable { overflow:auto; }
 body.teamApp .admCardTable table { width:100%; border-collapse:collapse; }
 body.teamApp .admCardTable :is(td,th) { padding:8px; text-align:left; border-bottom:1px solid #dbe2eb; }
+
+body.teamApp .admCardRequests article {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line, #c6c6c6);
+}
+body.teamApp .admCardRequests article small { display: block; margin-top: 4px; }
+body.teamApp .admCardRequests article .admCardActions { margin: 0; }
+
+body.teamApp .admCardApplicationDetails p { margin: 0 0 6px; }
+body.teamApp .admCardApplicationDetails:not([hidden]) { margin-bottom: 12px; }
+
+body.teamApp [data-messages-form] textarea { width: 100%; resize: vertical; }
+body.teamApp .admCardPurchaseAction { margin-top: 8px; }
+body.teamApp .admCardCaseirao a.secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  text-decoration: none;
+}
