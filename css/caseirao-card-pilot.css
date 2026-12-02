@@ -141,3 +141,160 @@ body.teamApp .admCardCaseirao a.secondary {
   min-height: 36px;
   text-decoration: none;
 }
+
+/* Área administrativa do Cartão Caseirão. */
+body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .proMain {
+  background: #f7f5f1 !important;
+}
+body.teamApp .admCardCaseirao {
+  --card-admin-ink: #242225;
+  --card-admin-muted: #514a45;
+  --card-admin-line: #e4dcd3;
+  --card-admin-tint: #fbf2e8;
+  --card-admin-accent: #783c25;
+  max-width: 1260px;
+  margin-inline: auto;
+}
+body.teamApp .admCardCaseirao .admCardToolbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 0 0 14px;
+  gap: 8px;
+}
+body.teamApp .admCardCaseirao :is(.admCardToolbar button, .admCardDialog button, .admCardInvoiceList button) {
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 10px;
+  border: 1px solid #b8a99b !important;
+  border-radius: 9px;
+  background: #fff !important;
+  color: var(--card-admin-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.teamApp .admCardCaseirao :is(.admCardToolbar, .admCardDialog) button.primary {
+  background: #272529 !important;
+  color: #fff !important;
+  border-color: #272529 !important;
+}
+body.teamApp .admCardCaseirao :is(.admCardToolbar, .admCardDialog) button.primary:disabled {
+  background: #ebe6df !important;
+  color: var(--card-admin-muted) !important;
+  border-color: #b8a99b !important;
+  opacity: 1;
+}
+body.teamApp .admCardCaseirao .admCardWorkspace { align-items: start; }
+body.teamApp .admCardCaseirao .admCardWorkspace > .admCardPanel {
+  border-color: var(--card-admin-line);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #3f27170b;
+}
+.admCardClientsHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+.admCardClientsHead h2 { margin: 0; }
+.admCardClientsHead span { color: #62524b; font-weight: 650; font-size: 12px; white-space: nowrap; }
+body.teamApp .admCardCaseirao .admCardSearch {
+  background: #fff !important;
+  border-color: #ab9f96 !important;
+}
+body.teamApp .admCardCaseirao .admCardSearch::placeholder { color: var(--card-admin-muted) !important; }
+body.teamApp .admCardCaseirao .admCardClientList > button[aria-pressed="true"] {
+  background: var(--card-admin-tint);
+  border-color: #d6b8a3;
+  color: #582b1c;
+}
+body.teamApp .admCardCaseirao .admCardAvatar { background: #f1ece7; color: #604337; }
+body.teamApp .admCardCaseirao [data-card-client][aria-pressed="true"] .admCardAvatar { background: #ebd4c5; }
+.admCardIdentityState { display: flex; flex-wrap: wrap; gap: 5px; }
+body.teamApp .admCardCaseirao .admCardIdentity { justify-content: space-between; gap: 8px 14px; }
+body.teamApp .admCardCaseirao .admCardBalances {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin: 13px 0;
+}
+body.teamApp .admCardCaseirao .admCardBalances > div {
+  min-width: 0;
+  padding: 11px 12px;
+  border-color: var(--card-admin-line);
+  background: #faf7f3;
+  border-radius: 11px;
+}
+body.teamApp .admCardCaseirao .admCardBalances > div:first-child {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg,#342f32,#242225 70%);
+  border-color: #3e3739;
+}
+body.teamApp .admCardCaseirao .admCardBalances dt { color: var(--card-admin-muted) !important; }
+body.teamApp .admCardCaseirao .admCardBalances dd { color: var(--card-admin-ink) !important; }
+body.teamApp .admCardCaseirao .admCardBalances > div:first-child dt { color: #f6e4d0 !important; }
+body.teamApp .admCardCaseirao .admCardBalances > div:first-child dd {
+  color: #fff4de !important;
+  font-size: clamp(23px, 4.5vw, 32px);
+}
+.admCardInvoiceList { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 190px),1fr)); gap: 8px; }
+body.teamApp .admCardCaseirao .admCardInvoiceList button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.admCardInvoiceList button b, .admCardInvoiceStatus { display: block; }
+.admCardInvoiceStatus { font-size: 11px; color: #61544e; margin-bottom: 3px; }
+.admCardInvoiceStatus.is-overdue { color: #862e29; font-weight: 800; }
+.admCardInvoiceList button strong { flex-shrink: 0; color: #62361f; }
+.admCardInvoices, .admCardPurchases { margin-block: 17px; }
+body.teamApp .admCardCaseirao .admCardPurchases th { background: #f5eee7; color: var(--card-admin-ink); }
+body.teamApp .admCardCaseirao :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #8b482c;
+  outline-offset: 2px;
+}
+
+@media (max-width: 690px) {
+  body.teamApp .admCardCaseirao .admCardToolbar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.teamApp .admCardCaseirao .admCardClientList { max-height: min(23dvh, 226px); }
+}
+@media (max-width: 670px) {
+  body.teamApp .proAdmin.proCaseiraoHeader[data-pro-section="cartao_caseirao"] {
+    grid-template-rows: 72px minmax(0,1fr) !important;
+  }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] > .proHeader {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto auto auto;
+    grid-template-rows: 1fr 1fr;
+    height: 72px !important;
+    min-height: 72px !important;
+    column-gap: 6px !important;
+    row-gap: 0 !important;
+    padding-block: 6px !important;
+  }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] .proHeader .proBrand {
+    grid-area: 1 / 2;
+    align-self: end;
+    overflow: hidden;
+  }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] .proHeader .proBrand b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] .proBrand svg { display: none; }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] .proHeader .proHeaderStatus {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin: 3px 0 0;
+    gap: 4px;
+    font-size: 10px !important;
+  }
+  body.teamApp .proCaseiraoHeader[data-pro-section="cartao_caseirao"] .proHeader :is(.proMenu,#proSupport,#proSchedules,#proRefresh) {
+    grid-row: 1 / -1;
+  }
+}
+@media (max-width: 430px) {
+  body.teamApp .admCardCaseirao .admCardDialog form { grid-template-columns: minmax(0,1fr); }
+}

@@ -1201,13 +1201,7 @@ body.teamApp .proAdmin.ca-orders-page .orderDetailed .statusAdvancedOptions>summ
   body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .proPageTitle small { display: none !important; }
   body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .proPageTitle h1 { margin: 0 !important; }
 
-  body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .admCardToolbar {
-    display: flex;
-    gap: 8px;
-    margin: 0;
-  }
-
-  body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] :is(.admCardToolbar button, .admCardSimulatorBack) {
+  body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .admCardSimulatorBack {
     width: auto !important;
     min-height: 44px;
     margin: 0;
@@ -1220,14 +1214,6 @@ body.teamApp .proAdmin.ca-orders-page .orderDetailed .statusAdvancedOptions>summ
     box-shadow: none !important;
   }
 
-  body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .admCardToolbar [data-card-release] {
-    border-color: #07383b !important;
-    background: #07383b !important;
-    color: #fff !important;
-    -webkit-text-fill-color: #fff !important;
-  }
-
-  body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .admCardCaseirao { max-width: none; }
   body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .admCardSimulatorBack { margin-bottom: 12px; }
 
   .admCardWorkspace {
