@@ -276,9 +276,13 @@
       for (const [key, label] of entries) {
         updateText(menu.querySelector('[data-pro-tab="' + key + '"] b'), saved.menu[key] || label);
       }
-      const actual = [...menu.querySelectorAll('[data-pro-tab]')].map(button => button.dataset.proTab);
-      if (order.some((key, index) => actual[index] !== key)) {
-        for (const key of order) menu.append(menu.querySelector('[data-pro-tab="' + key + '"]'));
+      const buttons = new Map([...menu.querySelectorAll('[data-pro-tab]')]
+        .map(button => [button.dataset.proTab, button])
+        .filter(([key]) => order.includes(key)));
+      const actual = [...buttons.keys()];
+      const desired = order.filter(key => buttons.has(key));
+      if (desired.some((key, index) => actual[index] !== key)) {
+        for (const key of desired) menu.append(buttons.get(key));
       }
     }
     const renderedTab = root.dataset.proSection;
