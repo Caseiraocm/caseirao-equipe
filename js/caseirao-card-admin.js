@@ -56,6 +56,7 @@
         <button type="button" class="secondary" data-card-simulator>Simular taxa</button>
         <button type="button" class="primary" data-card-release>+ Liberar cartão</button>
       </div>
+      <section class="admCardPanel" data-daily-panel><h2>Liberação de compras de hoje</h2><p>Carregando configuração…</p></section>
       <div class="admCardWorkspace">
         <section class="admCardPanel admCardClients" aria-labelledby="admCardClientsTitle">
           <div class="admCardClientsHead"><h2 id="admCardClientsTitle">Clientes</h2><span data-card-client-count></span></div>
@@ -351,6 +352,24 @@
       const result=await call('accounts');
       if(!root.isConnected)return;
       accounts=result.accounts;
+      const daily=root.querySelector('[data-daily-panel]');
+      async function dailyDraw(){
+        try{
+          const state=await call('daily_rules');
+          const rule=state.rule||{mode:'auto',max_customers:8,allowed:[]};
+          daily.innerHTML=`<h2>Liberação de compras de hoje · ${esc(date(state.day))}</h2>
+          <p>${state.used.length} clientes já compraram. ${state.rule?'Regra ativa.':'Sem regra salva hoje: compras seguem normalmente.'}</p>
+          <form data-daily-form><label>Modo<select class="in" name="mode"><option value="auto">Automático</option><option value="manual">Manual</option><option value="off">Suspender compras</option></select></label>
+          <label>Máximo de clientes distintos<input class="in" type="number" name="max" min="0" max="10000" required value="${rule.max_customers}"></label>
+          <div data-daily-list style="max-height:260px;overflow:auto;margin:12px 0">${accounts.filter(a=>a.active).map(a=>`<label style="display:flex;gap:10px;align-items:center;padding:8px"><input type="checkbox" name="allowed" value="${esc(a.id)}" ${rule.allowed.includes(a.id)?'checked':''}>${esc(a.name)} ${state.used.includes(a.id)?' · Já comprou':''}</label>`).join('')}</div>
+          <button class="primary" type="submit">Salvar liberação de hoje</button><p role="status" data-daily-status></p></form>`;
+          const form=daily.querySelector('form');form.elements.mode.value=rule.mode;
+          const sync=()=>{daily.querySelector('[data-daily-list]').hidden=form.elements.mode.value!=='manual';};form.elements.mode.onchange=sync;sync();
+          form.onsubmit=async e=>{e.preventDefault();const status=daily.querySelector('[data-daily-status]');const btn=form.querySelector('button');btn.disabled=true;try{await call('save_daily_rules',{mode:form.elements.mode.value,max_customers:Number(form.elements.max.value),allowed:[...form.querySelectorAll('input[name=allowed]:checked')].map(x=>x.value)});await dailyDraw();daily.querySelector('[data-daily-status]').textContent='Configuração salva.';}catch(err){status.textContent=err.message;}finally{btn.disabled=false;}};
+        }catch(err){daily.textContent='Não foi possível consultar a liberação diária: '+err.message;}
+      }
+      dailyDraw();
+
       selected=String((accounts.find(account=>String(account.id)===selected)||accounts[0])?.id??'');
       release.disabled=false;
       renderClients();
