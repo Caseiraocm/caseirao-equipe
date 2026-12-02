@@ -32,10 +32,28 @@
   const phoneDigits=value=>String(value??'').replace(/\D/g,'');
   const shortDate=value=>value?new Date(value).toLocaleDateString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit'}):'—';
 
+  const messageModels={
+    pending:{label:'Cartão em análise',fields:['nome'],text:'Oi, {nome}! Recebemos sua solicitação do Cartão Caseirão. Ela está em análise. Assim que tivermos uma resposta, você pode conferir em Meu Cartão Caseirão no cardápio.'},
+    approved:{label:'Cartão aprovado',fields:['nome','limite','link'],text:'Oi, {nome}! Seu Cartão Caseirão foi aprovado com limite inicial de {limite}. Aqui está seu link privado de acesso: {link}'},
+    welcome:{label:'Boas-vindas',fields:['nome','limite'],text:'Oi, {nome}! Boas-vindas ao Cartão Caseirão. Seu limite é de {limite}. Se tiver dúvidas, é só falar com a gente por aqui.'},
+    purchase:{label:'Compra aprovada',fields:['nome','pedido','valor','vencimento'],text:'Oi, {nome}! Sua compra {pedido} no Cartão Caseirão foi aprovada. O valor é de {valor} e você tem até {vencimento} para efetuar o pagamento. Obrigado por pedir no Caseirão Burger!'}
+  };
+
+  function messageLink(kind,phone,name,fields,templates,label){
+    const text=(templates[kind]||messageModels[kind].text).replace(/\{(\w+)\}/g,(_,key)=>key==='nome'
+      ?String(name||'').trim().split(/\s+/)[0]
+      :fields[key]??'');
+    const href=customerWhatsAppContactUrl(phone,text);
+    if(!href)return '';
+    return `<a class="secondary" href="${esc(href)}" target="${customerWhatsAppTarget}" rel="noopener noreferrer">${esc(label)}</a>`;
+  }
+
   async function draw(box){
     box.innerHTML=`<section class="admCardCaseirao">
       <div class="admCardActions admCardToolbar">
         <button type="button" class="secondary" data-card-manage>Cartões e compras</button>
+        <button type="button" class="secondary" data-card-requests>Solicitações</button>
+        <button type="button" class="secondary" data-card-messages>Mensagens WhatsApp</button>
         <button type="button" class="secondary" data-card-simulator>Simular taxa</button>
         <button type="button" class="primary" data-card-release>+ Liberar cartão</button>
       </div>
@@ -47,9 +65,35 @@
         </section>
         <section class="admCardPanel admCardClientDetail" data-card-detail></section>
       </div>
+      <dialog class="admCardDialog" data-card-messages-dialog aria-labelledby="admCardMessagesTitle">
+        <section class="admCardPanel">
+          <div class="admCardDialogHead"><h2 id="admCardMessagesTitle">Mensagens do Cartão Caseirão</h2><button type="button" class="secondary" data-messages-close>Fechar</button></div>
+          <form data-messages-form hidden>
+            ${Object.entries(messageModels).map(([key,model])=>`
+              <label class="admCardWide">${model.label}<textarea class="in" name="${key}" rows="3" maxlength="500" required></textarea>
+                <small>Campos disponíveis: ${model.fields.map(field=>'{'+field+'}').join(' · ')}.</small>
+              </label>`).join('')}
+            <button type="submit" class="primary">Salvar mensagens</button>
+          </form>
+          <p role="status" data-messages-status></p>
+        </section>
+      </dialog>
+      <dialog class="admCardDialog" data-card-request-dialog aria-labelledby="admCardRequestsTitle">
+        <section class="admCardPanel">
+          <div class="admCardDialogHead"><h2 id="admCardRequestsTitle">Solicitações de cartão</h2><button type="button" class="secondary" data-requests-close>Fechar</button></div>
+          <p role="status" data-requests-status></p>
+          <div class="admCardRequests" data-requests-list></div>
+          <div class="admCardActions">
+            <button type="button" class="secondary" data-requests-prev hidden>Anterior</button>
+            <button type="button" class="secondary" data-requests-next hidden>Próxima</button>
+            <button type="button" class="secondary" data-requests-reload>Atualizar</button>
+          </div>
+        </section>
+      </dialog>
       <dialog class="admCardDialog" data-card-dialog aria-labelledby="admCardReleaseTitle">
         <section class="admCardPanel">
           <div class="admCardDialogHead"><h2 id="admCardReleaseTitle">Liberar cartão</h2><button type="button" class="secondary" data-card-close>Fechar</button></div>
+          <div class="admCardApplicationDetails" data-application-details hidden></div>
           <form data-card-approve>
             <label>Nome completo<input class="in" name="name" maxlength="150" required></label>
             <label>WhatsApp com DDD<input class="in" name="phone" type="tel" required></label>
@@ -57,6 +101,7 @@
             <label>Limite em reais<input class="in" name="limit" inputmode="decimal" required></label>
             ${termFields()}
             ${codeField()}
+            <input type="hidden" name="request_id">
             <p class="admCardWide">A taxa informada vale para o prazo escolhido acima.</p>
             <button class="primary">Liberar cartão</button>
           </form>
@@ -78,10 +123,58 @@
     const form=root.querySelector('[data-card-approve]');
     const close=dialog.querySelector('[data-card-close]');
     const status=dialog.querySelector('[data-card-approve-status]');
+    const applicationDetails=dialog.querySelector('[data-application-details]');
     const approve=form.querySelector('button');
     const release=toolbar.querySelector('[data-card-release]');
     const manage=toolbar.querySelector('[data-card-manage]');
     const simulate=toolbar.querySelector('[data-card-simulator]');
+    const requestsButton=toolbar.querySelector('[data-card-requests]');
+    const requestsDialog=root.querySelector('[data-card-request-dialog]');
+    const requestsList=requestsDialog.querySelector('[data-requests-list]');
+    const requestsStatus=requestsDialog.querySelector('[data-requests-status]');
+    const previousPage=requestsDialog.querySelector('[data-requests-prev]');
+    const nextPage=requestsDialog.querySelector('[data-requests-next]');
+    const reloadRequests=requestsDialog.querySelector('[data-requests-reload]');
+    let requestsPage=0;
+    let requestsLoad=0;
+    let reviewing=false;
+    const messagesDialog=root.querySelector('[data-card-messages-dialog]');
+    const messagesForm=messagesDialog.querySelector('[data-messages-form]');
+    const messagesStatus=messagesDialog.querySelector('[data-messages-status]');
+    const messagesSubmit=messagesForm.querySelector('button');
+    let templates={};
+    let templatesReady=false;
+
+    async function loadTemplates(){
+      const result=await call('message_templates');
+      templates=result.templates;
+      templatesReady=true;
+    }
+
+    toolbar.querySelector('[data-card-messages]').onclick=async()=>{
+      messagesForm.hidden=true;
+      messagesStatus.textContent='Carregando mensagens…';
+      messagesDialog.showModal();
+      try{
+        await loadTemplates();
+        for(const [key,model] of Object.entries(messageModels))messagesForm.elements[key].value=templates[key]||model.text;
+        messagesForm.hidden=false;
+        messagesStatus.textContent='';
+      }catch(error){messagesStatus.textContent=error.message;}
+    };
+    messagesDialog.querySelector('[data-messages-close]').onclick=()=>messagesDialog.close();
+    messagesForm.onsubmit=async event=>{
+      event.preventDefault();
+      if(messagesSubmit.disabled)return;
+      messagesSubmit.disabled=true;
+      try{
+        const {templates:saved}=await call('save_message_templates',{templates:Object.fromEntries(new FormData(messagesForm))});
+        templates=saved;
+        messagesStatus.textContent='Mensagens salvas.';
+        await loadDetail();
+      }catch(error){messagesStatus.textContent=error.message;}
+      finally{messagesSubmit.disabled=false;}
+    };
     let accounts=[];
     let detailRequest=0;
 
@@ -97,12 +190,87 @@
       box.prepend(back);
     };
     release.disabled=true;
-    release.onclick=()=>{
+    release.onclick=()=>openRelease();
+
+    function openRelease(request){
       form.reset();
       form.hidden=false;
+      form.elements.phone.readOnly=Boolean(request);
+      form.elements.request_id.value=request?.id||'';
       status.replaceChildren();
+      applicationDetails.hidden=!request;
+      applicationDetails.replaceChildren();
+      if(request){
+        const occupation=document.createElement('p');
+        occupation.textContent='Profissão ou ocupação: '+(request.occupation||'Não informada');
+        const income=document.createElement('p');
+        income.textContent='Renda mensal informada: '+(Number.isInteger(request.monthly_income)?money(request.monthly_income):'Não informada');
+        applicationDetails.append(occupation,income);
+        form.elements.name.value=request.name;
+        form.elements.phone.value=request.phone;
+        form.elements.address.value=request.address||'';
+        form.elements.days.value='10';
+      }
       dialog.showModal();
+    }
+
+    async function loadRequests(){
+      const load=++requestsLoad;
+      requestsStatus.textContent='Consultando solicitações…';
+      requestsList.replaceChildren();
+      previousPage.hidden=nextPage.hidden=true;
+      try{
+        const [{requests,count}]=await Promise.all([call('requests',{page:requestsPage}),loadTemplates().catch(()=>{})]);
+        if(!root.isConnected||load!==requestsLoad)return;
+        if(!requests.length&&requestsPage>0){
+          requestsPage=Math.max(0,Math.ceil(count/30)-1);
+          return loadRequests();
+        }
+        requestsStatus.textContent=count===1?'1 solicitação em análise':count?`${count} solicitações em análise`:'Nenhuma solicitação em análise.';
+        previousPage.hidden=requestsPage===0;
+        nextPage.hidden=(requestsPage+1)*30>=count;
+        requestsList.innerHTML=requests.map(request=>`
+          <article>
+            <div><b>${esc(request.name)}</b><small>${esc(request.phone)} · ${esc(timestamp(request.created_at))}</small></div>
+            <div class="admCardActions">
+              ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
+              <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
+              <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
+            </div>
+          </article>`).join('');
+        requestsList.querySelectorAll('[data-review]').forEach((button,index)=>{
+          button.onclick=()=>{
+            if(reviewing)return;
+            requestsDialog.close();
+            openRelease(requests[index]);
+          };
+        });
+        requestsList.querySelectorAll('[data-decline]').forEach((button,index)=>{
+          button.onclick=async()=>{
+            const request=requests[index];
+            if(reviewing||!window.confirm(`Recusar a solicitação de ${request.name}?`))return;
+            reviewing=button.disabled=true;
+            try{
+              await call('decline_request',{id:request.id});
+              await loadRequests();
+            }catch(error){requestsStatus.textContent=error.message;}
+            finally{reviewing=button.disabled=false;}
+          };
+        });
+      }catch(error){
+        if(root.isConnected&&load===requestsLoad)requestsStatus.textContent=error.message;
+      }
+    }
+
+    requestsButton.onclick=()=>{
+      requestsPage=0;
+      requestsDialog.showModal();
+      loadRequests();
     };
+    requestsDialog.querySelector('[data-requests-close]').onclick=()=>requestsDialog.close();
+    reloadRequests.onclick=loadRequests;
+    previousPage.onclick=()=>{requestsPage--;loadRequests();};
+    nextPage.onclick=()=>{requestsPage++;loadRequests();};
     close.onclick=()=>dialog.close();
     dialog.addEventListener('cancel',event=>{if(approve.disabled)event.preventDefault();});
 
@@ -142,9 +310,9 @@
       }
       detail.innerHTML='<p role="status">Consultando compras…</p>';
       try{
-        const {charges}=await call('detail',{account:account.id});
+        const [{charges}]=await Promise.all([call('detail',{account:account.id}),templatesReady?null:loadTemplates().catch(()=>{})]);
         if(!detail.isConnected||request!==detailRequest)return;
-        renderDetail(detail,account,charges,()=>selected===id?loadDetail():undefined);
+        renderDetail(detail,account,charges,()=>selected===id?loadDetail():undefined,templates);
       }catch(error){
         if(detail.isConnected&&request===detailRequest)detail.textContent=error.message;
       }
@@ -171,7 +339,7 @@
         search.value='';
         renderClients();
         form.hidden=true;
-        showCode(status,result.token);
+        showCode(status,result.token,result.account,templates);
         if(data.access_code){
           const message=document.createElement('p');
           message.textContent='Código de acesso salvo. O cliente entra com o WhatsApp cadastrado e o código escolhido.';
@@ -197,7 +365,7 @@
     }
   }
 
-  function showCode(container,token){
+  function showCode(container,token,account,templates){
     const link='https://caseiraopedidos.api.br/#cartao-caseirao='+token;
     const label=document.createElement('label');label.textContent='Link privado. Entregue apenas ao titular.';
     const input=document.createElement('input');input.className='in';input.readOnly=true;input.value=link;
@@ -208,9 +376,13 @@
       catch{button.textContent='Copie o link selecionado';}
     };
     label.append(input);container.replaceChildren(label,button);
+    if(account){
+      const fields={limite:money(account.credit_limit),link};
+      container.insertAdjacentHTML('beforeend',messageLink('approved',account.phone,account.name,fields,templates,'Avisar aprovação no WhatsApp'));
+    }
   }
 
-  function renderDetail(detail,account,charges,refresh){
+  function renderDetail(detail,account,charges,refresh,templates){
     const active=charges.filter(c=>!c.cancelled_at&&!c.payment_id);
     const balance=active.reduce((sum,c)=>sum+c.principal+c.interest,0);
     const invoices=Array.from(new Set(active.map(c=>c.due_date))).sort();
@@ -226,6 +398,7 @@
         <div><dt>Limite disponível</dt><dd>${money(Math.max(0,account.credit_limit-balance))}</dd><small>Limite total ${money(account.credit_limit)}</small></div>
         <div><dt>Valor em aberto</dt><dd>${money(balance)}</dd></div>
       </dl>
+      ${account.active?`<div class="admCardActions">${messageLink('welcome',account.phone,account.name,{limite:money(account.credit_limit)},templates,'Enviar boas-vindas')}</div>`:''}
       <section class="admCardPurchases">
         <h3>Compras recentes</h3>
         <div class="admCardTable"><table>
@@ -233,6 +406,11 @@
           <tbody>${recent.map(charge=>{
             const state=charge.cancelled_at?'Estornado':charge.payment_id?'Pago':charge.due_date<today?'Vencido':'Em aberto';
             const tone=charge.cancelled_at?'is-closed':charge.payment_id?'is-active':charge.due_date<today?'is-overdue':'is-open';
+            const confirmation=!charge.cancelled_at&&!charge.payment_id&&charge.orders?.status!=='cancelado'&&charge.due_date>=today
+              ?messageLink('purchase',account.phone,account.name,{
+                pedido:'#'+charge.order_number,valor:money(charge.principal+charge.interest),vencimento:date(charge.due_date).replaceAll('-', '/')
+              },templates,'Avisar compra aprovada')
+              :'';
             return `<tr><td><details class="admCardPurchaseInfo"><summary>#${esc(charge.order_number)}</summary>
               <small>${esc(timestamp(charge.purchased_at))}</small>
               <small>Vencimento ${esc(date(charge.due_date))}</small>
@@ -240,7 +418,7 @@
               ${charge.payment_id?`<small>${esc(charge.caseirao_card_payments?.method||'')} ${esc(timestamp(charge.caseirao_card_payments?.paid_at))}</small>`:''}
               </details></td><td>${esc(shortDate(charge.purchased_at))}</td>
               <td class="admCardAmount">${money(charge.principal+charge.interest)}${charge.interest?`<small>${money(charge.interest)} de acréscimo</small>`:''}</td>
-              <td><span class="admCardBadge ${tone}">${state}</span></td></tr>`;
+              <td><span class="admCardBadge ${tone}">${state}</span>${confirmation?`<div class="admCardPurchaseAction">${confirmation}</div>`:''}</td></tr>`;
           }).join('')||'<tr><td colspan="4">Nenhuma compra registrada.</td></tr>'}</tbody>
         </table></div>
       </section>
@@ -309,7 +487,7 @@
         const result=await call('update_terms',{account:account.id,...terms});
         Object.assign(account,result.account);
         if(detail.isConnected&&detail.contains(termsForm)){
-          renderDetail(detail,account,charges,refresh);
+          renderDetail(detail,account,charges,refresh,templates);
           detail.querySelector('.admCardAccountSettings').open=true;
           detail.querySelector('[data-card-terms] [role="status"]').textContent='Prazo e juros salvos para as próximas compras.';
         }
