@@ -46,6 +46,48 @@
     retry.onerror = finish;
     document.head.appendChild(retry);
   }
+  let cardScriptLoad;
+  function loadCardPanelScript() {
+    if (!cardScriptLoad) {
+      cardScriptLoad = new Promise(resolve => {
+        const original = document.querySelector('script[data-caseirao-card-admin]');
+        const url = new URL(original?.src || './js/caseirao-card-admin.js', document.baseURI);
+        url.searchParams.set('retry', String(Date.now()));
+        const script = document.createElement('script');
+        script.src = url.href;
+        script.onload = script.onerror = () => {
+          script.remove();
+          resolve();
+        };
+        document.head.appendChild(script);
+      }).finally(() => { cardScriptLoad = undefined; });
+    }
+    return cardScriptLoad;
+  }
+
+  async function openCardPanel(box) {
+    const status = document.createElement('p');
+    status.className = 'notice';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Carregando o Cartão Caseirão…';
+    box.replaceChildren(status);
+
+    try {
+      if (typeof window.renderCaseiraoCardAdmin !== 'function') await loadCardPanelScript();
+      if (!box.isConnected) return;
+      await window.renderCaseiraoCardAdmin(box);
+    } catch {
+      if (!box.isConnected) return;
+      status.textContent = 'Não foi possível abrir o Cartão Caseirão.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'secondary';
+      retry.textContent = 'Tentar novamente';
+      retry.onclick = () => openCardPanel(box);
+      box.replaceChildren(status, retry);
+    }
+  }
+
   window.renderAdmin=function(){
     if(!admin)return;
     operationalMode='admin';
@@ -130,7 +172,8 @@
     };
     const manualOrder=$('#proManualOrder');
     if(manualOrder)manualOrder.onclick=()=>openManualOrder();
-    if (adminTab === 'reserva_impostos') openTaxReserve($('#admContent'));
+    if (adminTab === 'cartao_caseirao') openCardPanel($('#admContent'));
+    else if (adminTab === 'reserva_impostos') openTaxReserve($('#admContent'));
     else if (adminTab === 'financeiro') {
       const box = $('#admContent');
       if (typeof window.renderBusinessFinance === 'function') window.renderBusinessFinance(box);
