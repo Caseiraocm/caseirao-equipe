@@ -31,6 +31,19 @@
   const searchKey=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const phoneDigits=value=>String(value??'').replace(/\D/g,'');
   const shortDate=value=>value?new Date(value).toLocaleDateString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit'}):'—';
+  const requestStatusLabels={pending:'Em análise',approved:'Aprovadas',declined:'Recusadas'};
+
+  function requestDetails(request){
+    const cpf=String(request.cpf??'').replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');
+    const fields=[
+      ['CPF',cpf],
+      ['Endereço residencial',request.address],
+      ['Cidade',request.city],
+      ['Profissão ou ocupação',request.occupation],
+      ['Renda mensal',Number.isInteger(request.monthly_income)?money(request.monthly_income):'']
+    ];
+    return '<dl>'+fields.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value||'Sem registro')+'</dd></div>').join('')+'</dl>';
+  }
 
   const messageModels={
     pending:{label:'Cartão em análise',fields:['nome'],text:'Oi, {nome}! Recebemos sua solicitação do Cartão Caseirão. Ela está em análise. Assim que tivermos uma resposta, você pode conferir em Meu Cartão Caseirão no cardápio.'},
@@ -81,6 +94,11 @@
       <dialog class="admCardDialog" data-card-request-dialog aria-labelledby="admCardRequestsTitle">
         <section class="admCardPanel">
           <div class="admCardDialogHead"><h2 id="admCardRequestsTitle">Solicitações de cartão</h2><button type="button" class="secondary" data-requests-close>Fechar</button></div>
+          <label class="admCardRequestFilter">Status
+            <select class="in" data-requests-filter>
+              ${Object.entries(requestStatusLabels).map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')}
+            </select>
+          </label>
           <p role="status" data-requests-status></p>
           <div class="admCardRequests" data-requests-list></div>
           <div class="admCardActions">
@@ -127,6 +145,7 @@
     const requestsDialog=root.querySelector('[data-card-request-dialog]');
     const requestsList=requestsDialog.querySelector('[data-requests-list]');
     const requestsStatus=requestsDialog.querySelector('[data-requests-status]');
+    const requestsFilter=requestsDialog.querySelector('[data-requests-filter]');
     const previousPage=requestsDialog.querySelector('[data-requests-prev]');
     const nextPage=requestsDialog.querySelector('[data-requests-next]');
     const reloadRequests=requestsDialog.querySelector('[data-requests-reload]');
@@ -193,13 +212,8 @@
       form.elements.request_id.value=request?.id||'';
       status.replaceChildren();
       applicationDetails.hidden=!request;
-      applicationDetails.replaceChildren();
+      applicationDetails.innerHTML=request?requestDetails(request):'';
       if(request){
-        const occupation=document.createElement('p');
-        occupation.textContent='Profissão ou ocupação: '+(request.occupation||'Não informada');
-        const income=document.createElement('p');
-        income.textContent='Renda mensal informada: '+(Number.isInteger(request.monthly_income)?money(request.monthly_income):'Não informada');
-        applicationDetails.append(occupation,income);
         form.elements.name.value=request.name;
         form.elements.phone.value=request.phone;
         form.elements.address.value=request.address||'';
@@ -210,27 +224,33 @@
 
     async function loadRequests(){
       const load=++requestsLoad;
+      const filter=requestsFilter.value;
       requestsStatus.textContent='Consultando solicitações…';
       requestsList.replaceChildren();
       previousPage.hidden=nextPage.hidden=true;
       try{
-        const [{requests,count}]=await Promise.all([call('requests',{page:requestsPage}),loadTemplates().catch(()=>{})]);
+        const [{requests,count}]=await Promise.all([call('requests',{page:requestsPage,status:filter}),loadTemplates().catch(()=>{})]);
         if(!root.isConnected||load!==requestsLoad)return;
         if(!requests.length&&requestsPage>0){
           requestsPage=Math.max(0,Math.ceil(count/30)-1);
           return loadRequests();
         }
-        requestsStatus.textContent=count===1?'1 solicitação em análise':count?`${count} solicitações em análise`:'Nenhuma solicitação em análise.';
+        requestsStatus.textContent=count===1?'1 solicitação':count?count+' solicitações':'Nenhuma solicitação com esse status.';
         previousPage.hidden=requestsPage===0;
         nextPage.hidden=(requestsPage+1)*30>=count;
+        const pending=filter==='pending';
         requestsList.innerHTML=requests.map(request=>`
           <article>
             <div><b>${esc(request.name)}</b><small>${esc(request.phone)} · ${esc(timestamp(request.created_at))}</small></div>
-            <div class="admCardActions">
+            ${pending?`<div class="admCardActions">
               ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
               <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
               <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
-            </div>
+            </div>`:''}
+            <details class="admCardApplicationDetails">
+              <summary>Ver ficha do cliente</summary>
+              ${requestDetails(request)}
+            </details>
           </article>`).join('');
         requestsList.querySelectorAll('[data-review]').forEach((button,index)=>{
           button.onclick=()=>{
@@ -258,10 +278,12 @@
 
     requestsButton.onclick=()=>{
       requestsPage=0;
+      requestsFilter.value='pending';
       requestsDialog.showModal();
       loadRequests();
     };
     requestsDialog.querySelector('[data-requests-close]').onclick=()=>requestsDialog.close();
+    requestsFilter.onchange=()=>{requestsPage=0;loadRequests();};
     reloadRequests.onclick=loadRequests;
     previousPage.onclick=()=>{requestsPage--;loadRequests();};
     nextPage.onclick=()=>{requestsPage++;loadRequests();};
