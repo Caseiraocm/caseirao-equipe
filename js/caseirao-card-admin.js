@@ -652,6 +652,8 @@ Se já pagou, pode responder por aqui para a gente conferir. Obrigado! 🍔`;
     }catch(error){box.textContent=error.message;}
   }
 
+  window.renderCaseiraoCardAdmin=draw;
+
   renderAdminTab=function(...args){
     if(adminTab!==entry)return simulator.apply(this,args);
     const box=document.querySelector('#admContent');
