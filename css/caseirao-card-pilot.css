@@ -310,3 +310,17 @@ body.teamApp .admCardCaseirao :is(button, a, input, select, textarea, summary):f
 @media (max-width: 430px) {
   body.teamApp .admCardCaseirao .admCardDialog form { grid-template-columns: minmax(0,1fr); }
 }
+
+body.teamApp .admCardFacePhoto {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 12px;
+}
+body.teamApp .admCardFacePhoto img {
+  display: block;
+  max-width: min(100%, 360px);
+  max-height: 360px;
+  border-radius: 12px;
+  object-fit: contain;
+}
