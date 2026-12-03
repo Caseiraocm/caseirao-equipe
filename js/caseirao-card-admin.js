@@ -42,7 +42,11 @@
       ['Profissão ou ocupação',request.occupation],
       ['Renda mensal',Number.isInteger(request.monthly_income)?money(request.monthly_income):'']
     ];
-    return '<dl>'+fields.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value||'Sem registro')+'</dd></div>').join('')+'</dl>';
+    return '<dl>'+fields.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value||'Sem registro')+'</dd></div>').join('')+'</dl>'
+      + `<div class="admCardFacePhoto">
+          <button type="button" class="secondary" data-card-photo="${esc(request.id)}">Ver foto do rosto</button>
+          <small data-card-photo-status role="status"></small>
+        </div>`;
   }
 
   const messageModels={
@@ -149,6 +153,43 @@
     const previousPage=requestsDialog.querySelector('[data-requests-prev]');
     const nextPage=requestsDialog.querySelector('[data-requests-next]');
     const reloadRequests=requestsDialog.querySelector('[data-requests-reload]');
+    root.addEventListener('click',async event=>{
+      const button=event.target.closest('[data-card-photo]');
+      if(!button)return;
+      const container=button.parentElement;
+      const photoStatus=container.querySelector('[data-card-photo-status]');
+      const currentPhoto=container.querySelector('img');
+      if(currentPhoto){
+        currentPhoto.remove();
+        button.textContent='Ver foto do rosto';
+        return;
+      }
+      const pin=sessionStorage.getItem('caseirao_admin_pin');
+      button.disabled=true;
+      photoStatus.textContent='Carregando foto…';
+      try{
+        const {photo}=await call('request_photo',{id:button.dataset.cardPhoto});
+        if(!container.isConnected||!container.closest('dialog')?.open||sessionStorage.getItem('caseirao_admin_pin')!==pin)return;
+        if(!photo){
+          photoStatus.textContent='Esta solicitação está sem foto.';
+          return;
+        }
+        const image=document.createElement('img');
+        image.alt='Foto de rosto enviada na solicitação';
+        image.src='data:image/jpeg;base64,'+photo;
+        container.append(image);
+        photoStatus.textContent='';
+        button.textContent='Ocultar foto';
+      }catch(error){
+        photoStatus.textContent=error.message;
+      }finally{button.disabled=false;}
+    });
+    dialog.addEventListener('close',()=>{if(!dialog.open)applicationDetails.replaceChildren();});
+    requestsDialog.addEventListener('close',()=>{
+      if(requestsDialog.open)return;
+      requestsLoad++;
+      requestsList.replaceChildren();
+    });
     let requestsPage=0;
     let requestsLoad=0;
     let reviewing=false;
@@ -611,7 +652,6 @@ Se já pagou, pode responder por aqui para a gente conferir. Obrigado! 🍔`;
     }catch(error){box.textContent=error.message;}
   }
 
-  window.renderCaseiraoCardAdmin=draw;
   renderAdminTab=function(...args){
     if(adminTab!==entry)return simulator.apply(this,args);
     const box=document.querySelector('#admContent');
