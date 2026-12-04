@@ -373,6 +373,28 @@
         + ' · Código ' + claim.id.slice(0,12).toUpperCase() + ' · ' + dateLabel(claim.created_at);
       li.append(title, info);
       if (claim.status !== 'pending') return li;
+      const controls = document.createElement('div');
+      controls.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0';
+      const day = document.createElement('input');
+      day.type = 'date';
+      day.className = 'input';
+      day.style.width = 'auto';
+      day.setAttribute('aria-label','Nova data de retirada');
+      const move = extra => async () => {
+        if (!day.value) { day.focus(); claims.querySelector('[role=status]').textContent = 'Selecione a nova data.'; return; }
+        const label = day.value.split('-').reverse().join('/');
+        if (!confirm((extra ? 'Autorizar retirada mesmo se já houver outra em ' : 'Reagendar para ') + label + '?')) return;
+        li.querySelectorAll('button').forEach(b => b.disabled = true);
+        try {
+          await run('move-pickup', { id:claim.id, day:day.value, extra });
+          await loadClaims(0, 'Retirada marcada para ' + label + '. Avise o cliente.');
+        } catch (error) {
+          claims.querySelector('[role=status]').textContent = error.message;
+          alert(error.message);
+        } finally { li.querySelectorAll('button').forEach(b => b.disabled = false); }
+      };
+      controls.append(day,secondary('Reagendar',move(false)),secondary('Autorizar extra',move(true)));
+      li.append(controls);
       const finish = status => async () => {
         const delivered = status === 'delivered';
         if (!confirm(delivered ? 'Confirmar a entrega deste brinde?' : 'Cancelar e devolver os pontos ao cliente?')) return;
@@ -429,7 +451,7 @@
           <form data-gift-form hidden>
             <fieldset name="editor" style="display:grid;gap:10px">
               <legend><h4>Nova recompensa</h4></legend>
-              <label class="field" data-gift-product>Forma de resgate<select class="input" name="giftProduct"><option value="">Brinde físico · retirada</option></select></label>
+              <label class="field" data-gift-product>Forma de resgate<select class="input" name="giftProduct"><option value="">Retirada agendada</option></select></label>
               <label class="field">Nome<input class="input" name="giftName" maxlength="100" required></label>
               <label class="field">Descrição<textarea class="input" name="description" maxlength="500" rows="3"></textarea></label>
               <label class="field">Pontos para resgatar<input class="input" name="goal" type="number" min="1" max="100000" step="1" required></label>
@@ -455,7 +477,7 @@
           <section data-wallet></section>
         </section>
         <section data-points-claims style="display:grid;gap:10px;max-width:680px;margin:22px 0">
-          <h3>Solicitações de brindes físicos</h3>
+          <h3>Agenda de retiradas</h3><p>Uma retirada por dia, exceto às terças. Para antecipar um brinde em dia ocupado, autorize uma extra. Avise o cliente quando mudar a data.</p>
           <button class="secondary" type="button" data-refresh>Atualizar solicitações</button>
           <p role="status"></p>
           <ul data-list style="display:grid;gap:10px;padding-left:20px"></ul>
@@ -586,4 +608,5 @@
     }
   };
 })();
+
 
