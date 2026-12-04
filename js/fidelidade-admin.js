@@ -122,9 +122,7 @@
     }
 
     add.onclick = () => edit();
-    for (const product of products.filter(product => product.active)) {
-      fields.giftProduct.add(new Option(product.name, product.id));
-    }
+
     const photoBase = new URL('/storage/v1/object/public/product-images/products/', FN).href;
     fields.giftProduct.onchange = () => {
       const product = products.find(product => product.id === fields.giftProduct.value);
@@ -225,6 +223,83 @@
     return button;
   }
 
+  const brDay = day => day.split('-').reverse().join('/');
+  function whats(c) {
+    const button = secondary('Avisar pelo WhatsApp', () => {
+      let phone = c.phone;
+      if (!phone) {
+        const input = prompt('Sem contato único confirmado. Confira com o cliente e informe o WhatsApp com DDD.');
+        if (!input) return;
+        phone = input.replace(/\D/g,'');
+        if (phone.length === 11) phone = '55' + phone;
+      }
+      if (!/^55[1-9]\d9\d{8}$/.test(phone)) return alert('Confira o número de celular com DDD.');
+      const who = c.customer_name || 'cliente';
+      if (!confirm('Confira o destinatário antes de abrir o WhatsApp.\n' + who + ' · +' + phone + '\n' + c.gift_name + ' · ' + brDay(c.pickup_day))) return;
+      const msg = ['🎁 *Clube Pontos | Caseirão Burger*','Olá! ' + (c.pickup_day === c.local_day ? 'Hoje é o dia de retirar seu brinde!' : 'Sua retirada está agendada!'),
+        '🍔 ' + c.gift_name, '📅 ' + brDay(c.pickup_day) + ' · das 18h às 23h20',
+        '📍 Av. Monsenhor Mateus, 340, Flores, Campo Maior',
+        'Apresente o código de retirada no balcão. Abra o Clube Pontos no mesmo navegador da compra e veja “Minhas retiradas e códigos”.',
+        'https://caseiraopedidos.api.br/#clube-pontos'].join('\n');
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg),'_blank','noopener,noreferrer');
+    });
+    button.style.cssText = 'background:#106348;color:white;border:none;border-radius:12px;padding:11px 14px;font-weight:700';
+    return button;
+  }
+  let lastPin = '', lastAt = 0, pending = false, cached = null, failed = false, revision = 0;
+  function resetAgenda() { lastAt = 0; revision++; cached = null; failed = false; document.getElementById('caseiraoGiftToday')?.remove(); }
+  function paintAgenda(root) {
+    const before = root.querySelector('#admContent');
+    if (!before || root.querySelector('#caseiraoGiftToday') || (!cached && !failed)) return;
+    const box = document.createElement('section');
+    box.id = 'caseiraoGiftToday';
+    box.setAttribute('role','status');
+    box.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7dd;color:#452c0d;border:1px solid #f4cf73;border-radius:16px;padding:12px 15px;margin:8px 0;grid-column:1/-1';
+    const title = document.createElement('strong');
+    title.style.cssText = 'flex:1 1 210px;overflow-wrap:anywhere';
+    title.textContent = failed ? 'Não foi possível consultar os brindes de hoje.' : '🎁 Brinde de hoje · ' + brDay(cached.pickup_day) + ' · ' + cached.gift_name + ' — ' + (cached.customer_name || 'Cliente sem nome');
+    box.append(title);
+    if (failed) box.append(secondary('Tentar novamente',refreshAgenda));
+    else {
+      box.append(whats(cached));
+      box.append(secondary('Ver agenda', () => {
+        if (!root.querySelector('[data-points-claims]')) root.querySelector('[data-pro-tab="fidelidade_pontos"]')?.click();
+        else { root.querySelector('[data-points-claims] [data-refresh]')?.click(); root.querySelector('[data-points-claims]').scrollIntoView({block:'start'}); }
+      }));
+    }
+    before.before(box);
+  }
+  async function checkAgenda() {
+    const root = document.querySelector('.proAdmin .proMain');
+    const key = root && pin();
+    if (!key) { if (lastPin) { lastPin=''; resetAgenda(); } return; }
+    if (document.hidden) return;
+    if (key !== lastPin) { resetAgenda(); lastPin = key; }
+    paintAgenda(root);
+    if (pending || Date.now() - lastAt < 60000) return;
+    const rev = revision;
+    pending = true;
+    lastAt = Date.now();
+    try {
+      const result = await call('caseirao-fidelidade',{action:'pickup-today'});
+      if (rev !== revision || key !== pin()) return;
+      cached = result.rows[0] || null; failed = false;
+    } catch (err) {
+      if (rev !== revision || key !== pin()) return;
+      cached = null; failed = true;
+      if (/PIN incorreto|muitas tentativas/i.test(err.message)) lastAt = Infinity;
+    } finally {
+      pending = false;
+      if (rev === revision && key === pin()) {
+        document.getElementById('caseiraoGiftToday')?.remove();
+        const current = document.querySelector('.proAdmin .proMain');
+        if (current) paintAgenda(current);
+      }
+    }
+  }
+  function refreshAgenda() { resetAgenda(); checkAgenda(); }
+  setInterval(checkAgenda,1500);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshAgenda();});
   function bindManagement(box) {
     const clients = box.querySelector('[data-points-clients]');
     const claims = box.querySelector('[data-points-claims]');
@@ -364,44 +439,47 @@
       return li;
     });
 
-    const loadClaims = paginate(claims, 'claims', claim => {
+    const loadClaims = paginate(claims, 'pickup-list', claim => {
       const li = document.createElement('li');
       const title = document.createElement('strong');
-      title.textContent = claim.gift_name;
+      title.textContent = claim.gift_name + ' · Retirada ' + brDay(claim.pickup_day)
+        + (claim.status !== 'pending' ? '' : claim.pickup_day === claim.local_day ? ' · HOJE' : claim.pickup_day < claim.local_day ? ' · Reagendar' : '');
       const info = document.createElement('p');
       info.textContent = (claim.customer_name || 'Cliente sem nome') + ' · ' + claimLabels[claim.status]
         + ' · Código ' + claim.id.slice(0,12).toUpperCase() + ' · ' + dateLabel(claim.created_at);
       li.append(title, info);
       if (claim.status !== 'pending') return li;
       const controls = document.createElement('div');
-      controls.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0';
+      controls.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0';
+      if (claim.pickup_day >= claim.local_day) controls.append(whats(claim));
       const day = document.createElement('input');
-      day.type = 'date';
-      day.className = 'input';
-      day.style.width = 'auto';
+      day.type = 'date'; day.min = claim.local_day; day.className = 'input'; day.style.width='auto';
       day.setAttribute('aria-label','Nova data de retirada');
-      const move = extra => async () => {
-        if (!day.value) { day.focus(); claims.querySelector('[role=status]').textContent = 'Selecione a nova data.'; return; }
-        const label = day.value.split('-').reverse().join('/');
-        if (!confirm((extra ? 'Autorizar retirada mesmo se já houver outra em ' : 'Reagendar para ') + label + '?')) return;
-        li.querySelectorAll('button').forEach(b => b.disabled = true);
+      const note = document.createElement('small');
+      note.setAttribute('role','status');
+      controls.append(day,secondary('Reagendar', async () => {
+        const target=day.value;
+        if (!target || !day.checkValidity() || new Date(target+'T12:00:00Z').getUTCDay()===2) {
+          note.textContent='Escolha uma data a partir de hoje, exceto terça.'; return;
+        }
+        if (!confirm('Reagendar ' + claim.gift_name + ' para ' + brDay(target) + '? Avise o cliente após a mudança.')) return;
+        li.querySelectorAll('button').forEach(b=>b.disabled=true);
         try {
-          await run('move-pickup', { id:claim.id, day:day.value, extra });
-          await loadClaims(0, 'Retirada marcada para ' + label + '. Avise o cliente.');
-        } catch (error) {
-          claims.querySelector('[role=status]').textContent = error.message;
-          alert(error.message);
-        } finally { li.querySelectorAll('button').forEach(b => b.disabled = false); }
-      };
-      controls.append(day,secondary('Reagendar',move(false)),secondary('Autorizar extra',move(true)));
-      li.append(controls);
+          await run('move-pickup',{id:claim.id,day:target,extra:false});
+          refreshAgenda();
+          await loadClaims(0,'Retirada reagendada para ' + brDay(target) + '. Avise o cliente pelo WhatsApp.');
+        } catch (e) { note.textContent=e.message; }
+        finally { li.querySelectorAll('button').forEach(b=>b.disabled=false); }
+      }));
+      li.append(controls,note);
       const finish = status => async () => {
         const delivered = status === 'delivered';
-        if (!confirm(delivered ? 'Confirmar a entrega deste brinde?' : 'Cancelar e devolver os pontos ao cliente?')) return;
+        if (!confirm(delivered ? 'Conferiu o código de retirada com o cliente? Confirmar a entrega?' : 'Cancelar e devolver os pontos ao cliente?')) return;
         li.querySelectorAll('button').forEach(button => { button.disabled = true; });
         try {
           await run('finish-claim', { id:claim.id, status });
-          await loadClaims(undefined, delivered ? 'Entrega registrada.' : 'Solicitação cancelada e pontos devolvidos.');
+          refreshAgenda();
+          await loadClaims(0, delivered ? 'Entrega registrada.' : 'Solicitação cancelada e pontos devolvidos.');
           if (!delivered) {
             selected = null;
             walletPanel.replaceChildren();
@@ -413,7 +491,8 @@
           li.querySelectorAll('button').forEach(button => { button.disabled = false; });
         }
       };
-      li.append(secondary('Marcar como entregue', finish('delivered')), ' ',
+      if (claim.pickup_day === claim.local_day) li.append(secondary('Marcar como entregue', finish('delivered')), ' ');
+      li.append(
         secondary('Cancelar solicitação', finish('cancelled')));
       return li;
     });
@@ -477,7 +556,7 @@
           <section data-wallet></section>
         </section>
         <section data-points-claims style="display:grid;gap:10px;max-width:680px;margin:22px 0">
-          <h3>Agenda de retiradas</h3><p>Uma retirada por dia, exceto às terças. Para antecipar um brinde em dia ocupado, autorize uma extra. Avise o cliente quando mudar a data.</p>
+          <h3>Agenda de retiradas</h3><p>Um brinde por dia no total. Terça é fechado. Confira o código no balcão. O WhatsApp abre com o texto pronto para você enviar.</p>
           <button class="secondary" type="button" data-refresh>Atualizar solicitações</button>
           <p role="status"></p>
           <ul data-list style="display:grid;gap:10px;padding-left:20px"></ul>
@@ -503,7 +582,7 @@
       fields.goal.value = settings.goal;
       fields.reward.add(new Option('Sem brinde do cardápio', ''));
       for (const product of products) {
-        if (product.active || product.id === settings.reward_id) {
+        if (product.id === settings.reward_id) {
           fields.reward.add(new Option(product.name, product.id));
         }
       }
@@ -601,12 +680,13 @@
       bindGiftEditor(box, gifts, products);
 
       box.prepend(box.querySelector('[data-points-claims]'));
-      box.prepend(box.querySelector('[data-points-clients]'));
+      box.querySelector('[data-points-claims]').after(box.querySelector('[data-points-clients]'));
+      fields.reward.closest('label').style.display='none';
+      box.querySelector('[data-gift-product]').style.display='none';
       bindManagement(box);
     } catch (error) {
       if (box.isConnected) box.querySelector('[role=status]').textContent = error.message;
     }
   };
 })();
-
 
