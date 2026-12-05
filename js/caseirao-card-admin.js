@@ -49,14 +49,6 @@
         </div>`;
   }
 
-  function purchaseHistory(request){
-    const history=request.purchase_history;
-    if(!history)return 'Histórico indisponível';
-    if(history.purchase_count===0)return '0 pedidos concluídos · Sem histórico de compras';
-    if(history.purchase_count===1)return '1 pedido concluído · Primeira compra';
-    return history.purchase_count+' pedidos concluídos';
-  }
-
   function noHistoryMessage(request){
     const name=String(request.name||'').trim().split(/\s+/)[0];
     const text=`Oi, ${name}! Sua solicitação do Cartão Caseirão foi recusada neste momento por histórico de compras insuficiente. Continue fazendo seus pedidos pelo cardápio do Caseirão Burger com este mesmo WhatsApp e tente solicitar novamente daqui a 30 dias.`;
@@ -296,24 +288,33 @@
         nextPage.hidden=(requestsPage+1)*30>=count;
         const pending=filter==='pending';
         requestsList.innerHTML=requests.map(request=>`
-          <article>
-            <div><b>${esc(request.name)}</b><small>${esc(request.phone)} · ${esc(timestamp(request.created_at))}</small></div>
-            ${pending?`<div class="admCardActions">
-              ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
-              <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
-              <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
-            </div>`:''}
-            <p><b>${esc(purchaseHistory(request))}</b></p>
-            ${filter==='declined'?noHistoryMessage(request):''}
-            <details class="admCardApplicationDetails">
-              <summary>Ver ficha do cliente</summary>
-              ${request.purchase_history?.purchase_count>0?`<dl>
+          <details class="admCardRequestTile" data-request-id="${esc(request.id)}">
+            <summary>
+              <span class="admCardRequestName">${esc(request.name)}</span>
+              <span class="admCardRequestCount">${esc(request.purchase_history?.purchase_count??'—')}</span>
+              <span class="admCardRequestCountLabel">Pedidos concluídos no Caseirão</span>
+            </summary>
+            <div class="admCardRequestContent">
+              <div class="admCardRequestMeta">
+                <span>${esc(request.phone)}</span>
+                <span>Solicitado em ${esc(timestamp(request.created_at))}</span>
+              </div>
+              ${request.purchase_history?.purchase_count>0?`<dl class="admCardRequestDates">
                 <div><dt>Primeira compra</dt><dd>${esc(timestamp(request.purchase_history.first_purchase))}</dd></div>
                 <div><dt>Última compra</dt><dd>${esc(timestamp(request.purchase_history.last_purchase))}</dd></div>
-              </dl>`:''}
-              ${requestDetails(request)}
-            </details>
-          </article>`).join('');
+              </dl>`:`<p class="admCardRequestNote">${request.purchase_history?'Sem pedidos concluídos.':'Histórico indisponível no momento.'}</p>`}
+              ${pending?`<div class="admCardRequestActions">
+                <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
+                <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
+                ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
+              </div>`:''}
+              ${filter==='declined'?`<div class="admCardRequestActions">${noHistoryMessage(request)}</div>`:''}
+              <details class="admCardApplicationDetails">
+                <summary>Dados da solicitação</summary>
+                ${requestDetails(request)}
+              </details>
+            </div>
+          </details>`).join('');
         requestsList.querySelectorAll('[data-review]').forEach((button,index)=>{
           button.onclick=()=>{
             if(reviewing||button.disabled)return;
@@ -331,6 +332,11 @@
               requestsPage=0;
               requestsFilter.value='declined';
               await loadRequests();
+              const card=Array.from(requestsList.children).find(item=>item.dataset.requestId===request.id);
+              if(card){
+                card.open=true;
+                card.querySelector('.admCardRequestActions a')?.focus();
+              }
             }catch(error){requestsStatus.textContent=error.message;}
             finally{reviewing=button.disabled=false;}
           };
