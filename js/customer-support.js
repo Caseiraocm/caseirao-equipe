@@ -1,6 +1,8 @@
 'use strict';
 
 (() => {
+  const media = window.caseiraoChatMedia;
+  let mountedComposer;
   let activeThread;
   let inboxBusy = false;
   let previousUnread = new Map();
@@ -23,7 +25,7 @@
     });
   }
   function threadName(thread) {
-    return thread.order_number ? 'Pedido #' + thread.order_number : 'Cliente do cardápio';
+    return thread.order_number ? 'Pedido #' + thread.order_number : thread.customer_name || 'Cliente do cardápio';
   }
   function updateBadge(unread) {
     document.querySelectorAll('[data-support-unread]').forEach(item => {
@@ -74,7 +76,7 @@
     list.dataset.signature = signature;
     list.innerHTML = threads.length ? threads.map(thread =>
       `<button type="button" data-support-thread="${esc(thread.id)}" aria-pressed="${thread.id===activeThread}">
-        <span><b>${esc(threadName(thread))}</b><small>${esc(thread.customer_name || (thread.order_number ? 'Acompanhamento do pedido' : 'Antes do pedido'))}</small></span>
+        <span><b>${esc(threadName(thread))}</b><small>${esc(thread.order_number ? thread.customer_name || 'Acompanhamento do pedido' : 'Antes do pedido')}</small></span>
         ${thread.unread ? `<strong class="supportBadge">${Number(thread.unread)} ${Number(thread.unread)===1?'nova':'novas'}</strong>` : ''}
       </button>`
     ).join('') : '<p class="supportPlaceholder">Nenhuma conversa por aqui.</p>';
@@ -114,8 +116,11 @@
       if (!panel) return;
       const thread = threads.find(item => item.id === activeThread);
       if (thread) {
-        if (panel.dataset.openThread === activeThread) void panel.refreshThread();
-        else openThread(panel,thread);
+        if (panel.dataset.openThread === activeThread) {
+          const heading = panel.querySelector('.supportConversationHeader h3');
+          if (heading.textContent !== threadName(thread)) heading.textContent = threadName(thread);
+          void panel.refreshThread();
+        } else openThread(panel,thread);
       } else if (activeThread || panel.dataset.openThread) {
         activeThread = null;
         clearThread(panel);
@@ -130,12 +135,15 @@
   }
 
   function clearThread(panel) {
+    mountedComposer?.reset();
+    mountedComposer = null;
     delete panel.dataset.openThread;
     delete panel.refreshThread;
     panel.querySelector('.supportConversation').innerHTML = '<p class="supportPlaceholder">Selecione uma conversa para responder.</p>';
   }
 
   function openThread(panel, thread) {
+    mountedComposer?.reset();
     const id = thread.id;
     const mode = panel.dataset.mode;
     panel.dataset.openThread = id;
@@ -143,7 +151,7 @@
     conversation.innerHTML = `<header class="supportConversationHeader">
       <span class="supportConversationIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H4l2-4a8 8 0 1 1 15-4Z"/></svg></span>
       <div><h3>${esc(threadName(thread))}</h3>
-      <small>${esc(thread.customer_name || (thread.order_number ? 'Acompanhamento do pedido' : 'Antes do pedido'))}</small></div>
+      <small>${esc(thread.order_number ? thread.customer_name || 'Acompanhamento do pedido' : 'Antes do pedido')}</small></div>
       ${mode === 'admin' ? '<button class="supportDelete" type="button">Apagar conversa</button>' : ''}
       </header>
       <div class="supportMessages" role="log" aria-label="Mensagens da conversa"></div>
@@ -163,6 +171,8 @@
     const share = form.querySelector('.supportTrackingShare');
     const remove = conversation.querySelector('.supportDelete');
     const feedback = conversation.querySelector('[role="status"]');
+    const composer = media.composer(form,input,feedback);
+    mountedComposer = {reset:composer.reset,form};
     let pending;
     let latest;
     let reading;
@@ -170,6 +180,7 @@
     let deleting = false;
     const isCurrent = () => form.isConnected && panel.dataset.openThread === id;
     function setBusy(busy) {
+      composer.setBusy(busy);
       send.disabled = share.disabled = busy;
       if (remove) remove.disabled = busy;
     }
@@ -178,9 +189,27 @@
       if (!isCurrent() || latest === last) return;
       const atBottom = latest == null || messages.scrollHeight - messages.scrollTop - messages.clientHeight < 65;
       latest = last;
-      messages.innerHTML = rows.map(row =>
-        `<div class="supportBubble ${row.actor==='staff'?'staff':''}"><strong>${row.actor==='staff'?'Equipe':'Cliente'}</strong><p>${esc(row.body)}</p></div>`
-      ).join('');
+      const kept = new Set(rows.map(row => String(row.id)));
+      for (const bubble of [...messages.children]) {
+        if (!kept.has(bubble.dataset.messageId)) bubble.remove();
+      }
+      const rendered = new Set([...messages.children].map(bubble => bubble.dataset.messageId));
+      for (const row of rows) {
+        if (rendered.has(String(row.id))) continue;
+        const bubble = document.createElement('div');
+        bubble.className = row.actor === 'staff' ? 'supportBubble staff' : 'supportBubble';
+        bubble.dataset.messageId = row.id;
+        const sender = document.createElement('strong');
+        sender.textContent = row.actor === 'staff' ? 'Equipe' : 'Cliente';
+        bubble.append(sender);
+        if (!row.attachment_type || row.body !== 'Anexo') {
+          const body = document.createElement('p');
+          body.textContent = row.body;
+          bubble.append(body);
+        }
+        media.render(row, messageId => request(mode,'staff_attachment',{thread_id:id,message_id:messageId}),bubble);
+        messages.append(bubble);
+      }
       if (atBottom) messages.scrollTop = messages.scrollHeight;
     }
     panel.refreshThread = async () => {
@@ -196,18 +225,23 @@
       })();
       try { await reading; } finally { reading = null; }
     };
-    async function sendMessage(body, clearInput) {
-      if (!body || sending || deleting) return;
-      if (pending?.body !== body) pending = {body,id:crypto.randomUUID()};
+    async function sendMessage(body, clearInput, file) {
+      if ((!body && !file) || sending || deleting || composer.recording) return;
+      if (!pending || pending.body !== body || pending.file !== file) pending = {body,file,id:crypto.randomUUID()};
       sending = true;
       setBusy(true);
       feedback.textContent = 'Enviando…';
       try {
         if (reading) await reading;
         if (!isCurrent()) return;
-        const data = await request(mode,'staff_send',{thread_id:id,message:body,request_id:pending.id});
+        pending.attachment ??= await media.encode(file);
+        if (!isCurrent()) return;
+        const data = await request(mode,'staff_send',{
+          thread_id:id,message:body,request_id:pending.id,attachment:pending.attachment,
+        });
         if (!isCurrent()) return;
         if (clearInput && input.value.trim() === body) input.value = '';
+        if (clearInput) composer.reset();
         pending = null;
         render(data.messages);
         messages.scrollTop = messages.scrollHeight;
@@ -221,7 +255,7 @@
     }
     form.onsubmit = event => {
       event.preventDefault();
-      void sendMessage(input.value.trim(), true);
+      void sendMessage(input.value.trim(), true, composer.file);
     };
     share.onclick = () => void sendMessage(trackingMessage, false);
     if (remove) remove.onclick = async () => {
@@ -284,7 +318,13 @@
   document.addEventListener('focusin',fitComposerToKeyboard);
   document.addEventListener('focusout',()=>requestAnimationFrame(fitComposerToKeyboard));
 
-  new MutationObserver(updateOrderCards).observe(modalRoot,{childList:true,subtree:true});
+  new MutationObserver(() => {
+    if (mountedComposer && !mountedComposer.form.isConnected) {
+      mountedComposer.reset();
+      mountedComposer = null;
+    }
+    updateOrderCards();
+  }).observe(modalRoot,{childList:true,subtree:true});
   setInterval(updateInbox,4500);
   document.addEventListener('visibilitychange',updateInbox);
 })();
