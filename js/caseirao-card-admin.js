@@ -59,7 +59,7 @@
 
   function noHistoryMessage(request){
     const name=String(request.name||'').trim().split(/\s+/)[0];
-    const text=`Oi, ${name}! Crie seu histórico de compras no Caseirão Burger pelo cardápio, usando este mesmo WhatsApp, e tente solicitar seu Cartão Caseirão novamente daqui a 30 dias.`;
+    const text=`Oi, ${name}! Sua solicitação do Cartão Caseirão foi recusada neste momento por histórico de compras insuficiente. Continue fazendo seus pedidos pelo cardápio do Caseirão Burger com este mesmo WhatsApp e tente solicitar novamente daqui a 30 dias.`;
     const href=customerWhatsAppContactUrl(request.phone,text);
     return href?`<a class="secondary" href="${esc(href)}" target="${customerWhatsAppTarget}" rel="noopener noreferrer">Enviar mensagem de recusa</a>`:'';
   }
@@ -300,11 +300,11 @@
             <div><b>${esc(request.name)}</b><small>${esc(request.phone)} · ${esc(timestamp(request.created_at))}</small></div>
             ${pending?`<div class="admCardActions">
               ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
-              <button type="button" class="primary" data-review="${esc(request.id)}" ${request.purchase_history?.purchase_count>0?'':'disabled'}>Liberar cartão</button>
+              <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
               <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
             </div>`:''}
             <p><b>${esc(purchaseHistory(request))}</b></p>
-            ${request.declined_no_purchase_history?noHistoryMessage(request):''}
+            ${filter==='declined'?noHistoryMessage(request):''}
             <details class="admCardApplicationDetails">
               <summary>Ver ficha do cliente</summary>
               ${request.purchase_history?.purchase_count>0?`<dl>
