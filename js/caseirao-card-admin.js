@@ -49,6 +49,21 @@
         </div>`;
   }
 
+  function purchaseHistory(request){
+    const history=request.purchase_history;
+    if(!history)return 'Histórico indisponível';
+    if(history.purchase_count===0)return '0 pedidos concluídos · Sem histórico de compras';
+    if(history.purchase_count===1)return '1 pedido concluído · Primeira compra';
+    return history.purchase_count+' pedidos concluídos';
+  }
+
+  function noHistoryMessage(request){
+    const name=String(request.name||'').trim().split(/\s+/)[0];
+    const text=`Oi, ${name}! Crie seu histórico de compras no Caseirão Burger pelo cardápio, usando este mesmo WhatsApp, e tente solicitar seu Cartão Caseirão novamente daqui a 30 dias.`;
+    const href=customerWhatsAppContactUrl(request.phone,text);
+    return href?`<a class="secondary" href="${esc(href)}" target="${customerWhatsAppTarget}" rel="noopener noreferrer">Enviar mensagem de recusa</a>`:'';
+  }
+
   const messageModels={
     pending:{label:'Cartão em análise',fields:['nome'],text:'Oi, {nome}! Recebemos sua solicitação do Cartão Caseirão. Ela está em análise. Assim que tivermos uma resposta, você pode conferir em Meu Cartão Caseirão no cardápio.'},
     approved:{label:'Cartão aprovado',fields:['nome','limite','link'],text:'Oi, {nome}! Seu Cartão Caseirão foi aprovado com limite inicial de {limite}. Aqui está seu link privado de acesso: {link}'},
@@ -285,17 +300,23 @@
             <div><b>${esc(request.name)}</b><small>${esc(request.phone)} · ${esc(timestamp(request.created_at))}</small></div>
             ${pending?`<div class="admCardActions">
               ${messageLink('pending',request.phone,request.name,{},templates,'Avisar que está em análise')}
-              <button type="button" class="primary" data-review="${esc(request.id)}">Liberar cartão</button>
+              <button type="button" class="primary" data-review="${esc(request.id)}" ${request.purchase_history?.purchase_count>0?'':'disabled'}>Liberar cartão</button>
               <button type="button" class="secondary" data-decline="${esc(request.id)}">Recusar</button>
             </div>`:''}
+            <p><b>${esc(purchaseHistory(request))}</b></p>
+            ${request.declined_no_purchase_history?noHistoryMessage(request):''}
             <details class="admCardApplicationDetails">
               <summary>Ver ficha do cliente</summary>
+              ${request.purchase_history?.purchase_count>0?`<dl>
+                <div><dt>Primeira compra</dt><dd>${esc(timestamp(request.purchase_history.first_purchase))}</dd></div>
+                <div><dt>Última compra</dt><dd>${esc(timestamp(request.purchase_history.last_purchase))}</dd></div>
+              </dl>`:''}
               ${requestDetails(request)}
             </details>
           </article>`).join('');
         requestsList.querySelectorAll('[data-review]').forEach((button,index)=>{
           button.onclick=()=>{
-            if(reviewing)return;
+            if(reviewing||button.disabled)return;
             requestsDialog.close();
             openRelease(requests[index]);
           };
@@ -307,6 +328,8 @@
             reviewing=button.disabled=true;
             try{
               await call('decline_request',{id:request.id});
+              requestsPage=0;
+              requestsFilter.value='declined';
               await loadRequests();
             }catch(error){requestsStatus.textContent=error.message;}
             finally{reviewing=button.disabled=false;}
