@@ -51,7 +51,7 @@
 
   function noHistoryMessage(request){
     const name=String(request.name||'').trim().split(/\s+/)[0];
-    const text=`Oi, ${name}! Sua solicitação do Cartão Caseirão foi recusada neste momento por histórico de compras insuficiente. Continue fazendo seus pedidos pelo cardápio do Caseirão Burger com este mesmo WhatsApp e tente solicitar novamente daqui a 30 dias.`;
+    const text=`Oi, ${name}! Sua solicitação do Cartão Caseirão foi recusada por histórico de compras insuficiente. Para a análise, só contam os pedidos concluídos no sistema do Caseirão Burger com o mesmo número de WhatsApp informado na solicitação. Pedidos feitos com outro número não entram nessa contagem. Faça seus próximos pedidos pelo cardápio usando este WhatsApp e tente solicitar o cartão novamente daqui a 30 dias.`;
     const href=customerWhatsAppContactUrl(request.phone,text);
     return href?`<a class="secondary" href="${esc(href)}" target="${customerWhatsAppTarget}" rel="noopener noreferrer">Enviar mensagem de recusa</a>`:'';
   }
@@ -72,14 +72,134 @@
     return `<a class="secondary" href="${esc(href)}" target="${customerWhatsAppTarget}" rel="noopener noreferrer">${esc(label)}</a>`;
   }
 
+  function setupInvoiceOverview(root){
+    const panel=root.querySelector('[data-card-overview]');
+    const workspace=root.querySelector('.admCardWorkspace');
+    const toggle=root.querySelector('[data-card-invoices]');
+    const form=panel.querySelector('form');
+    const status=panel.querySelector('[role="status"]');
+    const search=panel.querySelector('input[type="search"]');
+    const columns=[...panel.querySelectorAll('[data-overview-column]')];
+    const mobileButtons=[...panel.querySelectorAll('[data-overview-view]')];
+    const cards=[...panel.querySelectorAll('[data-overview-stat]')];
+    let result,filter='',mobileView='pending',request=0;
+    function showColumn(view){
+      mobileView=view;
+      columns.forEach(column=>column.classList.toggle('is-current',column.dataset.overviewColumn===view));
+      mobileButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.overviewView===view)));
+    }
+    function render(){
+      if(!result)return;
+      const {today,pending,received}=result;
+      const statusOf=invoice=>invoice.due<today?'late':invoice.due===today?'today':'future';
+      const totals={late:0,today:0,future:0,received:0};
+      for(const invoice of pending)totals[statusOf(invoice)]+=invoice.amount;
+      for(const receipt of received)totals.received+=receipt.amount;
+      for(const card of cards){
+        const key=card.dataset.overviewStat;
+        card.querySelector('strong').textContent=money(totals[key]);
+        card.setAttribute('aria-pressed',String(filter===key));
+      }
+      const query=searchKey(search.value.trim());
+      const matches=row=>searchKey(row.name).includes(query);
+      const invoiceRows=pending.filter(row=>matches(row)&&(!filter||filter==='received'||statusOf(row)===filter));
+      const receiptRows=received.filter(matches);
+      const labels={late:'Vencido',today:'Hoje',future:'A vencer'};
+      columns[0].querySelector('tbody').innerHTML=invoiceRows.map(row=>{
+        const state=statusOf(row);
+        return `<tr><th scope="row">${esc(row.name)}</th><td>${esc(date(row.due))}</td><td>${money(row.amount)}</td>
+          <td><span class="admCardOverviewBadge is-${state}">${labels[state]}</span></td></tr>`;
+      }).join('')||'<tr><td colspan="4">Nenhuma fatura em aberto encontrada.</td></tr>';
+      columns[1].querySelector('tbody').innerHTML=receiptRows.map(row=>`<tr>
+        <th scope="row">${esc(row.name)}<small>Vencimento: ${row.dues.slice().sort().map(day=>esc(date(day))).join(', ')}</small></th>
+        <td>${esc(new Date(row.paidAt).toLocaleDateString('pt-BR',{timeZone:'America/Fortaleza'}))}<small>${esc(row.method||'')}</small></td><td>${money(row.amount)}</td>
+        <td><span class="admCardOverviewBadge is-paid">Pago</span></td></tr>`).join('')
+        ||'<tr><td colspan="4">Nenhum pagamento encontrado no período.</td></tr>';
+      status.textContent=`${invoiceRows.length} faturas em aberto · ${receiptRows.length} pagamentos recebidos`;
+    }
+    async function load(){
+      const submit=form.querySelector('button');
+      const {start,end}=Object.fromEntries(new FormData(form));
+      if(start&&end&&start>end){status.textContent='A data inicial deve ser anterior ou igual à data final.';return;}
+      const current=++request;
+      status.textContent='Consultando faturas e pagamentos…';
+      submit.disabled=true;
+      try{
+        const data=await call('invoice_overview',{start:start||undefined,end:end||undefined});
+        if(!root.isConnected||request!==current)return;
+        result=data;
+        form.elements.start.value=data.start;
+        form.elements.end.value=data.end;
+        render();
+      }catch(error){
+        if(root.isConnected&&request===current){
+          result=null;
+          for(const column of columns)column.querySelector('tbody').replaceChildren();
+          for(const card of cards)card.querySelector('strong').textContent='—';
+          status.textContent='Falha ao atualizar faturas. '+error.message;
+        }
+      }finally{if(request===current)submit.disabled=false;}
+    }
+    toggle.onclick=()=>{
+      const opening=panel.hidden;
+      panel.hidden=!opening;
+      workspace.hidden=opening;
+      root.querySelector('[data-daily-panel]').hidden=opening;
+      toggle.setAttribute('aria-expanded',String(opening));
+      toggle.textContent=opening?'Voltar para clientes':'Faturas';
+      if(opening)load();
+    };
+    form.onsubmit=event=>{event.preventDefault();load();};
+    search.oninput=render;
+    for(const button of mobileButtons)button.onclick=()=>showColumn(button.dataset.overviewView);
+    for(const card of cards)card.onclick=()=>{
+      filter=filter===card.dataset.overviewStat?'':card.dataset.overviewStat;
+      if(filter)showColumn(filter==='received'?'received':'pending');
+      render();
+      if(filter&&!matchMedia('(max-width: 850px)').matches){
+        columns[filter==='received'?1:0].scrollIntoView({block:'nearest'});
+      }
+    };
+    showColumn(mobileView);
+  }
+
   async function draw(box){
     box.innerHTML=`<section class="admCardCaseirao">
       <div class="admCardActions admCardToolbar">
+        <button type="button" class="secondary" data-card-invoices aria-expanded="false" aria-controls="admCardOverview">Faturas</button>
         <button type="button" class="secondary" data-card-requests>Solicitações</button>
         <button type="button" class="secondary" data-card-messages>Mensagens WhatsApp</button>
         <button type="button" class="secondary" data-card-simulator>Simular taxa</button>
         <button type="button" class="primary" data-card-release>+ Liberar cartão</button>
       </div>
+      <section class="admCardOverview" id="admCardOverview" data-card-overview hidden>
+        <div class="admCardOverviewHead">
+          <h2>Faturas do Cartão Caseirão</h2>
+          <form aria-label="Período dos pagamentos recebidos">
+            <label>Recebidos desde<input type="date" name="start"></label>
+            <label>Até<input type="date" name="end"></label>
+            <button type="submit">Atualizar</button>
+          </form>
+        </div>
+        <div class="admCardOverviewStats">
+          ${[['late','Vencidos'],['today','Vencem hoje'],['future','A vencer'],['received','Recebidos no período']].map(([key,label])=>
+            `<button type="button" data-overview-stat="${key}" aria-pressed="false"><span>${label}</span><strong>—</strong></button>`).join('')}
+        </div>
+        <input type="search" placeholder="Buscar por nome" aria-label="Buscar faturas e pagamentos por nome">
+        <div class="admCardOverviewViews" aria-label="Listas de faturas">
+          <button type="button" data-overview-view="pending">Vencimentos</button>
+          <button type="button" data-overview-view="received">Pagamentos recebidos</button>
+        </div>
+        <div class="admCardOverviewColumns">
+          ${[['pending','Vencimentos','Vencimento','Valor'],['received','Pagamentos recebidos','Pago em','Valor pago']].map(([key,title,day,value])=>`
+            <section data-overview-column="${key}">
+              <h3 id="overview-${key}">${title}</h3>
+              <table aria-labelledby="overview-${key}"><thead><tr><th scope="col">Cliente</th><th scope="col">${day}</th>
+                <th scope="col">${value}</th><th scope="col">Situação</th></tr></thead><tbody></tbody></table>
+            </section>`).join('')}
+        </div>
+        <p role="status"></p>
+      </section>
       <section class="admCardPanel" data-daily-panel><h2>Liberação de compras de hoje</h2><p>Carregando configuração…</p></section>
       <div class="admCardWorkspace">
         <section class="admCardPanel admCardClients" aria-labelledby="admCardClientsTitle">
@@ -139,6 +259,7 @@
       </dialog>
     </section>`;
     const root=box.querySelector('.admCardCaseirao');
+    setupInvoiceOverview(root);
     const clients=root.querySelector('[data-card-clients]');
     const search=root.querySelector('.admCardSearch');
     const detail=root.querySelector('[data-card-detail]');
