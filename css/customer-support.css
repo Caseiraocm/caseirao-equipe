@@ -80,3 +80,25 @@
 .proAdmin .summaryCustomer [data-order-chat-unread]{align-self:flex-start;color:#654013}
 #proSupport{display:inline-flex;align-items:center;gap:6px}
 #proSupport .supportBadge[hidden]{display:none}
+
+.chatMediaTools {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-block: .35rem;
+}
+.chatMediaTools[hidden], .chatMediaTools [hidden] { display: none; }
+.chatMediaTools span { overflow-wrap: anywhere; }
+.chatMediaTools button, .supportBubble .chatMediaOpen {
+  width: auto;
+  min-height: 40px;
+  padding: .4rem .65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: .6rem;
+  color: #182230;
+  background: #f8fafc;
+}
+.chatMediaPreview, .chatMediaTools audio { display: block; max-width: 100%; }
+.chatMediaPreview { margin-top: .35rem; border-radius: .5rem; }
