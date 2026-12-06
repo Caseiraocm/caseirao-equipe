@@ -1,0 +1,171 @@
+/* Visual da Central ADM. A navegação e os controles existentes mantêm seus eventos. */
+body.teamApp .proAdmin {
+  --gestao-blue: #244cc6;
+  --gestao-light: #eaf0ff;
+  --gestao-canvas: #f2f5fa;
+  --gestao-text: #172440;
+  --gestao-muted: #475978;
+  --gestao-line: #dce4f0;
+}
+
+body.teamApp .proAdmin > .proSidebar {
+  background: white !important;
+  color: var(--gestao-text) !important;
+  border-right: 1px solid var(--gestao-line) !important;
+}
+
+body.teamApp .proSidebar :is(.proSidebarHead, .proNavLabel, .proSidebarFoot small) {
+  color: var(--gestao-muted) !important;
+}
+
+body.teamApp .proSidebar :is(.proNavButton, #proMenuClose) {
+  min-height: 44px !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--gestao-text) !important;
+}
+
+body.teamApp .proSidebar :is(.proNavButton.active, .proNavButton:hover, #proMenuClose:hover) {
+  background: var(--gestao-light) !important;
+  color: #173a9b !important;
+}
+
+body.teamApp .proSidebar :is(.proNavButton, .proSidebarFoot) b {
+  color: inherit !important;
+}
+
+body.teamApp .proAdmin > .proMain {
+  background: var(--gestao-canvas) !important;
+}
+
+body.teamApp .proAdmin .proPageTitle h1 {
+  color: var(--gestao-text) !important;
+}
+
+body.teamApp .proAdmin .proPageTitle small {
+  color: var(--gestao-muted) !important;
+}
+
+body.teamApp .proAdmin:is(
+  [data-pro-section="fidelidade_pontos"], [data-pro-section="cartao_caseirao"],
+  [data-pro-section="cashback"], [data-pro-section="cupons"],
+  [data-pro-section="feedback"], [data-pro-section="promocoes"],
+  [data-pro-section="premiado"], [data-pro-section="creditos_troco"]
+) #admContent {
+  --gestao-pad: clamp(12px, 2.2vw, 22px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  color: var(--gestao-text);
+}
+
+body.teamApp .proAdmin #admContent :is(
+  .cashbackAdminHero, .cashbackConfig, .cashbackCustomers, .cb-roulette-admin,
+  .admCardOverview, .admCardPanel
+),
+body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent > :is(form, section),
+body.teamApp .proAdmin[data-pro-section="feedback"] #admContent .storeControl,
+body.teamApp .proAdmin[data-pro-section="cupons"] #admContent .tableitem {
+  min-width: 0;
+  margin: 0 !important;
+  padding: var(--gestao-pad, 16px) !important;
+  border: 1px solid var(--gestao-line) !important;
+  border-radius: 15px !important;
+  background: white !important;
+  color: var(--gestao-text) !important;
+  box-shadow: none !important;
+}
+
+body.teamApp .proAdmin #admContent .cashbackAdminHero {
+  background: var(--gestao-light) !important;
+}
+
+body.teamApp .proAdmin #admContent .cashbackAdminHero :is(h2, .cashbackKpi b) {
+  color: var(--gestao-text) !important;
+}
+
+body.teamApp .proAdmin #admContent .cashbackAdminHero :is(p, small, .cashbackKpi span) {
+  color: var(--gestao-muted) !important;
+}
+
+body.teamApp .proAdmin #admContent .cashbackKpi {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: white !important;
+  border-color: var(--gestao-line) !important;
+}
+
+body.teamApp .proAdmin #admContent :is(.cashbackKpis, .cashbackConfigGrid, .cb-roulette-settings) {
+  gap: 12px;
+}
+
+body.teamApp .proAdmin #admContent .cashbackCustomerBalance {
+  background: var(--gestao-light) !important;
+  color: #173a9b !important;
+}
+
+body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent > :is(form, section) {
+  max-width: none !important;
+  align-content: start;
+}
+
+body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent :is(fieldset, [data-gift-list], [data-wallet]) {
+  min-width: 0;
+}
+
+body.teamApp .proAdmin #admContent :is(.cb-roulette-admin, .cashbackConfig, .cashbackCustomers, .admCardOverview) :is(input:not([type="checkbox"]), select),
+body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent :is(input:not([type="checkbox"]), select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+body.teamApp .proAdmin:is(
+  [data-pro-section="fidelidade_pontos"], [data-pro-section="cartao_caseirao"],
+  [data-pro-section="cashback"], [data-pro-section="cupons"],
+  [data-pro-section="promocoes"], [data-pro-section="premiado"]
+) #admContent .primary {
+  min-height: 44px !important;
+  border-color: var(--gestao-blue) !important;
+  border-radius: 10px !important;
+  background: var(--gestao-blue) !important;
+  color: white !important;
+}
+
+body.teamApp .proAdmin[data-pro-section="cupons"] #newC {
+  justify-self: start;
+}
+
+body.teamApp .proAdmin[data-pro-section="feedback"] #admContent .storeControl + .storeControl {
+  margin-top: 12px !important;
+}
+
+body.teamApp .proAdmin :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gestao-blue);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent > :is([data-points-clients], [data-points-claims]) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  body.teamApp .proAdmin #admContent :is(.cashbackKpis, .cashbackConfigGrid, .cb-roulette-settings) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.teamApp .proAdmin[data-pro-section="cupons"] #admContent .tableitem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
