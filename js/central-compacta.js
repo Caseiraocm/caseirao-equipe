@@ -426,6 +426,84 @@
       syncCardSummary(card,orderForCard(card));
     }
     updateBoardCounts(board);
+    syncRouteCash(content);
+  }
+
+  let cashAssignments=[];
+  let cashShiftId;
+  let cashSnapshotAt=0;
+  let cashSnapshotRequest;
+
+  function isOrderOnDeliveryRoute(order){
+    return operationalOrderType(order)==='delivery'&&order.status==='em_rota';
+  }
+
+  function routeCashTotal(orders,assignments){
+    const activeOrders=new Map(orders.filter(isOrderOnDeliveryRoute)
+      .map(order=>[String(order.id),order]));
+    const shiftOrdersById=new Map(orders.map(order=>[String(order.id),order]));
+    const activeDepartures=new Set(assignments
+      .filter(item=>item.departure_id&&['route','arrived','problem'].includes(item.status)
+        &&activeOrders.has(String(item.order_id)))
+      .map(item=>item.departure_id));
+    const cashOrders=new Map();
+    for(const [id,order] of activeOrders){
+      if(driverCashControl.isCashOrder(order))cashOrders.set(id,{orders:order});
+    }
+    for(const item of assignments){
+      const id=String(item.order_id);
+      const order=shiftOrdersById.get(id);
+      if(!driverCashControl.isCashOrder(order))continue;
+      const enRoute=activeOrders.has(id)&&['assigned','route','arrived','problem'].includes(item.status);
+      const deliveredOnActiveDeparture=order.status==='entregue'&&item.status==='delivered'
+        &&activeDepartures.has(item.departure_id);
+      if(enRoute||deliveredOnActiveDeparture){
+        cashOrders.set(id,{...item,orders:order});
+      }
+    }
+    const cents=[...cashOrders.values()].reduce((sum,item)=>
+      sum+Math.round(driverCashControl.expectedReturn(item)*100),0);
+    return cents/100;
+  }
+
+  function syncRouteCash(content){
+    const filters=content?.querySelector(':scope > .proFilters');
+    const routeFilter=filters?.querySelector('[data-ofilter="em_rota"]');
+    if(!routeFilter)return;
+
+    const orders=shiftOrders();
+    const shiftId=admin?.open_shift?.id;
+    if(cashShiftId!==shiftId){
+      cashShiftId=shiftId;
+      cashAssignments=[];
+      cashSnapshotAt=0;
+    }
+
+    const amount=routeCashTotal(orders,cashAssignments);
+    let indicator=filters.querySelector('.centralRouteCash');
+    if(amount<=0)indicator?.remove();
+    else {
+      const label='💵 Volta pro caixa: '+fmt(amount);
+      if(!indicator){
+        indicator=document.createElement('output');
+        indicator.className='centralRouteCash';
+        indicator.textContent=label;
+        routeFilter.after(indicator);
+      }else if(indicator.textContent!==label)indicator.textContent=label;
+    }
+
+    if(!orders.some(isOrderOnDeliveryRoute)
+      || cashSnapshotRequest || Date.now()-cashSnapshotAt<10000 || document.hidden)return;
+    cashSnapshotRequest=driverAppApi('admin_snapshot',{},true).then(snapshot=>{
+      if(admin?.open_shift?.id===shiftId&&cashShiftId===shiftId){
+        cashAssignments=visibleDeliverySnapshot(snapshot).assignments;
+      }
+    }).catch(error=>console.warn('Falha ao consultar o troco das entregas.',error))
+      .finally(()=>{
+        if(cashShiftId===shiftId)cashSnapshotAt=Date.now();
+        cashSnapshotRequest=null;
+        if(adminTab==='pedidos')syncRouteCash(document.querySelector('#admContent'));
+      });
   }
 
   function organizeKanban(content){
@@ -466,6 +544,7 @@
     const content=root.matches?.('#admContent')?root:root.querySelector?.('#admContent');
     if(!content||typeof adminTab!=='undefined'&&adminTab!=='pedidos')return;
     content.querySelectorAll('details.orderDetailed').forEach(compactCard);
+    syncRouteCash(content);
     organizeKanban(content);
     foldPrinter(content);
 
@@ -500,6 +579,7 @@
   observer.observe(document.documentElement,{childList:true,subtree:true});
   setInterval(()=>{
     if(document.hidden)return;
+    if(adminTab==='pedidos')syncRouteCash(document.querySelector('#admContent'));
     const now=Date.now();
     document.querySelectorAll('.ordersKanban .centralStageTime').forEach(timer=>{
       const order=orderForCard(timer.closest('.orderDetailed'));

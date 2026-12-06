@@ -3,7 +3,7 @@
  * Consolida o valor de troco que sai do caixa e o total que precisa voltar.
  * Usa os campos já persistidos pela API (change_float, cash_received e
  * change_given), sem criar dependência de uma migração adicional no banco. */
-(()=>{
+const driverCashControl=(()=>{
   const moneyNumber=value=>{
     if(typeof value==='number')return Number.isFinite(value)?value:0;
     const raw=String(value??'').trim().replace(/R\$|\s/g,'');
@@ -19,6 +19,11 @@
     const float=Math.max(0,moneyNumber(assignment?.change_float));
     return isCashOrder(order)?float+Math.max(0,moneyNumber(order.total)):float;
   };
+  return {isCashOrder,suggestedChange,expectedReturn,moneyNumber};
+})();
+
+(()=>{
+  const {isCashOrder,suggestedChange,expectedReturn,moneyNumber}=driverCashControl;
   const assignmentFinished=assignment=>['delivered','returned','settled'].includes(assignment?.status);
 
   const cashControlStyle=document.createElement('style');
