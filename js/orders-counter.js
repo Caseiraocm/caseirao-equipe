@@ -15,11 +15,16 @@
     if (Number.isInteger(stock?.available) && stock.available >= 0 &&
         Number.isSafeInteger(stock.revision) && stock.revision >= 0 &&
         (!breadStock || stock.revision >= breadStock.revision)) {
-      breadStock = stock;
+      breadStock = {...stock, sellable: stock.sellable ?? (stock.revision === breadStock?.revision ? breadStock.sellable : null)};
     }
     if (!card) return;
     card.querySelector('.shiftBreadNumber').textContent = breadStock ? formatTotal.format(breadStock.available) : '—';
     card.querySelector('.shiftBreadEdit').disabled = !breadStock;
+    const status = card.querySelector('.shiftBreadStatus');
+    const sellable = breadStock?.sellable;
+    status.textContent = !breadStock ? '' : breadStock.available === 0 || sellable === 0
+      ? 'Pedidos online pausados por falta de pão'
+      : Number.isInteger(sellable) ? `${formatTotal.format(sellable)} livres para novos pedidos` : '';
   }
 
   function bindBreadEditor() {
@@ -124,7 +129,8 @@
         <div class="shiftBreadMetric">
           <strong class="shiftLanchesNumber shiftBreadNumber" aria-live="polite">—</strong>
           <div class="shiftBreadDetails">
-            <span class="shiftLanchesLabel">Pães disponíveis</span>
+            <span class="shiftLanchesLabel">Pães em estoque</span>
+            <small class="shiftBreadStatus" role="status"></small>
             <button class="shiftBreadEdit" type="button" disabled>Ajustar pães</button>
           </div>
         </div>
