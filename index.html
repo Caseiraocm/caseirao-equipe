@@ -70,18 +70,22 @@
 .driverReadyWhatsApp:focus-visible { outline: 2px solid #146b3d; outline-offset: 3px; }
 </style>
 <link rel="stylesheet" href="./css/central-gestao.css?v=20261206">
+<link rel="stylesheet" href="./css/entry.css?v=20261207"/>
 </head>
 <body class="teamApp">
 <section aria-label="Acesso interno do Caseirão" class="teamLauncher" id="teamHome">
-<div class="teamLauncherCard">
-<div aria-hidden="true" class="teamLogo">CB</div>
+<div class="entryPanel">
+<header class="entryHeader"><span class="entryBrand"><img src="./assets/logo-caseirao.jpg" alt="" width="48" height="48"/>Caseirão Burger</span></header>
+<div class="entryBody">
 <h1>Caseirão Equipe</h1>
-<p>Escolha sua área para iniciar o expediente.</p>
-<button class="teamChoice" id="teamAdminBtn" type="button"><span class="teamChoiceIcon">⚙️</span><span><strong>Central ADM</strong><small>Gestão completa, relatórios, cardápio e configurações.</small></span></button>
-<button class="teamChoice" id="teamEmployeeBtn" type="button"><span class="teamChoiceIcon">👥</span><span><strong>Acesso da equipe</strong><small>Produção, caixa, entregas e operação do dia.</small></span></button>
-<button class="teamChoice dispatcherAccessChoice" id="teamDispatcherBtn" type="button"><span class="teamChoiceIcon">📦</span><span><strong>Área da despachante</strong><small>Veja os pedidos e avise à central quando estiverem no ponto.</small></span></button>
-<button class="teamInstall" id="teamInstallBtn" type="button">↓ Instalar este aplicativo</button>
-<div class="teamVersion">CENTRAL PROFISSIONAL • MODELO 2 • © O Caseirão Burger</div>
+<p>Escolha sua área de trabalho.</p>
+<div class="entryGrid">
+<button class="entryChoice" id="teamAdminBtn" type="button"><span class="entryIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15v-3m5 3V8m5 7v-5"/></svg></span><span class="entryChoiceText"><strong>Central ADM</strong><small>Gestão e relatórios</small></span><span class="entryArrow" aria-hidden="true">→</span></button>
+<button class="entryChoice" id="teamEmployeeBtn" type="button"><span class="entryIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg></span><span class="entryChoiceText"><strong>Equipe</strong><small>Pedidos e caixa</small></span><span class="entryArrow" aria-hidden="true">→</span></button>
+<button class="entryChoice" id="teamDispatcherBtn" type="button"><span class="entryIcon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm-9 5 9 5 9-5m-9 5v8M7.5 5.5l9 5"/></svg></span><span class="entryChoiceText"><strong>Despachante</strong><small>Conferência de pedidos</small></span><span class="entryArrow" aria-hidden="true">→</span></button>
+</div>
+<div class="entryInstall"><button id="teamInstallBtn" type="button">↓ Instalar aplicativo</button></div>
+</div>
 </div>
 </section>
 <header class="top"><div class="topin"><div class="brand"><div aria-hidden="true" class="brandMark">CB</div><h1 id="storeName">O Caseirão Burger</h1><div class="status" id="storeStatus">Carregando cardápio...</div></div><button class="headbtn" id="trackBtn">Acompanhar</button><button class="headbtn" id="adminBtn">ADM</button></div></header>
@@ -99,13 +103,13 @@
 <div id="modalRoot"></div>
 <div aria-hidden="true" class="loadingBar hide" id="loadingBar"></div>
 <script src="./js/config.js?v=20260927-adicionar-itens-v37"></script>
-<script src="./js/foundation.js?v=20261128-alertas-agendamentos"></script>
+<script src="./js/foundation.js?v=20261207-entradas"></script>
 <link rel="stylesheet" href="./css/roleta-admin.css?v=2">
 <script src="./js/roleta-admin.js?v=2"></script>
 <script src="./js/admin.js?v=20261203-aviso-entregador-v2"></script>
 <script src="./js/tables.js?v=20261127-black-friday-balcao"></script>
 <script src="./js/team.js?v=20261127-black-friday-balcao"></script>
-<script src="./js/delivery.js?v=20261203-entregador-premium"></script>
+<script src="./js/delivery.js?v=20261207-entradas"></script>
 <script src="./js/operations.js?v=20261120-entregador-fila-v2"></script>
 <script src="./js/combo-refrigerantes.js?v=20261120-combo-refrigerantes-v2"></script>
 <script src="./js/management.js?v=20261205-volta-caixa"></script>
@@ -125,7 +129,7 @@
 <script src="./js/central-pedidos-primeiro-v11.js?v=20261022-v11"></script>
 <script src="./js/order-settings.js?v=20261207"></script>
 <script src="./js/printing-auto-final-fix.js?v=20261023-auto-print-fix-v1"></script>
-<script src="./js/premium-modelo2.js?v=20261122-chat-rota-v1"></script>
+<script src="./js/premium-modelo2.js?v=20261207-entradas"></script>
 <script src="./js/appearance.js?v=20261202-menu-estavel"></script>
 <script src="./js/orders-layout.js?v=20261119-tablet-v2"></script>
 <script src="./js/agendamentos.js?v=20261128-alertas-agendamentos"></script>
