@@ -1,0 +1,145 @@
+#teamHome, .entryLogin {
+  --entry-bg: #f6f2ec;
+  --entry-paper: #fffcf8;
+  --entry-ink: #241b15;
+  --entry-muted: #64574d;
+  --entry-border: #ded2c4;
+  --entry-accent: #a94108;
+  --entry-line: #e89442;
+}
+body.teamApp #teamHome.teamLauncher {
+  background: var(--entry-bg) !important;
+  padding: clamp(16px, 4vw, 48px);
+}
+.entryPanel {
+  width: min(100%, 980px);
+  color: var(--entry-ink);
+  background: var(--entry-paper);
+  border: 1px solid var(--entry-border);
+  border-radius: 22px;
+  box-shadow: 0 18px 50px #51341814;
+  overflow: hidden;
+}
+.entryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px clamp(16px, 4vw, 40px);
+  border-bottom: 2px solid var(--entry-line);
+  background: var(--entry-paper);
+}
+.entryBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--entry-ink);
+  font-size: clamp(15px, 2.3vw, 20px);
+  font-weight: 850;
+}
+.entryBrand img { border-radius: 50%; object-fit: cover; flex: none; }
+.entryBody { padding: clamp(20px, 4vw, 44px); }
+body.teamApp #teamHome .entryBody h1 {
+  color: var(--entry-ink);
+  font-size: clamp(32px, 5.4vw, 54px);
+  font-weight: 850;
+  line-height: 1.08;
+}
+body.teamApp #teamHome .entryBody p {
+  margin: 10px 0 28px;
+  color: var(--entry-muted);
+  font-size: clamp(15px, 2vw, 19px);
+}
+.entryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#teamHome .entryChoice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(10px, 2vw, 20px);
+  align-items: center;
+  min-height: 110px;
+  padding: clamp(14px, 2.2vw, 24px);
+  border: 1px solid var(--entry-border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--entry-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #51341808;
+}
+#teamHome #teamAdminBtn.entryChoice { background: #ffebd4; border-color: #d77c29; }
+#teamHome .entryChoice:hover { border-color: var(--entry-accent); }
+.entryIcon {
+  display: grid;
+  place-items: center;
+  width: clamp(36px, 5vw, 54px);
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #f7efe6;
+  color: #60351b;
+}
+.entryIcon svg { width: 58%; }
+.entryChoiceText { display: grid; gap: 4px; }
+.entryChoiceText strong { font-size: clamp(17px, 2.5vw, 24px); line-height: 1.15; }
+.entryChoiceText small { color: var(--entry-muted); font-size: clamp(13px, 1.7vw, 16px); line-height: 1.3; }
+.entryArrow { color: var(--entry-accent); font-size: 23px; }
+.entryInstall { display: flex; align-items: center; gap: 14px; margin-top: 24px; }
+.entryInstall::before, .entryInstall::after { content: ""; height: 1px; flex: 1; background: var(--entry-border); }
+#teamHome #teamInstallBtn, .entryLogin .entryBack {
+  min-height: 44px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--entry-muted);
+  font-weight: 750;
+  cursor: pointer;
+}
+body.teamApp .overlay:has(.entryLogin) { background: var(--entry-bg, #f6f2ec) !important; }
+body.teamApp .sheet.full.admLoginPremium.entryLogin {
+  grid-template: auto 1fr / minmax(0, 1fr) !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--entry-bg) !important;
+  color: var(--entry-ink) !important;
+}
+body.teamApp .entryLogin > .entryHeader { grid-area: 1 / 1; width: 100%; }
+body.teamApp .sheet.full.admLoginPremium.entryLogin > .loginbox {
+  grid-area: 2 / 1 !important;
+  place-self: center;
+  width: min(calc(100% - 32px), 500px) !important;
+  margin: 24px auto !important;
+  padding: clamp(22px, 4vw, 42px) !important;
+  background: var(--entry-paper) !important;
+  border: 1px solid var(--entry-border) !important;
+}
+.entryLogin .admLoginIntro svg { width: 38px; height: 38px; color: var(--entry-accent); }
+.entryLogin .admLoginIntro h1 {
+  margin: 10px 0 6px;
+  color: var(--entry-ink);
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+.entryLogin .admLoginIntro p { color: var(--entry-muted); margin: 0; font-size: 16px; }
+body.teamApp .admLoginPremium.entryLogin #adminPin {
+  background: #fff !important;
+  border-color: #c6b5a6 !important;
+}
+body.teamApp .admLoginPremium.entryLogin #adminLogin {
+  background: var(--entry-accent) !important;
+  border-color: var(--entry-accent) !important;
+}
+body.teamApp .admLoginPremium.entryLogin #adminLogin:hover { background: #853406 !important; }
+.entryLogin .loginCopyright { display: none; }
+#teamHome button:focus-visible, .entryLogin :is(button, input):focus-visible {
+  outline: 3px solid #c36524;
+  outline-offset: 3px;
+}
+@media (max-width: 575px) {
+  .entryGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #teamHome .entryChoice { min-height: 74px; }
+  .entryBrand img { width: 38px; height: 38px; }
+  .entryLogin .entryBack { font-size: 13px; }
+}
