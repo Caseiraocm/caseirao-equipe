@@ -66,11 +66,22 @@
     document.querySelectorAll('.teamLogo,.admLoginBrand').forEach(logo=>{
       if(!logo.querySelector('img'))logo.innerHTML='<img src="./assets/logo-caseirao.jpg" alt="O Caseirão Burger">';
     });
-    const login=document.querySelector('.sheet.admLoginPremium');
-    if(login&&!login.querySelector('.premiumLoginIdentity')){
-      const identity=document.createElement('section');identity.className='premiumLoginIdentity';
-      identity.innerHTML='<img src="./assets/logo-caseirao.jpg" alt="Logo oficial O Caseirão Burger"><span>CENTRAL DE OPERAÇÕES</span><h1>O sabor da casa.<br>A gestão nas suas mãos.</h1><p>Pedidos, equipe e entregas em um só lugar.</p>';
-      login.prepend(identity);
+    const login=document.querySelector('.sheet.admLoginPremium:has(#adminPin)');
+    if(login&&!login.querySelector('.entryHeader')){
+      const header=document.createElement('header');
+      header.className='entryHeader';
+      header.innerHTML='<span class="entryBrand"><img src="./assets/logo-caseirao.jpg" alt="" width="48" height="48"/>Caseirão Burger</span>';
+      const back=login.querySelector('[data-smart-back]')||document.createElement('button');
+      if(!back.isConnected)back.addEventListener('click',()=>closeModal());
+      back.type='button';
+      back.className='entryBack';
+      back.textContent='← Voltar aos acessos';
+      header.append(back);
+      login.querySelector('.modalNav')?.remove();
+      login.prepend(header);
+      const intro=login.querySelector('.admLoginIntro');
+      intro.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><h1>Central Administrativa</h1><p>Digite seu PIN para entrar.</p>';
+      login.classList.add('entryLogin');
     }
     document.querySelectorAll('.packOrder,.kitchenCard,.deliveryCard').forEach(card=>{
       if(!card.classList.contains('premiumPanelCard'))card.classList.add('premiumPanelCard');
