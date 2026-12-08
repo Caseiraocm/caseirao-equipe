@@ -116,14 +116,30 @@
   // Mantém o botão antigo Testar toque / Ativar alertas funcional.
   if(typeof playOrderSound==='function')playOrderSound=function(){play('novo')};
   let pendingPaint=null;
-  const editedBoxes=new WeakSet();
-  document.addEventListener('input',event=>{
-    const box=event.target.closest?.('#admContent');
-    if(box&&event.target.id!=='orderSearch')editedBoxes.add(box);
-  },true);
   function editingContent(box){
-    return editedBoxes.has(box)||box.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea,[contenteditable="true"]')
-      ||Boolean(box.querySelector('details[open],[aria-busy="true"],.adminActionLoading,.updating'));
+    const focused=document.activeElement;
+    return (box.contains(focused) && focused.id!=='orderSearch' &&
+      focused.matches('input,select,textarea,[contenteditable="true"]')) ||
+      Boolean(box.querySelector('[aria-busy="true"],.adminActionLoading,.updating')) ||
+      (adminTab!=='pedidos' && Boolean(box.querySelector('details[open]')));
+  }
+  function refreshOrdersBoard(box){
+    const openOrders=new Set([...box.querySelectorAll('details.orderDetailed[open]')]
+      .map(card=>card.dataset.orderId));
+    const search=box.querySelector('#orderSearch');
+    const selection=search && document.activeElement===search
+      ? [search.selectionStart,search.selectionEnd,search.selectionDirection] : null;
+
+    renderOrders(box);
+
+    for(const card of box.querySelectorAll('details.orderDetailed')){
+      if(openOrders.has(card.dataset.orderId))card.open=true;
+    }
+    const nextSearch=box.querySelector('#orderSearch');
+    if(selection && nextSearch){
+      nextSearch.focus({preventScroll:true});
+      nextSearch.setSelectionRange(...selection);
+    }
   }
   // Emita alertas apenas por transição real (nunca por re-renderização).
   if(typeof checkNewOrders==='function')checkNewOrders=async function(){
@@ -164,12 +180,13 @@
       if(pendingPaint&&(pendingPaint.box!==box||pendingPaint.tab!==adminTab))pendingPaint=null;
       if(box&&(changedData||pendingPaint)){
         if(editingContent(box)){pendingPaint={box,tab:adminTab};return;}
-        pendingPaint=null;
-        if(adminTab==='pedidos')renderOrders(box);
+        pendingPaint={box,tab:adminTab};
+        if(adminTab==='pedidos')refreshOrdersBoard(box);
         else if(adminTab==='producao')renderKitchen(box);
         else if(adminTab==='caixa')renderCash(box);
         else if(adminTab==='mesas')await renderRemoteTables(box);
         else if(adminTab==='entregas')await renderDeliveryHub(box);
+        pendingPaint=null;
       }
     }catch(err){console.warn('Caseirão: falha na sincronização de alertas',err)}
     finally{adminOrderSyncBusy=false;}
