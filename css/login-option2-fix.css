@@ -5,11 +5,11 @@
 :root{
   --login2-ink:#391c0d;
   --login2-sub:#9d6906;
-  --login2-card:#fff3e0;
-  --login2-card-alt:#fff3e0;
-  --login2-admin:#fbefdc;
+  --login2-card:#FFFFFF;
+  --login2-card-alt:#FFFFFF;
+  --login2-admin:#FFFFFF;
   --login2-admin-border:#ffc08c;
-  --login2-line:#efe1cf;
+  --login2-line:#FFFFFF;
   --login2-warm:#f46601;
   --login2-shadow:0 14px 30px rgba(49,25,11,.07),0 2px 8px rgba(49,25,11,.05);
 }
@@ -63,13 +63,13 @@ body.teamApp #teamHome #teamDriverBtn.driverAccessChoice{
 }
 
 body.teamApp #teamHome .teamAccessGrid #teamAdminBtn{
-  background:linear-gradient(180deg,#fff3e0 0%, #f9ecda 100%) !important;
+  background:linear-gradient(180deg,#FFFFFF 0%, #FFFFFF 100%) !important;
   border-color:var(--login2-admin-border) !important;
 }
 
 body.teamApp #teamHome #teamEmployeeBtn,
 body.teamApp #teamHome #teamDispatcherBtn{
-  background:linear-gradient(180deg,#fff3e0 0%, #fff3e0 100%) !important;
+  background:linear-gradient(180deg,#FFFFFF 0%, #FFFFFF 100%) !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice{
@@ -100,32 +100,32 @@ body.teamApp #teamHome .teamChoice small *{
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice strong,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice strong *,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice .teamChoiceIcon{
-  color:#fff3e0 !important;
-  -webkit-text-fill-color:#fff3e0 !important;
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice small,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice small *{
-  color:#e0d2bf !important;
-  -webkit-text-fill-color:#e0d2bf !important;
+  color:#FFFFFF !important;
+  -webkit-text-fill-color:#FFFFFF !important;
 }
 
 body.teamApp #teamHome .teamChoice .teamChoiceIcon{
-  background:#fbeedb !important;
-  border:1px solid #ecdecc !important;
+  background:#FFFFFF !important;
+  border:1px solid #E8E3DF !important;
   color:#873b08 !important;
   box-shadow:none !important;
 }
 
 body.teamApp #teamHome #teamEmployeeBtn .teamChoiceIcon{
-  background:#fdf1de !important;
-  border-color:#efe1cf !important;
+  background:#FFFFFF !important;
+  border-color:#E8E3DF !important;
   color:#6e440a !important;
 }
 
 body.teamApp #teamHome #teamDispatcherBtn .teamChoiceIcon{
-  background:#fbeedc !important;
-  border-color:#e9dcc9 !important;
+  background:#FFFFFF !important;
+  border-color:#E8E3DF !important;
   color:#845508 !important;
 }
 
@@ -150,8 +150,8 @@ body.teamApp #teamHome #teamDriverBtn.driverAccessChoice:focus-visible{
 }
 
 body.teamApp #teamHome .teamInstall{
-  background:#fff3e0 !important;
-  border:1px dashed #e2d4c1 !important;
+  background:#FFFFFF !important;
+  border:1px dashed #E8E3DF !important;
   color:#754b09 !important;
   -webkit-text-fill-color:#754b09 !important;
 }

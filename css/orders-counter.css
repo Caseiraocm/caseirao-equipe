@@ -11,9 +11,9 @@
   gap: 11px;
   max-width: 100%;
   padding: 8px 13px 8px 10px;
-  border: 1px solid #ebdecb;
+  border: 1px solid #E8E3DF;
   border-radius: 13px;
-  background: linear-gradient(110deg, #fdf1de, #fff3e0 76%);
+  background: linear-gradient(110deg, #FFFFFF, #FFFFFF 76%);
   box-shadow: 0 2px 6px #482d1c12, inset 3px 0 #a46f06;
   color: #432616;
 }
@@ -24,7 +24,7 @@
   height: 33px;
   place-items: center;
   border-radius: 9px;
-  background: #efe2cf;
+  background: #FFFFFF;
   font-size: 18px;
 }
 
@@ -54,7 +54,7 @@
   align-items: center;
   gap: 8px;
   padding-left: 10px;
-  border-left: 1px solid #ebdecb;
+  border-left: 1px solid #E8E3DF;
 }
 
 .shiftBreadDetails {
@@ -66,9 +66,9 @@
   min-height: 30px;
   padding: 3px 8px;
   margin: 3px 0 0;
-  border: 1px solid #ded0bd;
+  border: 1px solid #E8E3DF;
   border-radius: 7px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: #633c0a;
   font-size: 11px;
   font-weight: 750;
@@ -78,9 +78,9 @@
   box-sizing: border-box;
   width: min(360px, calc(100% - 32px));
   padding: 20px;
-  border: 1px solid #ebdecb;
+  border: 1px solid #E8E3DF;
   border-radius: 14px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: #432616;
 }
 
@@ -126,23 +126,23 @@
 .shiftBreadActions button {
   min-height: 40px;
   padding: 7px 12px;
-  border: 1px solid #ded0bd;
+  border: 1px solid #E8E3DF;
   border-radius: 8px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: #633c0a;
   font-weight: 700;
 }
 
 .shiftBreadActions [type="submit"] {
   background: #633c0a;
-  color: #fff3e0;
+  color: #FFFFFF;
 }
 
 .shiftLanchesTime {
   display: grid;
   gap: 1px;
   padding-left: 10px;
-  border-left: 1px solid #ebdecb;
+  border-left: 1px solid #E8E3DF;
   color: #784d09;
   font-size: 10px;
   font-weight: 650;

@@ -1,9 +1,9 @@
 #teamHome, .entryLogin {
-  --entry-bg: #fef1de;
-  --entry-paper: #fff3e0;
+  --entry-bg: #FFFFFF;
+  --entry-paper: #FFFFFF;
   --entry-ink: #2d170a;
   --entry-muted: #944007;
-  --entry-border: #e0d2bf;
+  --entry-border: #FFFFFF;
   --entry-accent: #a34606;
   --entry-line: #ff872f;
 }
@@ -60,13 +60,13 @@ body.teamApp #teamHome .entryBody p {
   padding: clamp(14px, 2.2vw, 24px);
   border: 1px solid var(--entry-border);
   border-radius: 16px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: var(--entry-ink);
   text-align: left;
   cursor: pointer;
   box-shadow: 0 4px 12px #4f342408;
 }
-#teamHome #teamAdminBtn.entryChoice { background: #f9ecda; border-color: #f66601; }
+#teamHome #teamAdminBtn.entryChoice { background: #FFFFFF; border-color: #f66601; }
 #teamHome .entryChoice:hover { border-color: var(--entry-accent); }
 .entryIcon {
   display: grid;
@@ -74,7 +74,7 @@ body.teamApp #teamHome .entryBody p {
   width: clamp(36px, 5vw, 54px);
   aspect-ratio: 1;
   border-radius: 12px;
-  background: #fbeedc;
+  background: #FFFFFF;
   color: #69300a;
 }
 .entryIcon svg { width: 58%; }
@@ -94,7 +94,7 @@ body.teamApp #teamHome .entryBody p {
   font-weight: 750;
   cursor: pointer;
 }
-body.teamApp .overlay:has(.entryLogin) { background: var(--entry-bg, #fef1de) !important; }
+body.teamApp .overlay:has(.entryLogin) { background: var(--entry-bg, #FFFFFF) !important; }
 body.teamApp .sheet.full.admLoginPremium.entryLogin {
   grid-template: auto 1fr / minmax(0, 1fr) !important;
   gap: 0 !important;
@@ -124,7 +124,7 @@ body.teamApp .sheet.full.admLoginPremium.entryLogin > .loginbox {
 }
 .entryLogin .admLoginIntro p { color: var(--entry-muted); margin: 0; font-size: 16px; }
 body.teamApp .admLoginPremium.entryLogin #adminPin {
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   border-color: #c6b6a3 !important;
 }
 body.teamApp .admLoginPremium.entryLogin #adminLogin {

@@ -11,11 +11,11 @@
   --sig-sidebar-line: #4a2f1f;
   --sig-gold: #ff7716;
   --sig-gold-hover: #ffa966;
-  --sig-gold-soft: #fff3e0;
-  --sig-canvas: #fff3e0;
-  --sig-paper: #fff3e0;
-  --sig-paper-alt: #fff3e0;
-  --sig-line: #f4e7d4;
+  --sig-gold-soft: #FFFFFF;
+  --sig-canvas: #FFFFFF;
+  --sig-paper: #FFFFFF;
+  --sig-paper-alt: #FFFFFF;
+  --sig-line: #FFFFFF;
   --sig-type: #3e2211;
   --sig-subtle: #9e6906;
   --sig-green: #a26d06;
@@ -64,7 +64,7 @@ body.teamApp #teamHome.teamLauncher {
 body.teamApp #teamHome .teamLauncherCard {
   width:min(950px,100%) !important; max-width:950px !important;
   padding:clamp(22px,4vw,42px) !important;
-  border:1px solid #f5e8d6 !important; border-radius:24px !important;
+  border:1px solid #E8E3DF !important; border-radius:24px !important;
   background:var(--sig-paper) !important; color:var(--sig-type) !important;
   box-shadow:0 36px 85px rgba(0,0,0,.28) !important;
 }
@@ -75,20 +75,20 @@ body.teamApp #teamHome .teamLogo { width:62px !important; height:62px !important
 body.teamApp #teamHome .teamLauncherIntro h1 { color:var(--sig-type) !important; -webkit-text-fill-color:var(--sig-type) !important; font-size:clamp(25px,3.7vw,34px) !important; line-height:1.12 !important; letter-spacing:-.045em !important; font-weight:800 !important; }
 body.teamApp #teamHome .teamLauncherKicker { color:#d25803 !important; -webkit-text-fill-color:#d25803 !important; font-size:10px !important; font-weight:800 !important; letter-spacing:.16em !important; }
 body.teamApp #teamHome .teamLauncherIntro p { color:var(--sig-subtle) !important; -webkit-text-fill-color:var(--sig-subtle) !important; font-size:13px !important; margin-top:7px !important; }
-body.teamApp #teamHome .teamLauncherLive { border:1px solid #f1e4d2 !important; border-radius:999px !important; background:#fff3e0 !important; color:#9d6906 !important; -webkit-text-fill-color:#9d6906 !important; font-size:10px !important; letter-spacing:.04em !important; }
-body.teamApp #teamHome .teamLauncherLive::before { box-shadow:0 0 0 4px #f9ecda !important; }
+body.teamApp #teamHome .teamLauncherLive { border:1px solid #E8E3DF !important; border-radius:999px !important; background:#FFFFFF !important; color:#9d6906 !important; -webkit-text-fill-color:#9d6906 !important; font-size:10px !important; letter-spacing:.04em !important; }
+body.teamApp #teamHome .teamLauncherLive::before { box-shadow:0 0 0 4px #FFFFFF !important; }
 body.teamApp #teamHome .teamAccessGrid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:13px !important; margin:12px 0 10px !important; }
 body.teamApp #teamHome .teamAccessGrid .teamChoice,
 body.teamApp #teamHome .teamAccessGrid #teamAdminBtn {
   width:100% !important; min-height:160px !important; padding:19px !important; display:flex !important; flex-direction:column !important; align-items:flex-start !important; justify-content:flex-start !important; gap:14px !important;
   border:1px solid var(--sig-line) !important; border-radius:17px !important; background:var(--sig-paper-alt) !important; text-align:left !important; box-shadow:none !important;
 }
-body.teamApp #teamHome .teamAccessGrid #teamAdminBtn { background:var(--sig-gold-soft) !important; border-color:#e6d7c5 !important; }
-body.teamApp #teamHome .teamAccessGrid .teamChoice:hover, body.teamApp #teamHome .teamAccessGrid .teamChoice:focus-visible { background:#fff3e0 !important; border-color:var(--sig-gold) !important; transform:translateY(-2px) !important; box-shadow:0 16px 33px rgba(45,23,10,.09) !important; }
-body.teamApp #teamHome .teamAccessGrid .teamChoiceIcon { width:44px !important; height:44px !important; flex-basis:44px !important; background:#f9ecd9 !important; border:1px solid #efe1cf !important; border-radius:12px !important; font-size:19px !important; }
+body.teamApp #teamHome .teamAccessGrid #teamAdminBtn { background:var(--sig-gold-soft) !important; border-color:#E8E3DF !important; }
+body.teamApp #teamHome .teamAccessGrid .teamChoice:hover, body.teamApp #teamHome .teamAccessGrid .teamChoice:focus-visible { background:#FFFFFF !important; border-color:var(--sig-gold) !important; transform:translateY(-2px) !important; box-shadow:0 16px 33px rgba(45,23,10,.09) !important; }
+body.teamApp #teamHome .teamAccessGrid .teamChoiceIcon { width:44px !important; height:44px !important; flex-basis:44px !important; background:#FFFFFF !important; border:1px solid #E8E3DF !important; border-radius:12px !important; font-size:19px !important; }
 body.teamApp #teamHome .teamChoice strong { display:block !important; color:var(--sig-type) !important; -webkit-text-fill-color:var(--sig-type) !important; font-size:15px !important; font-weight:800 !important; }
 body.teamApp #teamHome .teamChoice small { color:var(--sig-subtle) !important; -webkit-text-fill-color:var(--sig-subtle) !important; font-size:12px !important; line-height:1.45 !important; }
-body.teamApp #teamHome .teamInstall { margin-top:17px !important; min-height:44px !important; border:1px dashed #ddcebc !important; border-radius:12px !important; background:#fff3e0 !important; color:#704609 !important; -webkit-text-fill-color:#704609 !important; font-size:12px !important; }
+body.teamApp #teamHome .teamInstall { margin-top:17px !important; min-height:44px !important; border:1px dashed #E8E3DF !important; border-radius:12px !important; background:#FFFFFF !important; color:#704609 !important; -webkit-text-fill-color:#704609 !important; font-size:12px !important; }
 body.teamApp #teamHome .teamVersion { color:#af9c8a !important; -webkit-text-fill-color:#af9c8a !important; font-size:9px !important; letter-spacing:.08em !important; }
 
 /* 02 — Acesso administrativo: fundo carbono, formulário com contraste real */
@@ -101,10 +101,10 @@ body.teamApp .sheet.full.admLoginPremium {
 }
 body.teamApp .admLoginPremium>.sheeth { position:absolute !important; top:16px !important; right:18px !important; width:auto !important; padding:0 !important; margin:0 !important; background:transparent !important; z-index:4 !important; }
 body.teamApp .admLoginPremium>.sheeth h2 { display:none !important; }
-body.teamApp .admLoginPremium>.sheeth .x { border:1px solid #704609 !important; background:#422615 !important; color:#e4d5c3 !important; }
+body.teamApp .admLoginPremium>.sheeth .x { border:1px solid #704609 !important; background:#422615 !important; color:#FFFFFF !important; }
 body.teamApp .admLoginPremium .loginbox {
   width:min(460px,100%) !important; max-width:460px !important; margin:0 !important; padding:38px !important;
-  border:1px solid #f4e7d5 !important; border-radius:22px !important; background:#fff3e0 !important;
+  border:1px solid #E8E3DF !important; border-radius:22px !important; background:#FFFFFF !important;
   box-shadow:0 30px 80px rgba(0,0,0,.35) !important; color:var(--sig-type) !important;
 }
 body.teamApp .admLoginPremium .admLoginBrand { margin:0 auto 20px !important; width:70px !important;height:70px !important; background:var(--sig-dark) !important; border:1px solid #ff8e3c !important; border-radius:19px !important; color:#ffb277 !important; -webkit-text-fill-color:#ffb277 !important; box-shadow:0 8px 24px rgba(36,18,8,.14) !important; font-size:24px !important; }
@@ -114,24 +114,24 @@ body.teamApp .admLoginPremium .admLoginIntro b { color:var(--sig-type) !importan
 body.teamApp .admLoginPremium .admLoginIntro span { color:var(--sig-subtle) !important; -webkit-text-fill-color:var(--sig-subtle) !important; font-size:13px !important; }
 body.teamApp .admLoginPremium .field label { color:#734809 !important; -webkit-text-fill-color:#734809 !important; font-size:11px !important; letter-spacing:.06em !important; }
 body.teamApp .admLoginPremium .in, body.teamApp .admLoginPremium #adminPin,
-body.teamApp .admLoginPremium input:not([type="checkbox"]) { min-height:52px !important; width:100% !important; border:1px solid #e0d2bf !important; border-radius:11px !important; background:#fff3e0 !important; color:var(--sig-type) !important; -webkit-text-fill-color:var(--sig-type) !important; font-size:20px !important; box-shadow:none !important; }
+body.teamApp .admLoginPremium input:not([type="checkbox"]) { min-height:52px !important; width:100% !important; border:1px solid #E8E3DF !important; border-radius:11px !important; background:#FFFFFF !important; color:var(--sig-type) !important; -webkit-text-fill-color:var(--sig-type) !important; font-size:20px !important; box-shadow:none !important; }
 body.teamApp .admLoginPremium #adminPin:focus, body.teamApp .admLoginPremium input:focus { border-color:var(--sig-gold) !important; box-shadow:0 0 0 4px rgba(255,119,22,.13) !important; }
-body.teamApp .admLoginPremium #adminLogin { min-height:52px !important; margin-top:8px !important; width:100% !important; border:1px solid var(--sig-gold) !important; border-radius:11px !important; background:var(--sig-dark) !important; color:#fff3e0 !important; -webkit-text-fill-color:#fff3e0 !important; font-size:13px !important; font-weight:800 !important; box-shadow:none !important; }
+body.teamApp .admLoginPremium #adminLogin { min-height:52px !important; margin-top:8px !important; width:100% !important; border:1px solid var(--sig-gold) !important; border-radius:11px !important; background:var(--sig-dark) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; font-size:13px !important; font-weight:800 !important; box-shadow:none !important; }
 body.teamApp .admLoginPremium #adminLogin:hover { background:#4b301f !important; }
 body.teamApp .admLoginPremium .mini, body.teamApp .admLoginPremium .internalCopyright { color:#b27905 !important; -webkit-text-fill-color:#b27905 !important; }
 
 /* 03 — Casca de software administrativo: topo e navegação */
 body.teamApp .overlay:has(.proAdmin), body.teamApp .sheet.full:has(.proAdmin) { background:var(--sig-canvas) !important; }
 body.teamApp .proAdmin { background:var(--sig-canvas) !important; color:var(--sig-type) !important; grid-template-columns:250px minmax(0,1fr) !important; grid-template-rows:72px minmax(0,1fr) !important; }
-body.teamApp .proHeader { height:72px !important; min-height:72px !important; padding:0 19px !important; gap:10px !important; background:var(--sig-dark) !important; border-bottom:1px solid var(--sig-sidebar-line) !important; color:#fff3e0 !important; }
+body.teamApp .proHeader { height:72px !important; min-height:72px !important; padding:0 19px !important; gap:10px !important; background:var(--sig-dark) !important; border-bottom:1px solid var(--sig-sidebar-line) !important; color:#FFFFFF !important; }
 body.teamApp .proBrand { gap:11px !important; }
 body.teamApp .proBrand>span { width:40px !important;height:40px !important; border:1px solid rgba(255,169,102,.5) !important; border-radius:12px !important; background:#412414 !important; color:#ffa966 !important; box-shadow:inset 0 1px 0 rgba(255,243,224,.06) !important; font-size:12px !important; font-weight:850 !important; }
-body.teamApp .proBrand b { color:#fff3e0 !important; font-size:16px !important; font-weight:760 !important; letter-spacing:-.02em !important; }
+body.teamApp .proBrand b { color:#FFFFFF !important; font-size:16px !important; font-weight:760 !important; letter-spacing:-.02em !important; }
 body.teamApp .proBrand small { color:#b7a493 !important; font-size:10px !important; }
 body.teamApp .proHeaderStatus { padding:8px 13px !important; border-radius:9px !important; font-size:11px !important; }
-body.teamApp .proHeaderStatus.open { color:#e9dbc8 !important; background:#462b1a !important; }
+body.teamApp .proHeaderStatus.open { color:#FFFFFF !important; background:#462b1a !important; }
 body.teamApp .proHeaderStatus.closed { color:#d2c2b0 !important; background:#462b1a !important; }
-body.teamApp .proHeaderButton, body.teamApp .proHeaderClose, body.teamApp .proMenu { min-height:38px !important; padding:0 12px !important; border:1px solid #633d0a !important; border-radius:9px !important; background:#402414 !important; color:#f5e8d6 !important; font-size:12px !important; font-weight:750 !important; box-shadow:none !important; }
+body.teamApp .proHeaderButton, body.teamApp .proHeaderClose, body.teamApp .proMenu { min-height:38px !important; padding:0 12px !important; border:1px solid #633d0a !important; border-radius:9px !important; background:#402414 !important; color:#FFFFFF !important; font-size:12px !important; font-weight:750 !important; box-shadow:none !important; }
 body.teamApp .proHeaderButton:hover, body.teamApp .proHeaderClose:hover, body.teamApp .proMenu:hover { background:#613b0a !important; border-color:#946207 !important; }
 body.teamApp .proHeaderClose { width:38px !important; padding:0 !important; font-size:21px !important; }
 body.teamApp .proHeader .proOwners { min-height:44px !important; padding:5px 12px !important; border:1px solid rgba(255,119,22,.25) !important; border-radius:9px !important; background:rgba(255,119,22,.07) !important; box-shadow:none !important; }
@@ -144,11 +144,11 @@ body.teamApp .proNavLabel { margin:1px 0 7px !important; padding:0 12px !importa
 body.teamApp .proNavButton { width:100% !important; min-height:40px !important; margin:3px 0 !important; padding:0 12px !important; gap:12px !important; border:1px solid transparent !important; border-radius:10px !important; background:transparent !important; color:#d7c7b5 !important; }
 body.teamApp .proNavButton>span { display:grid !important; place-items:center !important; width:24px !important; color:#d79603 !important; font-size:17px !important; }
 body.teamApp .proNavButton b { color:inherit !important; -webkit-text-fill-color:currentColor !important; font-size:12px !important; font-weight:650 !important; }
-body.teamApp .proNavButton:hover { background:#472b1b !important; color:#fff3e0 !important; border-color:#673f0a !important; }
+body.teamApp .proNavButton:hover { background:#472b1b !important; color:#FFFFFF !important; border-color:#673f0a !important; }
 body.teamApp .proNavButton.active { border-color:#704609 !important; background:#4b301f !important; color:#ffd9b6 !important; box-shadow:inset 3px 0 0 var(--sig-gold) !important; }
 body.teamApp .proNavButton.active>span { color:#ffb67d !important; }
 body.teamApp .proSidebarFoot { margin-top:auto !important; border-top:1px solid #5c370b !important; padding:16px 10px 4px !important; }
-body.teamApp .proSidebarFoot b { color:#f5e8d6 !important; font-weight:760 !important; }
+body.teamApp .proSidebarFoot b { color:#FFFFFF !important; font-weight:760 !important; }
 body.teamApp .proSidebarFoot small { color:#b5a291 !important; }
 body.teamApp .proBackdrop.show { background:rgba(25,12,6,.58) !important; }
 
@@ -157,15 +157,15 @@ body.teamApp .proMain { padding:24px clamp(16px,2.5vw,38px) !important; backgrou
 body.teamApp .proPageTitle { margin-bottom:20px !important; align-items:center !important; gap:10px !important; }
 body.teamApp .proPageTitle small { display:block !important; color:#be5004 !important; font-size:10px !important; letter-spacing:.13em !important; font-weight:750 !important; }
 body.teamApp .proPageTitle h1 { margin:4px 0 0 !important; color:var(--sig-type) !important; font-size:clamp(24px,2.3vw,31px) !important; font-weight:800 !important; letter-spacing:-.045em !important; }
-body.teamApp .proPageTitle>button, body.teamApp #proManualOrder { min-height:43px !important; padding:0 17px !important; border:1px solid var(--sig-dark) !important; border-radius:10px !important; background:var(--sig-dark) !important; color:#fff3e0 !important; font-size:12px !important; font-weight:800 !important; box-shadow:0 6px 13px rgba(45,23,10,.12) !important; }
+body.teamApp .proPageTitle>button, body.teamApp #proManualOrder { min-height:43px !important; padding:0 17px !important; border:1px solid var(--sig-dark) !important; border-radius:10px !important; background:var(--sig-dark) !important; color:#FFFFFF !important; font-size:12px !important; font-weight:800 !important; box-shadow:0 6px 13px rgba(45,23,10,.12) !important; }
 body.teamApp #proManualOrder:hover { background:#613b0a !important; }
 body.teamApp .proMetrics { gap:12px !important; margin-bottom:18px !important; }
-body.teamApp .proMetrics article { min-width:0 !important; padding:17px !important; gap:13px !important; border:1px solid var(--sig-line) !important; border-radius:14px !important; background:#fff3e0 !important; box-shadow:var(--sig-shadow) !important; }
+body.teamApp .proMetrics article { min-width:0 !important; padding:17px !important; gap:13px !important; border:1px solid var(--sig-line) !important; border-radius:14px !important; background:#FFFFFF !important; box-shadow:var(--sig-shadow) !important; }
 body.teamApp .proMetricIcon { width:43px !important;height:43px !important; border-radius:12px !important; font-size:17px !important; }
-body.teamApp .proMetricIcon.yellow { background:#fbeedc !important; color:#da5c02 !important; }
-body.teamApp .proMetricIcon.dark { background:#fbefdc !important; color:#633d0a !important; }
-body.teamApp .proMetricIcon.green { background:#fcefdd !important; color:#936107 !important; }
-body.teamApp .proMetricIcon.blue { background:#faeedb !important; color:#9b6807 !important; }
+body.teamApp .proMetricIcon.yellow { background:#FFFFFF !important; color:#da5c02 !important; }
+body.teamApp .proMetricIcon.dark { background:#FFFFFF !important; color:#633d0a !important; }
+body.teamApp .proMetricIcon.green { background:#FFFFFF !important; color:#936107 !important; }
+body.teamApp .proMetricIcon.blue { background:#FFFFFF !important; color:#9b6807 !important; }
 body.teamApp .proMetrics small { color:#a56f06 !important; font-size:10px !important; font-weight:750 !important; letter-spacing:.04em !important; }
 body.teamApp .proMetrics b { color:var(--sig-type) !important; font-size:clamp(16px,1.75vw,22px) !important; font-weight:850 !important; letter-spacing:-.025em !important; font-variant-numeric:tabular-nums !important; }
 body.teamApp .proMetrics em { color:#a28d7c !important; font-size:10px !important; }
@@ -174,97 +174,97 @@ body.teamApp .proContent .sectionTitle { color:#865808 !important; margin:20px 0
 
 /* 05 — Cartões, relatórios, vendas, caixas, mesas, cadastros */
 body.teamApp .proContent :is(.financeCard,.loyaltyCard,.storeControl,.reportBreak,.cashbackConfig,.cashbackCustomers,.kitchenCard,.reportCard,.cashControlBox,.commandPanel,.promotionAdminRow,.tableitem,.restaurantTable,.manualProduct,.employeeProductCard,.cbOwnerSettings,.bannerEditorCard),
-body.teamApp .proContent>.order { border:1px solid var(--sig-line) !important; border-radius:var(--sig-radius) !important; background:#fff3e0 !important; box-shadow:var(--sig-shadow) !important; }
+body.teamApp .proContent>.order { border:1px solid var(--sig-line) !important; border-radius:var(--sig-radius) !important; background:#FFFFFF !important; box-shadow:var(--sig-shadow) !important; }
 body.teamApp .proContent :is(.financeCard,.storeControl,.reportBreak,.reportCard,.cashControlBox,.commandPanel,.cbOwnerSettings) { padding:17px !important; }
 body.teamApp .proContent :is(.financeCard,.storeControl,.reportBreak,.cashControlBox,.commandPanel) :is(h2,h3,b,strong) { color:var(--sig-type) !important; }
 body.teamApp .proContent :is(.reportGrid,.financeGrid,.paymentMetrics,.compactMetrics,.tablesGrid) { gap:11px !important; }
-body.teamApp .proContent :is(.reportCard,.paymentMetric,.metric,.storeMetric) { background:#fff3e0 !important; border:1px solid var(--sig-line) !important; border-radius:13px !important; box-shadow:var(--sig-shadow) !important; }
+body.teamApp .proContent :is(.reportCard,.paymentMetric,.metric,.storeMetric) { background:#FFFFFF !important; border:1px solid var(--sig-line) !important; border-radius:13px !important; box-shadow:var(--sig-shadow) !important; }
 body.teamApp .proContent .reportCard b,body.teamApp .proContent .paymentMetric b { color:var(--sig-type) !important; font-weight:850 !important; letter-spacing:-.025em !important; }
-body.teamApp .proContent .reportRow { padding:12px 0 !important; border-bottom:1px solid #fbeedc !important; }
+body.teamApp .proContent .reportRow { padding:12px 0 !important; border-bottom:1px solid #E8E3DF !important; }
 body.teamApp .proContent :is(.reportRow,.financeCard,.reportCard,.paymentMetric) span { color:#9b6807 !important; }
 body.teamApp .proContent .tableitem, body.teamApp .proContent .restaurantTable { padding:15px !important; }
 body.teamApp .proContent .storeState { gap:14px !important; }
 body.teamApp .proContent .storeNowBtn { border-radius:10px !important; font-size:12px !important; }
-body.teamApp .proContent .cashbackAdminHero { padding:22px !important; border:1px solid #492d1d !important; border-radius:16px !important; background:linear-gradient(115deg,#2d160a,#4a2f1e) !important; color:#fff3e0 !important; box-shadow:0 9px 26px rgba(47,23,11,.1) !important; }
-body.teamApp .proContent .cashbackAdminHero h2,body.teamApp .proContent .cashbackAdminHero .cashbackKpi b { color:#fff3e0 !important; }
+body.teamApp .proContent .cashbackAdminHero { padding:22px !important; border:1px solid #492d1d !important; border-radius:16px !important; background:linear-gradient(115deg,#2d160a,#4a2f1e) !important; color:#FFFFFF !important; box-shadow:0 9px 26px rgba(47,23,11,.1) !important; }
+body.teamApp .proContent .cashbackAdminHero h2,body.teamApp .proContent .cashbackAdminHero .cashbackKpi b { color:#FFFFFF !important; }
 body.teamApp .proContent .cashbackAdminHero small { color:#ffb87f !important; }
-body.teamApp .proContent .cashbackAdminHero p { color:#dcccba !important; }
+body.teamApp .proContent .cashbackAdminHero p { color:#FFFFFF !important; }
 body.teamApp .proContent .cashbackKpi { border:1px solid #6f460a !important; background:#59340b !important; border-radius:12px !important; }
 body.teamApp .proContent .cashbackKpi span { color:#d5c5b3 !important; }
 body.teamApp .proContent .cashbackCustomer { border-bottom:1px solid var(--sig-line) !important; }
-body.teamApp .proContent .cashbackCustomerBalance { background:#fcefdd !important; color:#b44d05 !important; border-radius:9px !important; }
-body.teamApp .proContent .cbOwnerSettings { background:#fff3e0 !important; border-color:var(--sig-line) !important; }
-body.teamApp .proContent .cbOwnerSettingsEdit { background:var(--sig-dark) !important; color:#fff3e0 !important; }
+body.teamApp .proContent .cashbackCustomerBalance { background:#FFFFFF !important; color:#b44d05 !important; border-radius:9px !important; }
+body.teamApp .proContent .cbOwnerSettings { background:#FFFFFF !important; border-color:var(--sig-line) !important; }
+body.teamApp .proContent .cbOwnerSettingsEdit { background:var(--sig-dark) !important; color:#FFFFFF !important; }
 
 /* 06 — Pedidos e monitor: cartões compactos, leitura de valores e status */
-body.teamApp .proContent .proToolbar { border:1px solid var(--sig-line) !important; border-radius:12px !important; background:#fff3e0 !important; box-shadow:var(--sig-shadow) !important; padding:10px !important; }
+body.teamApp .proContent .proToolbar { border:1px solid var(--sig-line) !important; border-radius:12px !important; background:#FFFFFF !important; box-shadow:var(--sig-shadow) !important; padding:10px !important; }
 body.teamApp .proContent .proFilters { background:var(--sig-canvas) !important; border:0 !important; padding:7px 1px 9px !important; gap:7px !important; }
-body.teamApp .proContent .proFilters button { min-height:37px !important; padding:7px 12px !important; border:1px solid #eee0ce !important; border-radius:9px !important; background:#fff3e0 !important; color:#845608 !important; font-size:11px !important; font-weight:750 !important; box-shadow:none !important; }
-body.teamApp .proContent .proFilters button.on { background:var(--sig-dark) !important; border-color:var(--sig-dark) !important; color:#fff3e0 !important; }
-body.teamApp .proContent .orderDetailed { overflow:visible !important; border:1px solid #f0e3d0 !important; border-radius:13px !important; background:#fff3e0 !important; box-shadow:var(--sig-shadow) !important; }
-body.teamApp .proContent .orderDetailed>summary,body.teamApp .proContent .orderDetailed .orderSummary { background:#fff3e0 !important; border-radius:13px !important; color:var(--sig-type) !important; }
+body.teamApp .proContent .proFilters button { min-height:37px !important; padding:7px 12px !important; border:1px solid #E8E3DF !important; border-radius:9px !important; background:#FFFFFF !important; color:#845608 !important; font-size:11px !important; font-weight:750 !important; box-shadow:none !important; }
+body.teamApp .proContent .proFilters button.on { background:var(--sig-dark) !important; border-color:var(--sig-dark) !important; color:#FFFFFF !important; }
+body.teamApp .proContent .orderDetailed { overflow:visible !important; border:1px solid #E8E3DF !important; border-radius:13px !important; background:#FFFFFF !important; box-shadow:var(--sig-shadow) !important; }
+body.teamApp .proContent .orderDetailed>summary,body.teamApp .proContent .orderDetailed .orderSummary { background:#FFFFFF !important; border-radius:13px !important; color:var(--sig-type) !important; }
 body.teamApp .proContent .orderDetailed[open]>summary { border-bottom:1px solid var(--sig-line) !important; border-radius:13px 13px 0 0 !important; }
 body.teamApp .proContent .orderDetailed .orderNumber { color:#3b1f0f !important; font-size:15px !important; font-weight:900 !important; }
 body.teamApp .proContent .orderDetailed .summaryCustomer b { color:var(--sig-type) !important; font-weight:800 !important; }
 body.teamApp .proContent .orderDetailed .summaryCustomer span { color:#b77d05 !important; }
 body.teamApp .proContent .orderDetailed .summaryRight>b, body.teamApp .proContent .orderDetailed .orderItemPrice { color:var(--sig-type) !important; font-weight:850 !important; }
-body.teamApp .proContent .orderDetailed .orderBody { background:#fff3e0 !important; border-radius:0 0 13px 13px !important; }
-body.teamApp .proContent .orderDetailed .orderInfo { background:#fff3e0 !important; border:1px solid #f8ebd9 !important; border-radius:10px !important; }
-body.teamApp .proContent .orderDetailed .orderItemsBox, body.teamApp .proContent .orderDetailed .orderTotalsBox { background:#fff3e0 !important; color:var(--sig-type) !important; }
-body.teamApp .proContent .orderItemRow { border-bottom:1px solid #fdf1de !important; }
+body.teamApp .proContent .orderDetailed .orderBody { background:#FFFFFF !important; border-radius:0 0 13px 13px !important; }
+body.teamApp .proContent .orderDetailed .orderInfo { background:#FFFFFF !important; border:1px solid #E8E3DF !important; border-radius:10px !important; }
+body.teamApp .proContent .orderDetailed .orderItemsBox, body.teamApp .proContent .orderDetailed .orderTotalsBox { background:#FFFFFF !important; color:var(--sig-type) !important; }
+body.teamApp .proContent .orderItemRow { border-bottom:1px solid #E8E3DF !important; }
 body.teamApp .proContent .statusBadge { border-radius:7px !important; letter-spacing:.015em !important; font-weight:800 !important; }
-body.teamApp .proContent .st-novo { background:#fbefdc !important; color:#754b09 !important; border-color:#eee0ce !important; }
-body.teamApp .proContent .st-confirmado,body.teamApp .proContent .st-entregue { background:#fdf0dd !important; color:#825408 !important; border-color:#e7d9c6 !important; }
-body.teamApp .proContent .st-preparando { background:#fef1df !important; color:#b24c05 !important; border-color:#ffcea3 !important; }
-body.teamApp .proContent .st-pronto { background:#f5e8d6 !important; color:#734809 !important; border-color:#e2d3c1 !important; }
-body.teamApp .proContent .st-em_rota { background:#faeedb !important; color:#855608 !important; border-color:#e7d9c6 !important; }
-body.teamApp .proContent .st-cancelado { background:#faeedb !important; color:#c22827 !important; border-color:#e4d5c3 !important; }
+body.teamApp .proContent .st-novo { background:#FFFFFF !important; color:#754b09 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .st-confirmado,body.teamApp .proContent .st-entregue { background:#FFFFFF !important; color:#825408 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .st-preparando { background:#FFFFFF !important; color:#b24c05 !important; border-color:#ffcea3 !important; }
+body.teamApp .proContent .st-pronto { background:#FFFFFF !important; color:#734809 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .st-em_rota { background:#FFFFFF !important; color:#855608 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .st-cancelado { background:#FFFFFF !important; color:#c22827 !important; border-color:#E8E3DF !important; }
 body.teamApp .proContent .ordersKanban { gap:12px !important; }
-body.teamApp .proContent .kanbanColumn { padding:9px !important; border:1px solid var(--sig-line) !important; border-radius:13px !important; background:#fcefdd !important; }
+body.teamApp .proContent .kanbanColumn { padding:9px !important; border:1px solid var(--sig-line) !important; border-radius:13px !important; background:#FFFFFF !important; }
 body.teamApp .proContent .kanbanColumn>header { min-height:45px !important; border-bottom-width:2px !important; }
 body.teamApp .proContent .kanbanColumn>header b { font-size:12px !important; color:#5d380b !important; font-weight:850 !important; }
 body.teamApp .proContent .kanbanCount { color:#633c0a !important; border-radius:8px !important; }
-body.teamApp .proContent .statusFloatDock { border:1px solid #e7d9c7 !important; border-radius:13px !important; background:#fff3e0 !important; box-shadow:0 12px 28px rgba(53,27,12,.15) !important; }
-body.teamApp .proContent .centralMore,body.teamApp .proContent .centralPrinterFold { border:1px solid var(--sig-line) !important; border-radius:10px !important; background:#fff3e0 !important; }
+body.teamApp .proContent .statusFloatDock { border:1px solid #E8E3DF !important; border-radius:13px !important; background:#FFFFFF !important; box-shadow:0 12px 28px rgba(53,27,12,.15) !important; }
+body.teamApp .proContent .centralMore,body.teamApp .proContent .centralPrinterFold { border:1px solid var(--sig-line) !important; border-radius:10px !important; background:#FFFFFF !important; }
 body.teamApp .proContent :is(.orderChronometer,.orderChronometer b) { font-variant-numeric:tabular-nums !important; }
 
 /* 07 — Campos, comandos e botões: evitar contraste quebrado */
 body.teamApp .proContent :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.in,.sel,.ta),
 body.teamApp .sheet:not(.admLoginPremium) :is(.field>.in,.field>.sel,.field>.ta) {
-  min-height:42px !important; border:1px solid #e0d2bf !important; border-radius:10px !important;
-  background:#fff3e0 !important; color:#452918 !important; -webkit-text-fill-color:#452918 !important;
+  min-height:42px !important; border:1px solid #E8E3DF !important; border-radius:10px !important;
+  background:#FFFFFF !important; color:#452918 !important; -webkit-text-fill-color:#452918 !important;
   box-shadow:none !important; font-size:14px !important;
 }
 body.teamApp .proContent :is(input,select,textarea):focus { border-color:#ff720c !important; box-shadow:0 0 0 3px rgba(255,119,22,.12) !important; }
 body.teamApp .proContent :is(.field label,label) { color:#825408 !important; font-size:11px !important; font-weight:750 !important; }
 body.teamApp .proContent :is(.mini,.operationHint,.printerState,.orderMeta) { color:#ab7406 !important; }
-body.teamApp .proContent button.primary,body.teamApp .proContent .primary { background:var(--sig-dark) !important; color:#fff3e0 !important; -webkit-text-fill-color:#fff3e0 !important; border:1px solid var(--sig-dark) !important; border-radius:10px !important; font-size:12px !important; font-weight:800 !important; }
-body.teamApp .proContent :is(button.secondary,button.editbtn,button.cashbackAdjust,.opsTools button) { background:#fff3e0 !important; color:#704709 !important; -webkit-text-fill-color:#704709 !important; border:1px solid #eadcca !important; border-radius:10px !important; font-size:12px !important; font-weight:750 !important; box-shadow:none !important; }
+body.teamApp .proContent button.primary,body.teamApp .proContent .primary { background:var(--sig-dark) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; border:1px solid var(--sig-dark) !important; border-radius:10px !important; font-size:12px !important; font-weight:800 !important; }
+body.teamApp .proContent :is(button.secondary,button.editbtn,button.cashbackAdjust,.opsTools button) { background:#FFFFFF !important; color:#704709 !important; -webkit-text-fill-color:#704709 !important; border:1px solid #E8E3DF !important; border-radius:10px !important; font-size:12px !important; font-weight:750 !important; box-shadow:none !important; }
 body.teamApp .proContent :is(button.primary,button.secondary,button.editbtn):hover:not(:disabled) { filter:brightness(1.09); box-shadow:0 4px 12px rgba(49,25,11,.09) !important; }
-body.teamApp .proContent :is(button.danger,.danger) { border-color:#d1c2af !important; background:#fff3e0 !important; color:#bf2727 !important; -webkit-text-fill-color:#bf2727 !important; }
+body.teamApp .proContent :is(button.danger,.danger) { border-color:#d1c2af !important; background:#FFFFFF !important; color:#bf2727 !important; -webkit-text-fill-color:#bf2727 !important; }
 body.teamApp .proContent :is(.notice,.success,.err,.empty,.cleanEmpty) { border-radius:11px !important; font-size:12px !important; }
-body.teamApp .proContent .notice { background:#fff3e0 !important; color:#895908 !important; border-color:#eee0cd !important; }
-body.teamApp .proContent .success { background:#fff3e0 !important; color:#8a5b08 !important; border-color:#eee0ce !important; }
-body.teamApp .proContent .err { background:#fff3e0 !important; color:#bc2726 !important; border-color:#e5d7c4 !important; }
-body.teamApp .proContent .empty { background:#fff3e0 !important; border:1px dashed #e9dcc9 !important; color:#a06c06 !important; }
+body.teamApp .proContent .notice { background:#FFFFFF !important; color:#895908 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .success { background:#FFFFFF !important; color:#8a5b08 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .err { background:#FFFFFF !important; color:#bc2726 !important; border-color:#E8E3DF !important; }
+body.teamApp .proContent .empty { background:#FFFFFF !important; border:1px dashed #E8E3DF !important; color:#a06c06 !important; }
 body.teamApp .proContent :is(.lineitem,.tableitem,.addon,.manualProduct,.financeCard) { color:var(--sig-type) !important; }
 body.teamApp .proContent .orderactions button,body.teamApp .proContent .statusWorkflow button { min-height:37px !important; border-radius:9px !important; font-size:11px !important; }
 body.teamApp .proContent .statusAction.selected { box-shadow:inset 0 0 0 2px rgba(255,243,224,.16) !important; }
 
 /* 08 — Janelas secundárias: equipe, pedido manual, entregas, balcão */
 body.teamApp .overlay:not(:has(.proAdmin)):not(:has(.admLoginPremium)) { background:rgba(29,15,7,.7) !important; backdrop-filter:blur(4px); }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) { background:#fff3e0 !important; color:var(--sig-type) !important; border:1px solid #ede0cd !important; border-radius:19px 19px 0 0 !important; box-shadow:0 25px 65px rgba(30,15,7,.23) !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin))>.sheeth { background:#fff3e0 !important; border-bottom:1px solid var(--sig-line) !important; color:var(--sig-type) !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) { background:#FFFFFF !important; color:var(--sig-type) !important; border:1px solid #E8E3DF !important; border-radius:19px 19px 0 0 !important; box-shadow:0 25px 65px rgba(30,15,7,.23) !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin))>.sheeth { background:#FFFFFF !important; border-bottom:1px solid var(--sig-line) !important; color:var(--sig-type) !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin))>.sheeth h2 { color:var(--sig-type) !important; letter-spacing:-.025em !important; font-weight:800 !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin))>.sheeth .x { background:#fff3e0 !important; border:1px solid #ecdecc !important; color:#754b09 !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin))>.sheeth .x { background:#FFFFFF !important; border:1px solid #E8E3DF !important; color:#754b09 !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.field label,.mini,.operationHint) { color:#956207 !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.primary,.secondary,.editbtn) { border-radius:10px !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .primary { background:var(--sig-dark) !important; border-color:var(--sig-dark) !important; color:#fff3e0 !important; -webkit-text-fill-color:#fff3e0 !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .secondary { background:#fff3e0 !important; border-color:#ecdecc !important; color:#5f390b !important; -webkit-text-fill-color:#5f390b !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.order,.tableitem,.employeeLoginCard,.employeeProductCard,.kitchenCard,.financeCard) { border:1px solid var(--sig-line) !important; border-radius:13px !important; background:#fff3e0 !important; color:var(--sig-type) !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .primary { background:var(--sig-dark) !important; border-color:var(--sig-dark) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .secondary { background:#FFFFFF !important; border-color:#E8E3DF !important; color:#5f390b !important; -webkit-text-fill-color:#5f390b !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.order,.tableitem,.employeeLoginCard,.employeeProductCard,.kitchenCard,.financeCard) { border:1px solid var(--sig-line) !important; border-radius:13px !important; background:#FFFFFF !important; color:var(--sig-type) !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.statusBadge,.statuspill) { border-radius:7px !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) :is(.sectionTitle,.manualSectionTitle,.employeeGroupTitle) { color:#6c440a !important; letter-spacing:.06em !important; }
-body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .modalNav { background:#fff3e0 !important; border-color:var(--sig-line) !important; }
+body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .modalNav { background:#FFFFFF !important; border-color:var(--sig-line) !important; }
 body.teamApp .sheet:not(.admLoginPremium):not(:has(.proAdmin)) .modalNav button { border-radius:9px !important; }
 
 /* 09 — Detalhes e dispositivos touch */

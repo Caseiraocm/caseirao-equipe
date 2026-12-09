@@ -7,7 +7,7 @@
 .cb-roulette-admin fieldset { border:1px solid #ef6401; border-radius:9px; padding:8px 10px 10px; }
 .cb-roulette-admin label { display:grid; gap:4px; font-size:14px; align-content:center; }
 .cb-roulette-admin input:not([type=checkbox]),.cb-roulette-admin select { min-width:0;width:100%;min-height:41px;border:1px solid #ef6401;border-radius:7px;padding:5px 8px;color:inherit;background:transparent;font:inherit; }
-.cb-roulette-admin select option { color:#341a0c; background:#fff3e0; }
+.cb-roulette-admin select option { color:#341a0c; background:#FFFFFF; }
 .cb-roulette-admin .cb-roulette-check { display:flex;align-items:center;gap:7px; }
 .cb-roulette-editor-actions [data-total] { margin-left:auto; }
 .cb-roulette-editor-actions [data-valid=false] { color:#c45304; }

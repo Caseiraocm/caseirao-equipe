@@ -1,15 +1,15 @@
 /* Visual da Central ADM. A navegação e os controles existentes mantêm seus eventos. */
 body.teamApp .proAdmin {
   --gestao-blue: #7a4e09;
-  --gestao-light: #fbeedc;
-  --gestao-canvas: #fff3e0;
+  --gestao-light: #FFFFFF;
+  --gestao-canvas: #FFFFFF;
   --gestao-text: #3a1d0d;
   --gestao-muted: #7b4f09;
-  --gestao-line: #efe1cf;
+  --gestao-line: #FFFFFF;
 }
 
 body.teamApp .proAdmin > .proSidebar {
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   color: var(--gestao-text) !important;
   border-right: 1px solid var(--gestao-line) !important;
 }
@@ -73,7 +73,7 @@ body.teamApp .proAdmin[data-pro-section="cupons"] #admContent .tableitem {
   padding: var(--gestao-pad, 16px) !important;
   border: 1px solid var(--gestao-line) !important;
   border-radius: 15px !important;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   color: var(--gestao-text) !important;
   box-shadow: none !important;
 }
@@ -93,7 +93,7 @@ body.teamApp .proAdmin #admContent .cashbackAdminHero :is(p, small, .cashbackKpi
 body.teamApp .proAdmin #admContent .cashbackKpi {
   min-width: 0;
   overflow-wrap: anywhere;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   border-color: var(--gestao-line) !important;
 }
 
@@ -132,7 +132,7 @@ body.teamApp .proAdmin:is(
   border-color: var(--gestao-blue) !important;
   border-radius: 10px !important;
   background: var(--gestao-blue) !important;
-  color: #fff3e0 !important;
+  color: #FFFFFF !important;
 }
 
 body.teamApp .proAdmin[data-pro-section="cupons"] #newC {

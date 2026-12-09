@@ -21,9 +21,9 @@ body.teamApp .proAdmin .cardPilotLayout {
 body.teamApp .proAdmin .cardPilot :is(form, .cardPilotPreview) {
   margin: 0;
   padding: 18px;
-  border: 1px solid #ede0cd;
+  border: 1px solid #E8E3DF;
   border-radius: 14px;
-  background: var(--ca-panel, #fff3e0);
+  background: var(--ca-panel, #FFFFFF);
   color: var(--ca-panel-ink, #472b1b);
 }
 
@@ -71,7 +71,7 @@ body.teamApp .proAdmin .cardPilotPreview dl div {
   justify-content: space-between;
   gap: 4px 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #ede0cd;
+  border-bottom: 1px solid #E8E3DF;
 }
 
 body.teamApp .proAdmin .cardPilotPreview dd {
@@ -92,7 +92,7 @@ body.teamApp .proAdmin .cardPilotStatus {
 body.teamApp .proAdmin .cardPilotPreview .cardPilotStatus[data-tone="warning"] {
   padding: 8px 10px;
   border-radius: 8px;
-  background: #fdf1de;
+  background: #FFFFFF;
   color: #753409 !important;
 }
 
@@ -107,7 +107,7 @@ body.teamApp .proAdmin .cardPilotMethods {
 
 body.teamApp .admCardCaseirao { max-width:1160px; }
 body.teamApp .admCardActions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
-body.teamApp .admCardPanel { border:1px solid #ede0cd; border-radius:12px; background:var(--ca-panel,#fff3e0); margin:0 0 14px; padding:14px; }
+body.teamApp .admCardPanel { border:1px solid #E8E3DF; border-radius:12px; background:var(--ca-panel,#FFFFFF); margin:0 0 14px; padding:14px; }
 body.teamApp .admCardPanel > summary { cursor:pointer; }
 body.teamApp .admCardPanel form { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:12px; }
 body.teamApp .admCardPanel label { display:grid; gap:4px; font-weight:650; }
@@ -116,7 +116,7 @@ body.teamApp .admCardSummary { display:grid; grid-template-columns:repeat(auto-f
 body.teamApp .admCardSummary dd { margin:4px 0; font-weight:700; overflow-wrap:anywhere; }
 body.teamApp .admCardTable { overflow:auto; }
 body.teamApp .admCardTable table { width:100%; border-collapse:collapse; }
-body.teamApp .admCardTable :is(td,th) { padding:8px; text-align:left; border-bottom:1px solid #ede0cd; }
+body.teamApp .admCardTable :is(td,th) { padding:8px; text-align:left; border-bottom:1px solid #E8E3DF; }
 
 body.teamApp .admCardRequests article {
   display: flex;
@@ -156,13 +156,13 @@ body.teamApp .admCardCaseirao a.secondary {
 
 /* Área administrativa do Cartão Caseirão. */
 body.teamApp .proAdmin[data-pro-section="cartao_caseirao"] .proMain {
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
 }
 body.teamApp .admCardCaseirao {
   --card-admin-ink: #371c0c;
   --card-admin-muted: #5f4635;
-  --card-admin-line: #e9dcc9;
-  --card-admin-tint: #fef1df;
+  --card-admin-line: #FFFFFF;
+  --card-admin-tint: #FFFFFF;
   --card-admin-accent: #7f3808;
   max-width: 1260px;
   margin-inline: auto;
@@ -181,7 +181,7 @@ body.teamApp .admCardCaseirao :is(.admCardToolbar button, .admCardDialog button,
   padding: 8px 10px;
   border: 1px solid #baa997 !important;
   border-radius: 9px;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   color: var(--card-admin-ink) !important;
   -webkit-text-fill-color: currentColor !important;
   box-shadow: none;
@@ -192,11 +192,11 @@ body.teamApp .admCardCaseirao :is(.admCardToolbar button, .admCardDialog button,
 }
 body.teamApp .admCardCaseirao :is(.admCardToolbar, .admCardDialog) button.primary {
   background: #3b1f0e !important;
-  color: #fff3e0 !important;
+  color: #FFFFFF !important;
   border-color: #3b1f0e !important;
 }
 body.teamApp .admCardCaseirao :is(.admCardToolbar, .admCardDialog) button.primary:disabled {
-  background: #f2e5d2 !important;
+  background: #FFFFFF !important;
   color: var(--card-admin-muted) !important;
   border-color: #baa997 !important;
   opacity: 1;
@@ -211,7 +211,7 @@ body.teamApp .admCardCaseirao .admCardWorkspace > .admCardPanel {
 .admCardClientsHead h2 { margin: 0; }
 .admCardClientsHead span { color: #8e3e07; font-weight: 650; font-size: 12px; white-space: nowrap; }
 body.teamApp .admCardCaseirao .admCardSearch {
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   border-color: #b09e8c !important;
 }
 body.teamApp .admCardCaseirao .admCardSearch::placeholder { color: var(--card-admin-muted) !important; }
@@ -220,8 +220,8 @@ body.teamApp .admCardCaseirao .admCardClientList > button[aria-pressed="true"] {
   border-color: #cbbba9;
   color: #4d3221;
 }
-body.teamApp .admCardCaseirao .admCardAvatar { background: #f8ecd9; color: #7a3609; }
-body.teamApp .admCardCaseirao [data-card-client][aria-pressed="true"] .admCardAvatar { background: #e5d7c4; }
+body.teamApp .admCardCaseirao .admCardAvatar { background: #FFFFFF; color: #7a3609; }
+body.teamApp .admCardCaseirao [data-card-client][aria-pressed="true"] .admCardAvatar { background: #FFFFFF; }
 .admCardIdentityState { display: flex; flex-wrap: wrap; gap: 5px; }
 body.teamApp .admCardCaseirao .admCardIdentity { justify-content: space-between; gap: 8px 14px; }
 body.teamApp .admCardCaseirao .admCardBalances {
@@ -233,7 +233,7 @@ body.teamApp .admCardCaseirao .admCardBalances > div {
   min-width: 0;
   padding: 11px 12px;
   border-color: var(--card-admin-line);
-  background: #fff3e0;
+  background: #FFFFFF;
   border-radius: 11px;
 }
 body.teamApp .admCardCaseirao .admCardBalances > div:first-child {
@@ -243,9 +243,9 @@ body.teamApp .admCardCaseirao .admCardBalances > div:first-child {
 }
 body.teamApp .admCardCaseirao .admCardBalances dt { color: var(--card-admin-muted) !important; }
 body.teamApp .admCardCaseirao .admCardBalances dd { color: var(--card-admin-ink) !important; }
-body.teamApp .admCardCaseirao .admCardBalances > div:first-child dt { color: #f3e5d3 !important; }
+body.teamApp .admCardCaseirao .admCardBalances > div:first-child dt { color: #FFFFFF !important; }
 body.teamApp .admCardCaseirao .admCardBalances > div:first-child dd {
-  color: #fff3e0 !important;
+  color: #FFFFFF !important;
   font-size: clamp(23px, 4.5vw, 32px);
 }
 .admCardInvoiceList { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 190px),1fr)); gap: 8px; }
@@ -261,7 +261,7 @@ body.teamApp .admCardCaseirao .admCardInvoiceList button {
 .admCardInvoiceStatus.is-overdue { color: #8f241d; font-weight: 800; }
 .admCardInvoiceList button strong { flex-shrink: 0; color: #6c300a; }
 .admCardInvoices, .admCardPurchases { margin-block: 17px; }
-body.teamApp .admCardCaseirao .admCardPurchases th { background: #faeedb; color: var(--card-admin-ink); }
+body.teamApp .admCardCaseirao .admCardPurchases th { background: #FFFFFF; color: var(--card-admin-ink); }
 body.teamApp .admCardCaseirao :is(button, a, input, select, textarea, summary):focus-visible {
   outline: 2px solid #964107;
   outline-offset: 2px;
@@ -332,9 +332,9 @@ body.teamApp .admCardRequests:has(.admCardRequestTile) {
 
 body.teamApp .admCardRequestTile {
   min-width: 0;
-  border: 1px solid #e3d5c2;
+  border: 1px solid #E8E3DF;
   border-radius: 14px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: #3e2211;
 }
 
@@ -377,7 +377,7 @@ body.teamApp .admCardRequestCount {
   min-width: 34px;
   padding: 5px 7px;
   border-radius: 8px;
-  background: #f6e9d6;
+  background: #FFFFFF;
   color: #613b0a;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -392,9 +392,9 @@ body.teamApp .admCardRequestContent {
   display: grid;
   gap: 12px;
   padding: 12px;
-  border-top: 1px solid #f1e3d1;
+  border-top: 1px solid #E8E3DF;
   border-radius: 0 0 13px 13px;
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 body.teamApp .admCardRequestMeta {
   display: flex;
@@ -410,7 +410,7 @@ body.teamApp .admCardRequestDates {
 body.teamApp .admCardRequestDates > div {
   padding: 8px;
   border-radius: 8px;
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 body.teamApp .admCardRequestDates dt { font-size: .78rem; }
 body.teamApp .admCardRequestDates dd { margin: 3px 0 0; font-size: .85rem; font-weight: 700; }
@@ -431,12 +431,12 @@ body.teamApp .admCardRequestTile .admCardApplicationDetails > summary { color: #
   --invoice-blue: #7d5109;
   --invoice-ink: #2f170b;
   --invoice-muted: #744909;
-  --invoice-line: #ebdecb;
-  --invoice-tint: #fdf1de;
+  --invoice-line: #FFFFFF;
+  --invoice-tint: #FFFFFF;
   display: grid;
   gap: 1rem;
   padding: clamp(.75rem, 2vw, 1.5rem);
-  background: #fff3e0;
+  background: #FFFFFF;
   color: var(--invoice-ink);
   border: 1px solid var(--invoice-line);
   border-radius: 1rem;
@@ -459,7 +459,7 @@ body.teamApp .admCardRequestTile .admCardApplicationDetails > summary { color: #
   min-height: 44px;
   padding: .55rem .7rem;
   min-width: 0;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: var(--invoice-ink);
   border: 1px solid #df9b02;
   border-radius: .65rem;
@@ -470,7 +470,7 @@ body.teamApp .admCardRequestTile .admCardApplicationDetails > summary { color: #
 .admCardOverview button:disabled { cursor: wait; }
 .admCardOverview :is(button, input):focus-visible { outline: 2px solid var(--invoice-blue); outline-offset: 2px; }
 .admCardOverview :is(button[aria-pressed="true"], button[type="submit"]) {
-  color: #fff3e0;
+  color: #FFFFFF;
   background: var(--invoice-blue);
   border-color: var(--invoice-blue);
 }
@@ -499,7 +499,7 @@ body.teamApp .admCardRequestTile .admCardApplicationDetails > summary { color: #
   margin: 0;
   padding: .75rem;
   background: var(--invoice-blue);
-  color: #fff3e0;
+  color: #FFFFFF;
 }
 
 .admCardOverviewColumns table {
@@ -530,9 +530,9 @@ body.teamApp .admCardRequestTile .admCardApplicationDetails > summary { color: #
   white-space: nowrap;
 }
 
-.admCardOverviewBadge.is-late { background: #f4e7d4; color: #94241e; }
-.admCardOverviewBadge.is-today { background: #fef1df; color: #763509; }
-.admCardOverviewBadge.is-paid { background: #fff3e0; color: #7b4f09; }
+.admCardOverviewBadge.is-late { background: #FFFFFF; color: #94241e; }
+.admCardOverviewBadge.is-today { background: #FFFFFF; color: #763509; }
+.admCardOverviewBadge.is-paid { background: #FFFFFF; color: #7b4f09; }
 
 @media (max-width: 850px) {
   .admCardOverviewStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

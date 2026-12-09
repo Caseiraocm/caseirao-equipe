@@ -8,19 +8,19 @@
   border: 0 !important;
   border-radius: 0 !important;
   overflow: auto !important;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   box-shadow: none !important;
 }
 
 .tableCheckout {
   --checkout-ink: #472b1b;
-  --checkout-line: #eddfcc;
+  --checkout-line: #FFFFFF;
   --checkout-orange: #bc5004;
   min-height: 100%;
   display: grid;
   grid-template-columns: clamp(155px, 18.5vw, 280px) minmax(0, 1fr);
   color: var(--checkout-ink);
-  background: #fff3e0;
+  background: #FFFFFF;
   font-family: "Inter", system-ui, sans-serif;
   line-height: 1.25;
 }
@@ -31,7 +31,7 @@
 .tableCheckoutNav {
   padding: clamp(20px, 4vw, 50px) clamp(9px, 1.25vw, 18px);
   border-right: 1px solid var(--checkout-line);
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 .tableCheckoutBrand {
   display: flex;
@@ -47,7 +47,7 @@
   aspect-ratio: 1;
   border-radius: 11px;
   background: var(--checkout-orange);
-  color: #fff3e0;
+  color: #FFFFFF;
   font-size: clamp(18px, 2.55vw, 38px);
   font-weight: 850;
 }
@@ -69,8 +69,8 @@
   font-size: clamp(13px, 1.75vw, 25px);
   font-weight: 590;
 }
-.tableCheckoutNav button:hover:not([aria-current]) { background: #fff3e0; }
-.tableCheckoutNav button[aria-current] { background: #5a360b; color: #fff3e0; }
+.tableCheckoutNav button:hover:not([aria-current]) { background: #FFFFFF; }
+.tableCheckoutNav button[aria-current] { background: #5a360b; color: #FFFFFF; }
 .tableCheckoutNav svg { width: clamp(20px, 2.4vw, 35px); flex: 0 0 auto; }
 .tableCheckoutMain { min-width: 0; padding: clamp(22px, 4vw, 58px) clamp(12px, 1.65vw, 24px) clamp(18px, 3vw, 44px); }
 .tableCheckoutCrumb { margin: 0 0 clamp(11px, 1.65vw, 24px); font-size: clamp(15px, 1.8vw, 26px); }
@@ -94,7 +94,7 @@
   padding: clamp(13px, 1.55vw, 23px);
   border: 1px solid var(--checkout-line);
   border-radius: 13px;
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 .tableCheckoutSummary { padding: clamp(14px, 1.65vw, 25px); }
 .tableCheckoutSummary h2 {
@@ -131,12 +131,12 @@
   overflow: hidden;
   border-radius: 10px;
   background: #5a360b;
-  color: #fff3e0;
+  color: #FFFFFF;
 }
 .tableCheckoutTotal span { font-size: clamp(19px, 2.55vw, 37px); font-weight: 780; }
 .tableCheckoutTotal strong {
   display: block;
-  color: #fff3e0;
+  color: #FFFFFF;
   font-size: clamp(33px, 6.25vw, 92px);
   font-variant-numeric: tabular-nums;
   line-height: 1.07;
@@ -167,13 +167,13 @@
   min-height: clamp(74px, 12.5vw, 184px);
   border: 2px solid var(--checkout-line);
   border-radius: clamp(8px, .95vw, 14px);
-  background: #fff3e0;
+  background: #FFFFFF;
   color: var(--checkout-ink);
   font-size: clamp(12px, 2.22vw, 32px);
   text-align: center;
 }
 .tableCheckoutChoice > svg { width: clamp(25px, 5.1vw, 72px); }
-.tableCheckoutChoices input:checked + .tableCheckoutChoice { background: #fdf0dd; border-color: var(--checkout-ink); }
+.tableCheckoutChoices input:checked + .tableCheckoutChoice { background: #FFFFFF; border-color: var(--checkout-ink); }
 .tableCheckoutChoices input:focus-visible + .tableCheckoutChoice { outline: 3px solid #c85404; outline-offset: 3px; }
 .tableCheckoutCheck {
   display: none;
@@ -184,7 +184,7 @@
   aspect-ratio: 1;
   padding: 2px;
   border-radius: 50%;
-  color: #fff3e0;
+  color: #FFFFFF;
   background: var(--checkout-ink);
 }
 .tableCheckoutChoices input:checked + .tableCheckoutChoice .tableCheckoutCheck { display: grid; place-items: center; }
@@ -196,7 +196,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 10px;
-  color: #fff3e0;
+  color: #FFFFFF;
   background: #5a360b;
   font-size: clamp(15px, 2.78vw, 40px);
   font-weight: 800;
@@ -238,21 +238,21 @@
   border: 0 !important;
   border-radius: 0 !important;
   overflow: auto !important;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   box-shadow: none !important;
-  scrollbar-color: #d0c0ae #fff3e0;
+  scrollbar-color: #d0c0ae #FFFFFF;
 }
 .tableCheckoutSheet > .modalNav { display: none !important; }
 .tableAccountView {
   --account-ink: #472b1b;
   --account-muted: #8a5b08;
-  --account-line: #efe1cf;
-  --account-fill: #fff3e0;
+  --account-line: #FFFFFF;
+  --account-fill: #FFFFFF;
   max-width: 1280px;
   margin-inline: auto;
   padding: 22px clamp(16px, 4vw, 54px) 30px;
   color: var(--account-ink);
-  background: #fff3e0;
+  background: #FFFFFF;
   font-family: Inter, system-ui, sans-serif;
 }
 .tableAccountView *, .tableAccountView *::before, .tableAccountView *::after { box-sizing: border-box; }
@@ -268,14 +268,14 @@
   padding: 0 0 13px;
   border: 0;
   border-bottom: 1px solid var(--account-line);
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 .tableAccountView .tableAccountNav button {
   min-height: 41px;
   padding: 6px 12px !important;
   border: 1px solid var(--account-line) !important;
   border-radius: 8px !important;
-  background: #fff3e0 !important;
+  background: #FFFFFF !important;
   color: var(--account-ink) !important;
   -webkit-text-fill-color: currentColor !important;
   box-shadow: none !important;
@@ -323,7 +323,7 @@
   min-width: 0;
   border: 1px solid var(--account-line);
   border-radius: 14px;
-  background: #fff3e0;
+  background: #FFFFFF;
   box-shadow: 0 8px 24px #472b1b0b;
 }
 .tableAccountOrders > header {
@@ -339,7 +339,7 @@
 .tableAccountView .tableAccountAdd {
   min-height: 44px;
   padding: 7px 12px;
-  border: 1px solid #ddcebb;
+  border: 1px solid #E8E3DF;
   border-radius: 8px;
   background: var(--account-fill);
   color: var(--account-ink);
@@ -365,18 +365,18 @@
 .tableAccountOrderState {
   padding: 4px 7px;
   border-radius: 5px;
-  background: #fef1df;
+  background: #FFFFFF;
   color: #714809;
   font-size: clamp(10px, 1.4vw, 13px);
   font-weight: 700;
   text-align: center;
 }
-.tableAccountOrder.is-canceled .tableAccountOrderState { background: #fef1df; color: #a12521; }
+.tableAccountOrder.is-canceled .tableAccountOrderState { background: #FFFFFF; color: #a12521; }
 .tableAccountChevron { justify-self: center; width: 7px; height: 7px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
 .tableAccountOrder[open] .tableAccountChevron { transform: rotate(225deg); }
 .tableAccountOrder ul { list-style: none; padding: 0; margin: 0 0 10px; border-top: 1px solid var(--account-line); }
 .tableAccountItem { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; align-items: baseline; padding: 9px 0; color: #492d1d; font-size: clamp(13px, 1.65vw, 16px); }
-.tableAccountItem + .tableAccountItem { border-top: 1px solid #fbeedc; }
+.tableAccountItem + .tableAccountItem { border-top: 1px solid #E8E3DF; }
 .tableAccountQuantity { min-width: 24px; color: var(--account-muted); font-variant-numeric: tabular-nums; }
 .tableAccountItem strong { overflow-wrap: anywhere; }
 .tableAccountItem small { display: block; margin-top: 3px; color: var(--account-muted); overflow-wrap: anywhere; }
@@ -396,20 +396,20 @@
   overflow: hidden;
   padding: clamp(13px, 2.3vw, 27px);
   border-radius: 9px;
-  color: #fff3e0;
+  color: #FFFFFF;
   background: #5a360b;
 }
 .tableAccountBalance span { font-size: clamp(14px, 2vw, 20px); font-weight: 680; }
-.tableAccountBalance strong { font-size: clamp(32px, 4.65vw, 56px); line-height: 1.05; font-weight: 830; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: #fff3e0; }
+.tableAccountBalance strong { font-size: clamp(32px, 4.65vw, 56px); line-height: 1.05; font-weight: 830; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: #FFFFFF; }
 .tableAccountBalance svg { position: absolute; z-index: -1; inset: 0 0 0 auto; height: 100%; width: 30%; stroke: #ff6e06; stroke-width: 1.8; }
 .tableAccountReceived { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px; color: #754a09; font-size: 14px; }
 .tableAccountView :is(.tableAccountClose,.tableAccountPrint) { min-height: 48px; border-radius: 8px; padding: 8px 12px; }
-.tableAccountView .tableAccountClose { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: #5a360b; color: #fff3e0; font-size: clamp(16px, 2vw, 21px); }
+.tableAccountView .tableAccountClose { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: #5a360b; color: #FFFFFF; font-size: clamp(16px, 2vw, 21px); }
 .tableAccountClose span { font-size: 1.25em; }
-.tableAccountView .tableAccountPrint { display: flex; justify-content: center; align-items: center; gap: 8px; background: #fff3e0; border: 1px solid var(--account-line); color: var(--account-ink); font-size: 14px; }
+.tableAccountView .tableAccountPrint { display: flex; justify-content: center; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid var(--account-line); color: var(--account-ink); font-size: 14px; }
 .tableAccountPrint svg { width: 20px; }
 .tableAccountFooter { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--account-line); }
-.tableAccountFooter button { min-height: 44px; padding: 0 5px; border: 0; border-radius: 6px; background: #fff3e0; color: #aa2623; font-size: 13px; }
+.tableAccountFooter button { min-height: 44px; padding: 0 5px; border: 0; border-radius: 6px; background: #FFFFFF; color: #aa2623; font-size: 13px; }
 .tableAccountFooter button:hover { text-decoration: underline; }
 #tableAccountError { margin: 0; color: #aa2623; font-size: 14px; }
 #tableAccountError:empty { display: none; }

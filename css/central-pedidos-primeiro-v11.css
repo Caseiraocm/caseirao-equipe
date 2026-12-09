@@ -1,8 +1,8 @@
 /* Caseirão V11 — foco operacional: pedidos acima de configurações. */
 body.teamApp .proContent .caseiraoV11Settings{
   display:block!important; margin:16px 0 3px!important;
-  border:1px solid #eaddca!important; border-radius:13px!important;
-  background:#fff3e0!important; overflow:hidden;
+  border:1px solid #E8E3DF!important; border-radius:13px!important;
+  background:#FFFFFF!important; overflow:hidden;
   box-shadow:0 3px 14px rgba(58,29,13,.035)!important;
 }
 body.teamApp .proContent .caseiraoV11SettingsToggle{
@@ -16,7 +16,7 @@ body.teamApp .proContent .caseiraoV11SettingsToggle{
 body.teamApp .proContent .caseiraoV11SettingsHint{display:flex;align-items:center;gap:8px;font-size:10px;color:#b17905!important;font-weight:700}
 .caseiraoV11SettingsHint span{font-size:15px;transition:transform .16s ease}
 .caseiraoV11Settings[open] .caseiraoV11SettingsHint span{transform:rotate(180deg)}
-.caseiraoV11SettingsBody{padding:5px 12px 12px;border-top:1px solid #f2e5d2;display:flex;flex-direction:column;gap:8px}
+.caseiraoV11SettingsBody{padding:5px 12px 12px;border-top:1px solid #E8E3DF;display:flex;flex-direction:column;gap:8px}
 .caseiraoV11SettingsBody .centralPrinterFold,
 .caseiraoV11SettingsBody #caseiraoPrinterPanel,
 .caseiraoV11SettingsBody .caseiraoV8SoundPanel{margin:0!important;flex-shrink:0}

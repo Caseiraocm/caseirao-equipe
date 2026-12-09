@@ -71,20 +71,20 @@
 }
 
 body.teamApp .ca-settings {
-  color:#371c0c; background:#fff3e0; border:1px solid #ebdecb; border-radius:18px;
+  color:#371c0c; background:#FFFFFF; border:1px solid #E8E3DF; border-radius:18px;
   padding:clamp(14px,3vw,28px); max-width:1160px; margin:0 auto;
 }
 .ca-settings * {box-sizing:border-box}
 .ca-settings > header p {margin:0 0 14px;color:#764b09}
 .ca-tabs,.ca-actions,.ca-presets {display:flex;flex-wrap:wrap;gap:8px}
-.ca-tabs {border-bottom:1px solid #ebdecb;padding-bottom:16px;margin-bottom:18px}
+.ca-tabs {border-bottom:1px solid #E8E3DF;padding-bottom:16px;margin-bottom:18px}
 body.teamApp .ca-settings.ca-settings button {
-  min-height:44px; border:1px solid #ddcebb!important; border-radius:9px;
-  background:#fff3e0!important; color:#371c0c!important; -webkit-text-fill-color:currentColor!important;
+  min-height:44px; border:1px solid #E8E3DF!important; border-radius:9px;
+  background:#FFFFFF!important; color:#371c0c!important; -webkit-text-fill-color:currentColor!important;
   padding:8px 13px;font:700 0.875rem system-ui;cursor:pointer;
 }
 body.teamApp .ca-settings.ca-settings button[aria-pressed="true"],body.teamApp .ca-settings.ca-settings #caSave {
-  background:#4e3222!important; color:#fff3e0!important; border-color:#4e3222!important;
+  background:#4e3222!important; color:#FFFFFF!important; border-color:#4e3222!important;
 }
 body.teamApp .ca-settings.ca-settings button:disabled {opacity:.45;cursor:default}
 .ca-settings :is(button,input,select):focus-visible {outline:3px solid #956207;outline-offset:2px}
@@ -92,22 +92,22 @@ body.teamApp .ca-settings.ca-settings button:disabled {opacity:.45;cursor:defaul
 .ca-layout aside {position:sticky;top:10px;align-self:start}
 .ca-layout aside h2 {font-size:1rem;margin:0 0 10px}
 .ca-controls #caFields,.ca-palette {display:grid;gap:10px}
-.ca-settings fieldset {margin:0;min-width:0;padding:10px;border:1px solid #ebdecb;border-radius:10px}
+.ca-settings fieldset {margin:0;min-width:0;padding:10px;border:1px solid #E8E3DF;border-radius:10px}
 .ca-settings legend {color:#4b301f;font-size:.9rem;font-weight:750;padding:0 5px}
 .ca-text {display:grid;gap:5px;min-width:0;font:650 .875rem system-ui;color:#492d1d}
 .ca-text input,.ca-text select {
-  width:100%; min-width:0; min-height:42px; padding:7px 9px; color:#371c0c; background:#fff3e0;
+  width:100%; min-width:0; min-height:42px; padding:7px 9px; color:#371c0c; background:#FFFFFF;
   border:1px solid #d3c4b1;border-radius:8px;font:400 1rem system-ui;
 }
 .ca-text input::placeholder {color:#895908;opacity:1}
-.ca-menu-row,.ca-action-row,.ca-palette>div {display:grid;align-items:end;gap:7px;padding:8px 0;border-bottom:1px solid #fcefdd}
+.ca-menu-row,.ca-action-row,.ca-palette>div {display:grid;align-items:end;gap:7px;padding:8px 0;border-bottom:1px solid #E8E3DF}
 .ca-menu-row,.ca-action-row {grid-template-columns:minmax(0,1fr) auto auto}
 .ca-palette>div {grid-template-columns:minmax(0,1fr) auto}
 .ca-color {display:flex;align-items:center;gap:7px;min-width:0;font:650 .875rem system-ui}
 .ca-palette .ca-color {justify-content:space-between}
 .ca-action-row .ca-color span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ca-color input {flex:none;width:42px;height:44px;padding:3px;background:#fff3e0;border:1px solid #d3c4b1;border-radius:8px;cursor:pointer}
-.ca-preview {overflow:hidden;border:1px solid #ebdecb;border-radius:14px;font:0.875rem system-ui;overflow-wrap:anywhere}
+.ca-color input {flex:none;width:42px;height:44px;padding:3px;background:#FFFFFF;border:1px solid #d3c4b1;border-radius:8px;cursor:pointer}
+.ca-preview {overflow:hidden;border:1px solid #E8E3DF;border-radius:14px;font:0.875rem system-ui;overflow-wrap:anywhere}
 .ca-preview-header {display:flex;gap:10px;justify-content:space-between;padding:12px;background:var(--ca-header);color:var(--ca-header-ink)}
 .ca-preview-menu {padding:12px;background:var(--ca-menu);color:var(--ca-menu-ink)}
 .ca-preview-menu small,.ca-preview-owner {display:block;margin-top:6px}
@@ -125,7 +125,7 @@ body.teamApp .ca-settings.ca-settings button:disabled {opacity:.45;cursor:defaul
 .ca-preview-actions {display:flex;flex-wrap:wrap;gap:6px}
 .ca-preview-actions>span {flex:1;background:var(--ca-whatsapp);color:var(--ca-whatsapp-ink)}
 .ca-preview-actions>span+span {background:var(--ca-bluetooth);color:var(--ca-bluetooth-ink)}
-.ca-actions {margin-top:20px;padding-top:15px;border-top:1px solid #ebdecb}
+.ca-actions {margin-top:20px;padding-top:15px;border-top:1px solid #E8E3DF}
 .ca-note {font-size:.875rem;color:#764b09}
 #caMessage {font-size:.875rem;font-weight:700;margin-bottom:0}
 @media(max-width:720px) {

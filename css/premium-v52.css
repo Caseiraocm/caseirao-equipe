@@ -4,10 +4,10 @@
 :root{
   --premium-ink:#130a04;
   --premium-ink-2:#211108;
-  --premium-card:#fff3e0;
-  --premium-canvas:#fff3e0;
-  --premium-soft:#fff3e0;
-  --premium-line:#efe1cf;
+  --premium-card:#FFFFFF;
+  --premium-canvas:#FFFFFF;
+  --premium-soft:#FFFFFF;
+  --premium-line:#FFFFFF;
   --premium-text:#361b0c;
   --premium-muted:#826b5a;
   --premium-gold:#ffb175;
@@ -83,7 +83,7 @@ body.teamApp #teamHome .teamLauncherKicker{
   font-size:10px!important;font-weight:950!important;letter-spacing:.18em!important;
 }
 body.teamApp #teamHome .teamLauncherIntro h1{
-  margin:0!important;color:#fff3e0!important;font-size:clamp(25px,4vw,35px)!important;letter-spacing:-.04em!important;
+  margin:0!important;color:#FFFFFF!important;font-size:clamp(25px,4vw,35px)!important;letter-spacing:-.04em!important;
 }
 body.teamApp #teamHome .teamLauncherIntro p{margin:6px 0 0!important;color:#c1b09d!important;font-size:13px!important}
 body.teamApp #teamHome .teamLauncherLive{
@@ -98,7 +98,7 @@ body.teamApp #teamHome .teamAccessGrid{display:grid!important;grid-template-colu
 body.teamApp #teamHome .teamAccessGrid .teamChoice{
   min-height:106px!important;padding:18px!important;gap:15px!important;text-align:left!important;
   border:1px solid rgba(255,243,224,.11)!important;border-radius:19px!important;
-  background:linear-gradient(145deg,#351b0c,#231208)!important;color:#fff3e0!important;box-shadow:none!important;
+  background:linear-gradient(145deg,#351b0c,#231208)!important;color:#FFFFFF!important;box-shadow:none!important;
 }
 body.teamApp #teamHome .teamAccessGrid #teamAdminBtn{
   border-color:rgba(255,177,117,.42)!important;
@@ -112,7 +112,7 @@ body.teamApp #teamHome .teamAccessGrid .teamChoiceIcon{
   flex:0 0 48px!important;width:48px!important;height:48px!important;display:grid!important;place-items:center!important;
   border:1px solid rgba(255,177,117,.2)!important;border-radius:15px!important;background:rgba(255,177,117,.1)!important;font-size:22px!important;
 }
-body.teamApp #teamHome .teamChoice strong{display:block!important;color:#fff3e0!important;font-size:15px!important;letter-spacing:-.01em!important}
+body.teamApp #teamHome .teamChoice strong{display:block!important;color:#FFFFFF!important;font-size:15px!important;letter-spacing:-.01em!important}
 body.teamApp #teamHome .teamChoice small{display:block!important;margin-top:5px!important;color:#c1b09d!important;font-size:11px!important;line-height:1.45!important}
 body.teamApp #teamHome .teamInstall{margin-top:19px!important;color:var(--premium-gold)!important;font-weight:850!important}
 body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!important;font-size:8px!important;letter-spacing:.12em!important}
@@ -126,23 +126,23 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 }
 .admLoginPremium>.sheeth{
   width:min(100% - 32px,460px)!important;margin:0 auto!important;padding:20px 0 14px!important;
-  border:0!important;background:transparent!important;color:#fff3e0!important;
+  border:0!important;background:transparent!important;color:#FFFFFF!important;
 }
 .admLoginPremium>.sheeth h2{display:none!important}
-.admLoginPremium>.sheeth .x{background:rgba(255,243,224,.08)!important;border-color:rgba(255,243,224,.12)!important;color:#fff3e0!important}
+.admLoginPremium>.sheeth .x{background:rgba(255,243,224,.08)!important;border-color:rgba(255,243,224,.12)!important;color:#FFFFFF!important}
 .admLoginPremium .loginbox{
   width:min(100% - 32px,460px)!important;margin:8vh auto 0!important;padding:34px!important;
   border:1px solid rgba(255,243,224,.12)!important;border-radius:26px!important;
   background:linear-gradient(145deg,rgba(51,25,11,.98),rgba(28,14,6,.99))!important;
-  color:#fff3e0!important;box-shadow:var(--premium-shadow-strong)!important;
+  color:#FFFFFF!important;box-shadow:var(--premium-shadow-strong)!important;
 }
 .admLoginPremium .admLoginBrand{margin:0 auto 19px!important}
-.admLoginPremium .loginbox>div:nth-child(2) b{color:#fff3e0!important;font-size:23px!important;letter-spacing:-.035em!important}
+.admLoginPremium .loginbox>div:nth-child(2) b{color:#FFFFFF!important;font-size:23px!important;letter-spacing:-.035em!important}
 .admLoginPremium .loginbox .mini{color:#ac9887!important}
-.admLoginPremium .field label{color:#e2d3c0!important;font-size:10px!important;font-weight:900!important;letter-spacing:.08em!important}
+.admLoginPremium .field label{color:#FFFFFF!important;font-size:10px!important;font-weight:900!important;letter-spacing:.08em!important}
 .admLoginPremium .in{
   min-height:56px!important;padding:0 16px!important;border:1px solid #523726!important;border-radius:14px!important;
-  background:#170c05!important;color:#fff3e0!important;font-size:20px!important;letter-spacing:.24em!important;text-align:center!important;
+  background:#170c05!important;color:#FFFFFF!important;font-size:20px!important;letter-spacing:.24em!important;text-align:center!important;
 }
 .admLoginPremium #adminLogin{
   min-height:54px!important;border:0!important;border-radius:14px!important;
@@ -157,13 +157,13 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 .admWorkspace>.adminHead{
   min-height:70px!important;padding:12px 20px!important;
   border-bottom:1px solid rgba(255,243,224,.1)!important;
-  background:linear-gradient(135deg,#1d0f07,#0f0703)!important;color:#fff3e0!important;
+  background:linear-gradient(135deg,#1d0f07,#0f0703)!important;color:#FFFFFF!important;
 }
-.admWorkspace>.adminHead h2{color:#fff3e0!important;font-size:20px!important;letter-spacing:-.03em!important}
+.admWorkspace>.adminHead h2{color:#FFFFFF!important;font-size:20px!important;letter-spacing:-.03em!important}
 .admWorkspace>.adminHead h2::before{content:"CB";display:inline-grid;place-items:center;width:35px;height:35px;margin-right:10px;border-radius:11px;background:linear-gradient(145deg,#ffd370,var(--premium-gold-deep));color:#201007;font-size:12px;vertical-align:middle}
 .admWorkspace>.adminHead .adminSub{margin:4px 0 0 46px!important;color:#a89483!important;font-size:10px!important}
 .admWorkspace>.adminHead .x,.admWorkspace>.adminHead .adminLogout{
-  min-height:38px!important;border:1px solid #472b1b!important;border-radius:11px!important;background:#31190b!important;color:#f1e4d2!important;
+  min-height:38px!important;border:1px solid #472b1b!important;border-radius:11px!important;background:#31190b!important;color:#FFFFFF!important;
 }
 .admWorkspace>.admbar{background:var(--premium-canvas)!important}
 .admPrimaryNav{
@@ -172,7 +172,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 }
 .admPrimaryNav button{
   min-height:46px!important;padding:9px 13px!important;border:1px solid var(--premium-line)!important;border-radius:13px!important;
-  background:#fff3e0!important;color:#745c4b!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;
+  background:#FFFFFF!important;color:#745c4b!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;
 }
 .admPrimaryNav button.on{
   border-color:#eba401!important;background:linear-gradient(135deg,#ffd474,var(--premium-gold))!important;color:#201007!important;
@@ -180,7 +180,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 }
 .admWorkspaceBody{background:var(--premium-canvas)!important}
 .admManagement{
-  width:224px!important;padding:17px 12px!important;border-right:1px solid var(--premium-line)!important;background:#f6ead7!important;
+  width:224px!important;padding:17px 12px!important;border-right:1px solid var(--premium-line)!important;background:#FFFFFF!important;
 }
 .admManagementTitle{padding:0 10px 12px!important;color:#8f7a68!important;font-size:9px!important;font-weight:950!important;letter-spacing:.12em!important}
 .admManagementNav{gap:5px!important}
@@ -188,9 +188,9 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
   min-height:39px!important;padding:9px 11px!important;border:1px solid transparent!important;border-radius:11px!important;
   background:transparent!important;color:#705747!important;font-size:11px!important;font-weight:800!important;text-align:left!important;
 }
-.admManagementNav button:hover{background:#fff3e0!important;color:#361b0c!important}
-.admManagementNav button.on{border-color:#ffc291!important;background:#fff3e0!important;color:#aa4906!important;box-shadow:0 7px 17px rgba(42,21,10,.06)!important}
-.admManagementToggle{border-color:var(--premium-line)!important;border-radius:11px!important;background:#fff3e0!important;color:#5f4635!important;font-weight:900!important}
+.admManagementNav button:hover{background:#FFFFFF!important;color:#361b0c!important}
+.admManagementNav button.on{border-color:#ffc291!important;background:#FFFFFF!important;color:#aa4906!important;box-shadow:0 7px 17px rgba(42,21,10,.06)!important}
+.admManagementToggle{border-color:var(--premium-line)!important;border-radius:11px!important;background:#FFFFFF!important;color:#5f4635!important;font-weight:900!important}
 .admWorkspaceMain{
   padding:18px clamp(12px,2.5vw,28px) 110px!important;background:var(--premium-canvas)!important;color:var(--premium-text)!important;
 }
@@ -201,19 +201,19 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 /* Busca, filtros e controles */
 .admWorkspaceMain .operationHint{
   padding:11px 13px!important;border:1px solid #ffcf5e!important;border-radius:13px!important;
-  background:linear-gradient(135deg,#fff3e0,#fff3e0)!important;color:#913f07!important;font-size:11px!important;
+  background:linear-gradient(135deg,#FFFFFF,#FFFFFF)!important;color:#913f07!important;font-size:11px!important;
 }
 .admWorkspaceMain .proToolbar{display:grid!important;grid-template-columns:minmax(180px,1fr) auto!important;gap:8px!important;margin:0 0 10px!important}
 .admWorkspaceMain .proToolbar .in,.admWorkspaceMain .in,.admWorkspaceMain .sel,.admWorkspaceMain .ta{
-  border:1px solid #dfd0be!important;border-radius:12px!important;background:#fff3e0!important;color:var(--premium-text)!important;box-shadow:0 1px 0 rgba(0,0,0,.02)!important;
+  border:1px solid #E8E3DF!important;border-radius:12px!important;background:#FFFFFF!important;color:var(--premium-text)!important;box-shadow:0 1px 0 rgba(0,0,0,.02)!important;
 }
 .admWorkspaceMain .proToolbar .in{min-height:44px!important;padding:0 14px!important}
 .admWorkspaceMain .proFilters{gap:6px!important;padding:2px 0 7px!important;scrollbar-width:none!important}
 .admWorkspaceMain .proFilters button{
   min-height:34px!important;padding:7px 11px!important;border:1px solid var(--premium-line)!important;border-radius:999px!important;
-  background:#fff3e0!important;color:#7c6554!important;font-size:9px!important;font-weight:900!important;white-space:nowrap!important;
+  background:#FFFFFF!important;color:#7c6554!important;font-size:9px!important;font-weight:900!important;white-space:nowrap!important;
 }
-.admWorkspaceMain .proFilters button.on{border-color:#ffa45f!important;background:#fff3e0!important;color:#a04506!important}
+.admWorkspaceMain .proFilters button.on{border-color:#ffa45f!important;background:#FFFFFF!important;color:#a04506!important}
 
 /* Cartoes e botoes */
 .admWorkspaceMain .metric,.admWorkspaceMain .financeCard,.admWorkspaceMain .orderDetailed,
@@ -230,8 +230,8 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
   border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#ffd474,var(--premium-gold))!important;
   color:#201007!important;font-weight:950!important;box-shadow:0 8px 20px rgba(255,124,30,.13)!important;
 }
-.admWorkspaceMain .secondary{border:1px solid #e3d5c2!important;border-radius:12px!important;background:#fff3e0!important;color:#4d3222!important;font-weight:850!important}
-.admWorkspaceMain .secondary.danger{border-color:#dcccba!important;background:#fff3e0!important;color:#ad2623!important}
+.admWorkspaceMain .secondary{border:1px solid #E8E3DF!important;border-radius:12px!important;background:#FFFFFF!important;color:#4d3222!important;font-weight:850!important}
+.admWorkspaceMain .secondary.danger{border-color:#E8E3DF!important;background:#FFFFFF!important;color:#ad2623!important}
 
 /* Pedidos: leitura rapida e interativa */
 .admWorkspaceMain .orderDetailed{
@@ -240,14 +240,14 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 .admWorkspaceMain .orderDetailed[open]{border-color:#fcb200!important;box-shadow:0 14px 34px rgba(37,19,8,.1)!important}
 .admWorkspaceMain .orderDetailed>.orderSummary,
 .admWorkspaceMain .orderDetailed>summary{
-  min-height:68px!important;padding:11px 13px!important;background:#fff3e0!important;color:var(--premium-text)!important;cursor:pointer!important;
+  min-height:68px!important;padding:11px 13px!important;background:#FFFFFF!important;color:var(--premium-text)!important;cursor:pointer!important;
 }
 .admWorkspaceMain .orderDetailed[open]>.orderSummary,
-.admWorkspaceMain .orderDetailed[open]>summary{background:linear-gradient(90deg,#fff3e0,#fff3e0)!important;border-bottom:1px solid #eee0ce!important}
+.admWorkspaceMain .orderDetailed[open]>summary{background:linear-gradient(90deg,#FFFFFF,#FFFFFF)!important;border-bottom:1px solid #E8E3DF!important}
 .admWorkspaceMain .orderDetailed .orderNumber{color:#b94e05!important;font-size:17px!important;font-weight:1000!important}
 .admWorkspaceMain .orderDetailed .summaryCustomer b{color:#3d2110!important;font-size:14px!important}
 .admWorkspaceMain .orderDetailed .summaryCustomer span{color:#8c7665!important}
-.admWorkspaceMain .orderDetailed .orderBody{padding:12px!important;background:#fff3e0!important}
+.admWorkspaceMain .orderDetailed .orderBody{padding:12px!important;background:#FFFFFF!important}
 .admWorkspaceMain .orderDetailed .orderInfoGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
 .admWorkspaceMain .orderDetailed .orderInfo{
   padding:9px 10px!important;border:1px solid var(--premium-line)!important;border-radius:12px!important;background:var(--premium-soft)!important;color:var(--premium-text)!important;
@@ -261,7 +261,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
   border-color:var(--premium-line)!important;background:var(--premium-soft)!important;color:var(--premium-text)!important;
 }
 .admWorkspaceMain .orderDetailed .smartOrderFlow{
-  border:1px solid #ffcf5e!important;background:linear-gradient(135deg,#fff3e0,#fff3e0)!important;box-shadow:none!important;
+  border:1px solid #ffcf5e!important;background:linear-gradient(135deg,#FFFFFF,#FFFFFF)!important;box-shadow:none!important;
 }
 .admWorkspaceMain .orderDetailed .smartNextAction{background:linear-gradient(135deg,#ffd474,var(--premium-gold))!important;color:#201007!important}
 .admWorkspaceMain .orderDetailed .printActions button{min-height:40px!important;border-radius:11px!important}
@@ -273,11 +273,11 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
 
 /* Status */
 .admWorkspaceMain .statusBadge{border-radius:999px!important;font-weight:950!important;letter-spacing:.025em!important}
-.admWorkspaceMain .st-entregue{background:#fef2df!important;color:#8a5b08!important}
-.admWorkspaceMain .st-em_rota{background:#fdf1de!important;color:#885808!important}
-.admWorkspaceMain .st-preparando{background:#fff3e0!important;color:#aa4906!important}
-.admWorkspaceMain .notice{border-color:#e6d7c5!important;background:#fff3e0!important;color:#7b4f09!important}
-.admWorkspaceMain .err{border-color:#d8c9b6!important;background:#fef2df!important;color:#aa2623!important}
+.admWorkspaceMain .st-entregue{background:#FFFFFF!important;color:#8a5b08!important}
+.admWorkspaceMain .st-em_rota{background:#FFFFFF!important;color:#885808!important}
+.admWorkspaceMain .st-preparando{background:#FFFFFF!important;color:#aa4906!important}
+.admWorkspaceMain .notice{border-color:#E8E3DF!important;background:#FFFFFF!important;color:#7b4f09!important}
+.admWorkspaceMain .err{border-color:#d8c9b6!important;background:#FFFFFF!important;color:#aa2623!important}
 
 /* Responsividade */
 @media(min-width:901px){
@@ -299,9 +299,9 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     border-top:1px solid var(--premium-line)!important;border-bottom:0!important;box-shadow:0 -8px 25px rgba(35,17,8,.12)!important;
   }
   .admPrimaryNav button{min-height:49px!important;padding:7px 3px!important;border-radius:12px!important;font-size:8px!important;line-height:1.15!important;white-space:normal!important}
-  .admManagement{width:100%!important;padding:10px!important;border:0!important;border-bottom:1px solid var(--premium-line)!important;background:#fbeedc!important}
+  .admManagement{width:100%!important;padding:10px!important;border:0!important;border-bottom:1px solid var(--premium-line)!important;background:#FFFFFF!important}
   .admManagementNav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
-  .admManagementNav button{border:1px solid var(--premium-line)!important;background:#fff3e0!important;text-align:center!important}
+  .admManagementNav button{border:1px solid var(--premium-line)!important;background:#FFFFFF!important;text-align:center!important}
   .admManagementToggle{margin:8px 10px!important;min-height:39px!important}
   .admWorkspaceMain{min-height:calc(100dvh - 118px)!important;padding:12px 10px calc(86px + env(safe-area-inset-bottom))!important}
   .admWorkspaceMain .orderDetailed .orderInfoGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -398,9 +398,9 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     display:flex!important;
     align-items:center!important;
     justify-content:center!important;
-    border:1px solid #efe1cf!important;
+    border:1px solid #E8E3DF!important;
     border-radius:11px!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
     color:#705747!important;
     font-size:8px!important;
     line-height:1.15!important;
@@ -448,7 +448,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     max-height:100dvh!important;
     padding:0!important;
     overflow:hidden!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
   }
   body.teamApp .overlay>.sheet.full.admWorkspace{
     position:absolute!important;
@@ -463,7 +463,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     overflow:hidden!important;
     border:0!important;
     border-radius:0!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
     box-shadow:none!important;
   }
   body.teamApp .sheet.full.admWorkspace>.adminHead{
@@ -483,7 +483,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     height:auto!important;
     min-height:0!important;
     overflow:hidden!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
   }
   body.teamApp .sheet.full.admWorkspace .admWorkspaceBody{
     display:block!important;
@@ -504,7 +504,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     overflow-y:auto!important;
     overscroll-behavior-y:contain!important;
     -webkit-overflow-scrolling:touch!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
   }
   body.teamApp .sheet.full.admWorkspace .admManagementBackdrop{
     position:fixed!important;
@@ -542,9 +542,9 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     padding:14px 11px 12px!important;
     overflow-x:hidden!important;
     overflow-y:auto!important;
-    border:1px solid #e7d9c7!important;
+    border:1px solid #E8E3DF!important;
     border-radius:22px!important;
-    background:#fef1df!important;
+    background:#FFFFFF!important;
     box-shadow:0 24px 65px rgba(0,0,0,.28)!important;
   }
   body.teamApp .sheet.full.admWorkspace .admManagement.open{
@@ -556,8 +556,8 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     z-index:2!important;
     margin:0 -11px 10px!important;
     padding:14px 14px 12px!important;
-    border-bottom:1px solid #eee0cd!important;
-    background:#fef1df!important;
+    border-bottom:1px solid #E8E3DF!important;
+    background:#FFFFFF!important;
     color:#69503f!important;
     font-size:10px!important;
     text-align:left!important;
@@ -570,9 +570,9 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
   body.teamApp .sheet.full.admWorkspace .admManagementNav button{
     min-height:52px!important;
     padding:9px 7px!important;
-    border:1px solid #e9dbc8!important;
+    border:1px solid #E8E3DF!important;
     border-radius:14px!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
     color:#705747!important;
     font-size:10px!important;
     font-weight:850!important;
@@ -581,7 +581,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
   }
   body.teamApp .sheet.full.admWorkspace .admManagementNav button.on{
     border-color:#eea701!important;
-    background:#fff3e0!important;
+    background:#FFFFFF!important;
     color:#9d4406!important;
   }
   body.teamApp .sheet.full.admWorkspace #admContent>.internalCopyright{
@@ -589,7 +589,7 @@ body.teamApp #teamHome .teamVersion{margin-top:18px!important;color:#866f5e!impo
     padding:18px 8px 0!important;
   }
 }
-.storeOpeningControl{border:2px solid #ff9342!important;background:linear-gradient(145deg,#fff3e0,#fff3e0)!important;box-shadow:0 12px 30px rgba(213,89,3,.12)!important}
+.storeOpeningControl{border:2px solid #ff9342!important;background:linear-gradient(145deg,#FFFFFF,#FFFFFF)!important;box-shadow:0 12px 30px rgba(213,89,3,.12)!important}
 .storeOpeningControl .storeState{margin-bottom:14px}
 .storeOpeningControl .storeState b{font-size:25px}
 .storeOpeningControl .storeNowBtn{min-height:54px;font-size:15px}

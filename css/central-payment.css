@@ -7,7 +7,7 @@
   width: fit-content;
   padding: 3px 6px;
   border-radius: 8px;
-  background: #fbeedc;
+  background: #FFFFFF;
   color: #5f390b;
   font-size: 11px;
   font-weight: 800;
@@ -21,17 +21,17 @@
 }
 
 .centralPaymentBadge[data-kind="pix"] {
-  background: #f9ecda;
+  background: #FFFFFF;
   color: #6f460a;
 }
 
 .centralPaymentBadge[data-kind="dinheiro"] {
-  background: #faeedb;
+  background: #FFFFFF;
   color: #6a420a;
 }
 
 .centralPaymentBadge[data-kind="cartao"] {
-  background: #f4e7d5;
+  background: #FFFFFF;
   color: #5d380b;
 }
 

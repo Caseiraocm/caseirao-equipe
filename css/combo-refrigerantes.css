@@ -3,9 +3,9 @@
 .manualOrderWorkspace .comboDrinkGroup {
   grid-column: 1 / -1;
   padding: 8px 10px;
-  border: 1px solid #e8dac8;
+  border: 1px solid #E8E3DF;
   border-radius: 9px;
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 .comboDrinkGroup .comboDrinkField { display: grid; gap: 4px; margin: 0; }
 .comboDrinkGroup .comboDrinkField > span { font-weight: 700; }
@@ -16,6 +16,6 @@
   padding: 8px 10px;
   border: 1px solid #c4b2a0;
   border-radius: 8px;
-  background: #fff3e0;
+  background: #FFFFFF;
   color: #452919;
 }

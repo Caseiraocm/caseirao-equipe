@@ -1,34 +1,34 @@
-.supportBadge{padding:3px 8px;border-radius:6px;background:#eaddca;color:#763509;font-size:.76rem;white-space:nowrap}
+.supportBadge{padding:3px 8px;border-radius:6px;background:#FFFFFF;color:#763509;font-size:.76rem;white-space:nowrap}
 .supportBadge[hidden]{display:none}
 .customerSupportStaff{
   display:grid;grid-template-columns:clamp(180px,26%,280px) minmax(0,1fr);
-  overflow:hidden;border:1px solid #ede0cd;border-radius:16px;
-  background:#fff3e0;color:#4a2f1f;box-shadow:0 8px 28px #4b302020;
+  overflow:hidden;border:1px solid #E8E3DF;border-radius:16px;
+  background:#FFFFFF;color:#4a2f1f;box-shadow:0 8px 28px #4b302020;
 }
 .supportThreads,.supportConversation{min-width:0}
-.supportThreads{padding:12px;overflow:auto;max-height:65dvh;border-inline-end:1px solid #ede0cd}
+.supportThreads{padding:12px;overflow:auto;max-height:65dvh;border-inline-end:1px solid #E8E3DF}
 .supportThreads button{
   display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
-  padding:12px;margin:0 0 7px;border:1px solid #f2e5d2;border-radius:10px;
-  background:#fff3e0;color:#4a2f1f;text-align:left;cursor:pointer;
+  padding:12px;margin:0 0 7px;border:1px solid #E8E3DF;border-radius:10px;
+  background:#FFFFFF;color:#4a2f1f;text-align:left;cursor:pointer;
 }
-.supportThreads button[aria-pressed=true]{border-color:#ff842a;background:#fff3e0}
+.supportThreads button[aria-pressed=true]{border-color:#ff842a;background:#FFFFFF}
 .supportThreads button span{min-width:0}
 .supportThreads small,.supportConversationHeader small{display:block;margin-top:3px;color:#7f5208;overflow-wrap:anywhere}
-.supportConversation{background:#fff3e0}
+.supportConversation{background:#FFFFFF}
 .supportConversationHeader{
   display:flex;align-items:center;gap:12px;padding:13px 18px;
-  border-bottom:1px solid #ede0cd;
+  border-bottom:1px solid #E8E3DF;
 }
 .supportConversationIcon{
   display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;
-  border-radius:11px;background:#f4e7d4;color:#513625;
+  border-radius:11px;background:#FFFFFF;color:#513625;
 }
 .supportConversationIcon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .supportConversation h3{margin:0;font-size:1.05rem}
 .customerSupportStaff .supportDelete,.customerSupportStaff .supportTrackingShare{
   width:auto;min-height:44px;padding:7px 10px;border:1px solid #c9b9a6;border-radius:9px;
-  background:#fff3e0;color:#513625;font:inherit;font-size:.83rem;font-weight:750;cursor:pointer;
+  background:#FFFFFF;color:#513625;font:inherit;font-size:.83rem;font-weight:750;cursor:pointer;
 }
 .customerSupportStaff .supportDelete{margin-inline-start:auto;border-color:#cbbba8;color:#89231c}
 .customerSupportStaff .supportTrackingShare{justify-self:start}
@@ -36,32 +36,32 @@
 .supportMessages{
   height:clamp(80px,calc(var(--support-visible-height,100dvh) - 345px),420px);
   overflow:auto;display:flex;flex-direction:column;gap:10px;padding:15px 18px;
-  background:#fff3e0;
+  background:#FFFFFF;
 }
 .customerSupportStaff .supportBubble{
   align-self:flex-start;max-width:min(85%,560px);padding:9px 13px;
-  border:1px solid #f1e3d1;border-radius:4px 13px 13px 13px;
-  background:#f9edda;color:#452919;overflow-wrap:anywhere;
+  border:1px solid #E8E3DF;border-radius:4px 13px 13px 13px;
+  background:#FFFFFF;color:#452919;overflow-wrap:anywhere;
 }
 .customerSupportStaff .supportBubble.staff{
-  align-self:flex-end;border-color:#ffd370;border-radius:13px 4px 13px 13px;background:#f8ecd9;
+  align-self:flex-end;border-color:#ffd370;border-radius:13px 4px 13px 13px;background:#FFFFFF;
 }
 .supportBubble strong{display:block;font-size:.76rem}
 .supportBubble p{margin:3px 0 0;font-size:.98rem;line-height:1.45;white-space:pre-wrap}
 .customerSupportStaff .supportComposer{
-  display:grid;gap:7px;margin:0;padding:13px 16px;background:#fff3e0;border-top:1px solid #ede0cd;
+  display:grid;gap:7px;margin:0;padding:13px 16px;background:#FFFFFF;border-top:1px solid #E8E3DF;
 }
 .supportComposer label{color:#5a360b;font-size:.83rem;font-weight:750}
 .supportComposerControls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
 .customerSupportStaff .supportComposer textarea{
   display:block;box-sizing:border-box;width:100%;min-width:0;min-height:66px;max-height:9em;margin:0;
   padding:11px 12px;resize:vertical;border:1px solid #c9b9a6;border-radius:10px;
-  background:#fff3e0;color:#482d1d;font:inherit;font-size:16px;line-height:1.4;
+  background:#FFFFFF;color:#482d1d;font:inherit;font-size:16px;line-height:1.4;
 }
-.supportComposer textarea:focus{outline:2px solid #936207;outline-offset:1px;background:#fff3e0}
+.supportComposer textarea:focus{outline:2px solid #936207;outline-offset:1px;background:#FFFFFF}
 .customerSupportStaff .supportSend{
   width:auto;min-width:88px;min-height:46px;margin:0;padding:10px 14px;
-  border:0;border-radius:9px;background:#4e3222;color:#fff3e0;font:inherit;font-weight:750;cursor:pointer;
+  border:0;border-radius:9px;background:#4e3222;color:#FFFFFF;font:inherit;font-weight:750;cursor:pointer;
 }
 .supportSend:disabled{opacity:.55;cursor:wait}
 .supportComposerFeedback,.supportPlaceholder{margin:0;color:#825408;font-size:.85rem}
@@ -70,7 +70,7 @@
 #employeeSupportBtn{margin:10px 0 0}
 @media(max-width:640px){
   .customerSupportStaff{grid-template-columns:minmax(0,1fr)}
-  .supportThreads{max-height:19dvh;border-inline-end:0;border-bottom:1px solid #ede0cd}
+  .supportThreads{max-height:19dvh;border-inline-end:0;border-bottom:1px solid #E8E3DF}
   .supportMessages{height:clamp(78px,calc(var(--support-visible-height,100dvh) - 405px),340px)}
   .supportConversationHeader,.supportMessages{padding-inline:12px}
   .customerSupportStaff .supportComposer{padding-inline:11px}
@@ -95,10 +95,10 @@
   width: auto;
   min-height: 40px;
   padding: .4rem .65rem;
-  border: 1px solid #e0d2bf;
+  border: 1px solid #E8E3DF;
   border-radius: .6rem;
   color: #351b0c;
-  background: #fff3e0;
+  background: #FFFFFF;
 }
 .chatMediaPreview, .chatMediaTools audio { display: block; max-width: 100%; }
 .chatMediaPreview { margin-top: .35rem; border-radius: .5rem; }

@@ -1,6 +1,6 @@
 .feedbackThread {
   margin-top: 8px;
-  border-top: 1px solid var(--menu-borda, #dfd1be);
+  border-top: 1px solid var(--menu-borda, #E8E3DF);
   padding-top: 5px;
   color: var(--menu-texto, #3c1f0f);
 }
@@ -21,7 +21,7 @@
   padding: 5px 9px;
   border: 1px solid var(--menu-borda, #bfad9b);
   border-radius: 8px;
-  background: var(--menu-panel, #fff3e0);
+  background: var(--menu-panel, #FFFFFF);
   color: var(--menu-texto, #3c1f0f);
   font: inherit;
   font-size: .8125rem;
@@ -38,7 +38,7 @@
   min-width: 0;
   padding: 8px;
   border-left: 2px solid var(--menu-borda, #bfad9b);
-  background: var(--menu-panel, #fff3e0);
+  background: var(--menu-panel, #FFFFFF);
   overflow-wrap: anywhere;
   font-size: .875rem;
 }

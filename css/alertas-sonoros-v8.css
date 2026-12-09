@@ -1,4 +1,4 @@
-.caseiraoV8SoundPanel{margin:8px 0 12px;padding:0;border:1px solid #eee0ce;border-radius:12px;background:#fff3e0;box-shadow:0 3px 14px rgba(59,30,14,.04);overflow:hidden}
+.caseiraoV8SoundPanel{margin:8px 0 12px;padding:0;border:1px solid #E8E3DF;border-radius:12px;background:#FFFFFF;box-shadow:0 3px 14px rgba(59,30,14,.04);overflow:hidden}
 .caseiraoV8SoundToggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;cursor:pointer;color:#4b3020;font-size:12px;font-weight:850;user-select:none}
 .caseiraoV8SoundToggle::-webkit-details-marker{display:none}
 .caseiraoV8SoundToggle::marker{content:''}
@@ -6,13 +6,13 @@
 .caseiraoV8SoundHint{display:flex;align-items:center;gap:9px;font-size:11px;color:#9e6a06;font-weight:700;white-space:nowrap}
 .caseiraoV8SoundChevron{display:inline-block;font-size:18px;line-height:1;transition:transform .18s ease}
 .caseiraoV8SoundPanel[open] .caseiraoV8SoundChevron{transform:rotate(180deg)}
-.caseiraoV8SoundBody{padding:4px 14px 14px;border-top:1px solid #f2e5d2}
+.caseiraoV8SoundBody{padding:4px 14px 14px;border-top:1px solid #E8E3DF}
 
 .caseiraoV8SoundTitle{font-size:12px;font-weight:900;letter-spacing:.02em;color:#432616}
 .caseiraoV8SoundTitle small{display:block;font-size:11px;font-weight:550;letter-spacing:0;color:#9b6707;margin-top:3px}
 .caseiraoV8SoundActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.caseiraoV8SoundActions button{min-height:36px;width:auto;border-radius:9px;border:1px solid #e4d5c3;background:#fff3e0;color:#4f3423;font-size:11px;font-weight:850;padding:8px 10px;cursor:pointer}
-.caseiraoV8SoundActions button:first-child{background:#fef1de;border-color:#ffb57b;color:#9e4406}
+.caseiraoV8SoundActions button{min-height:36px;width:auto;border-radius:9px;border:1px solid #E8E3DF;background:#FFFFFF;color:#4f3423;font-size:11px;font-weight:850;padding:8px 10px;cursor:pointer}
+.caseiraoV8SoundActions button:first-child{background:#FFFFFF;border-color:#ffb57b;color:#9e4406}
 .caseiraoV8SoundPrefs{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:12px;font-size:12px;color:#633c0a}
 .caseiraoV8SoundPrefs>label:first-child{display:flex;align-items:center;gap:8px;font-weight:650}
 .caseiraoV8SoundPrefs input[type=range]{width:85px;accent-color:#d55903}
@@ -20,9 +20,9 @@
 .caseiraoV8Voice{margin-left:auto;display:flex;align-items:center;gap:5px;font-weight:700}
 .caseiraoV8SoundPrefs input[type=checkbox]{accent-color:#d55903;min-width:16px;min-height:16px}
 .caseiraoV8Disclaimer{display:block;font-size:10px;color:#a06b06;margin-top:10px;line-height:1.4}
-.caseiraoV8DispatcherVoice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #e4d5c3;border-radius:12px;background:#fff3e0;padding:11px;margin:9px 0 12px;color:#6b430a}
+.caseiraoV8DispatcherVoice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #E8E3DF;border-radius:12px;background:#FFFFFF;padding:11px;margin:9px 0 12px;color:#6b430a}
 .caseiraoV8DispatcherVoice b{font-size:12px}.caseiraoV8DispatcherVoice span{font-size:11px;flex:1;min-width:170px}
-.caseiraoV8DispatcherVoice button{width:auto;min-height:36px;border:1px solid #eaa401;border-radius:9px;background:#fff3e0;color:#6b420a;font-size:11px;font-weight:850;padding:7px 10px}
+.caseiraoV8DispatcherVoice button{width:auto;min-height:36px;border:1px solid #eaa401;border-radius:9px;background:#FFFFFF;color:#6b420a;font-size:11px;font-weight:850;padding:7px 10px}
 @media(max-width:500px){.caseiraoV8Voice{margin-left:0}.caseiraoV8SoundToggle{padding:10px 11px}.caseiraoV8SoundBody{padding:4px 11px 11px}.caseiraoV8SoundActions button{font-size:10px}}
 
 .caseiraoV8DispatcherToggle{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:750;white-space:nowrap}.caseiraoV8DispatcherToggle input{accent-color:#d55903;min-width:16px;min-height:16px}
