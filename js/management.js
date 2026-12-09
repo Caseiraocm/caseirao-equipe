@@ -256,6 +256,8 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
 
   openManualOrder=function(){
     let manualType='pickup';
+    const counterCustomerName='Cliente Balcão';
+    const counterDisplayPhone='(00) 00000-0000';
     const products=(admin?.products||data.products||[]).filter(product=>product.active!==false&&!product.sold_out);
     const quantities=new Map(),unitNotes=new Map(),addonSelections=new Map();
     const combo=window.CaseiraoComboDrinks;
@@ -353,7 +355,7 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
     }
     function syncType(){
       const isCounter=manualType==='counter',isDelivery=manualType==='delivery';
-      $('#manualPhoneField label').textContent=isCounter?'WhatsApp (opcional no balcão)':'WhatsApp';
+      $('#manualPhoneField label').textContent=isCounter?'Telefone (opcional no balcão)':'WhatsApp';
       $('#manualAddress').hidden=!isDelivery;
       $('#manualTotalLabel').textContent=isDelivery?'Total dos itens':'Total estimado';
     }
@@ -364,7 +366,16 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
     }
     $('#backToAdmin').onclick=renderAdmin;
     types.forEach(button=>button.onclick=()=>{
-      manualType=button.dataset.mtype||'counter';
+      const nextType=button.dataset.mtype||'counter';
+      const nameInput=$('#mName'),phoneInput=$('#mPhone');
+      if(nextType==='counter'&&manualType!=='counter'){
+        if(!nameInput.value.trim())nameInput.value=counterCustomerName;
+        if(!phoneInput.value.trim())phoneInput.value=counterDisplayPhone;
+      }else if(nextType!=='counter'&&manualType==='counter'){
+        if(nameInput.value===counterCustomerName)nameInput.value='';
+        if(digits(phoneInput.value)===digits(counterDisplayPhone))phoneInput.value='';
+      }
+      manualType=nextType;
       types.forEach(option=>{
         option.classList.toggle('on',option===button);
         option.setAttribute('aria-pressed',String(option===button));
@@ -423,7 +434,9 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
       errorBox.hidden=true;
       let made;
       try{
-        const name=$('#mName').value.trim(),phone=$('#mPhone').value.trim();
+        const name=$('#mName').value.trim();
+        const enteredPhone=$('#mPhone').value.trim();
+        const phone=manualType==='counter'&&digits(enteredPhone)===digits(counterDisplayPhone)?'':enteredPhone;
         const items=manualItems(products,quantities,unitNotes,addonSelections);
         const perProduct=new Map();
         for(const item of items){
