@@ -3,27 +3,27 @@
    Carregado por último para neutralizar heranças antigas. */
 
 :root{
-  --login2-ink:#182436;
-  --login2-sub:#667489;
-  --login2-card:#ffffff;
-  --login2-card-alt:#f5f7fa;
-  --login2-admin:#f7f0e2;
-  --login2-admin-border:#dfcb9e;
-  --login2-line:#dde4ec;
-  --login2-warm:#b78a37;
-  --login2-shadow:0 14px 30px rgba(20,32,48,.07),0 2px 8px rgba(20,32,48,.05);
+  --login2-ink:#391c0d;
+  --login2-sub:#9d6906;
+  --login2-card:#fff3e0;
+  --login2-card-alt:#fff3e0;
+  --login2-admin:#fbefdc;
+  --login2-admin-border:#ffc08c;
+  --login2-line:#efe1cf;
+  --login2-warm:#f46601;
+  --login2-shadow:0 14px 30px rgba(49,25,11,.07),0 2px 8px rgba(49,25,11,.05);
 }
 
 body.teamApp #teamHome.teamLauncher{
   background:
-    radial-gradient(circle at 12% 14%, rgba(197,151,70,.10), transparent 28%),
-    radial-gradient(circle at 94% 86%, rgba(55,92,138,.15), transparent 32%),
-    linear-gradient(135deg,#0d1420 0%,#132136 52%,#0d1420 100%) !important;
+    radial-gradient(circle at 12% 14%, rgba(255,118,20,.10), transparent 28%),
+    radial-gradient(circle at 94% 86%, rgba(125,81,9,.15), transparent 32%),
+    linear-gradient(135deg,#201007 0%,#341a0c 52%,#201007 100%) !important;
 }
 
 body.teamApp #teamHome .teamLauncherCard{
-  background:rgba(255,255,255,.97) !important;
-  border:1px solid rgba(226,232,240,.95) !important;
+  background:rgba(255,243,224,.97) !important;
+  border:1px solid rgba(243,229,211,.95) !important;
   box-shadow:0 30px 80px rgba(0,0,0,.26) !important;
 }
 
@@ -34,8 +34,8 @@ body.teamApp #teamHome .teamLauncherCard > p{
 }
 
 body.teamApp #teamHome .teamLauncherKicker{
-  color:#9a7433 !important;
-  -webkit-text-fill-color:#9a7433 !important;
+  color:#cd5603 !important;
+  -webkit-text-fill-color:#cd5603 !important;
 }
 body.teamApp #teamHome .teamLauncherIntro h1,
 body.teamApp #teamHome .teamLauncherCard h1{
@@ -63,19 +63,19 @@ body.teamApp #teamHome #teamDriverBtn.driverAccessChoice{
 }
 
 body.teamApp #teamHome .teamAccessGrid #teamAdminBtn{
-  background:linear-gradient(180deg,#fbf6eb 0%, #f5ede0 100%) !important;
+  background:linear-gradient(180deg,#fff3e0 0%, #f9ecda 100%) !important;
   border-color:var(--login2-admin-border) !important;
 }
 
 body.teamApp #teamHome #teamEmployeeBtn,
 body.teamApp #teamHome #teamDispatcherBtn{
-  background:linear-gradient(180deg,#ffffff 0%, #f7f9fc 100%) !important;
+  background:linear-gradient(180deg,#fff3e0 0%, #fff3e0 100%) !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice{
-  background:linear-gradient(145deg,#162131,#0e1724) !important;
-  border-color:#26384c !important;
-  box-shadow:0 18px 34px rgba(12,22,34,.30) !important;
+  background:linear-gradient(145deg,#341a0c,#241208) !important;
+  border-color:#4c3020 !important;
+  box-shadow:0 18px 34px rgba(35,17,8,.30) !important;
 }
 
 body.teamApp #teamHome .teamChoice > span:last-child,
@@ -100,38 +100,38 @@ body.teamApp #teamHome .teamChoice small *{
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice strong,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice strong *,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice .teamChoiceIcon{
-  color:#ffffff !important;
-  -webkit-text-fill-color:#ffffff !important;
+  color:#fff3e0 !important;
+  -webkit-text-fill-color:#fff3e0 !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice small,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice small *{
-  color:#cad5e3 !important;
-  -webkit-text-fill-color:#cad5e3 !important;
+  color:#e0d2bf !important;
+  -webkit-text-fill-color:#e0d2bf !important;
 }
 
 body.teamApp #teamHome .teamChoice .teamChoiceIcon{
-  background:#f5efe4 !important;
-  border:1px solid #eadfcb !important;
-  color:#684d1f !important;
+  background:#fbeedb !important;
+  border:1px solid #ecdecc !important;
+  color:#873b08 !important;
   box-shadow:none !important;
 }
 
 body.teamApp #teamHome #teamEmployeeBtn .teamChoiceIcon{
-  background:#eef3f8 !important;
-  border-color:#dce4ee !important;
-  color:#36506b !important;
+  background:#fdf1de !important;
+  border-color:#efe1cf !important;
+  color:#6e440a !important;
 }
 
 body.teamApp #teamHome #teamDispatcherBtn .teamChoiceIcon{
-  background:#f3eefb !important;
-  border-color:#e2d9f4 !important;
-  color:#6650a8 !important;
+  background:#fbeedc !important;
+  border-color:#e9dcc9 !important;
+  color:#845508 !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice .teamChoiceIcon{
-  background:#203247 !important;
-  border-color:#30465e !important;
+  background:#462b1a !important;
+  border-color:#623b0a !important;
 }
 
 body.teamApp #teamHome .teamAccessGrid .teamChoice:hover,
@@ -139,26 +139,26 @@ body.teamApp #teamHome .teamAccessGrid .teamChoice:focus-visible,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice:hover,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice:focus-visible{
   transform:translateY(-3px) !important;
-  border-color:#c79a49 !important;
-  box-shadow:0 18px 36px rgba(20,32,48,.13) !important;
+  border-color:#ff7b1d !important;
+  box-shadow:0 18px 36px rgba(49,25,11,.13) !important;
 }
 
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice:hover,
 body.teamApp #teamHome #teamDriverBtn.driverAccessChoice:focus-visible{
-  border-color:#d1a259 !important;
-  box-shadow:0 20px 38px rgba(12,22,34,.34) !important;
+  border-color:#ff8b37 !important;
+  box-shadow:0 20px 38px rgba(35,17,8,.34) !important;
 }
 
 body.teamApp #teamHome .teamInstall{
-  background:#fbfcfd !important;
-  border:1px dashed #cfd7e0 !important;
-  color:#44556b !important;
-  -webkit-text-fill-color:#44556b !important;
+  background:#fff3e0 !important;
+  border:1px dashed #e2d4c1 !important;
+  color:#754b09 !important;
+  -webkit-text-fill-color:#754b09 !important;
 }
 
 body.teamApp #teamHome .teamVersion{
-  color:#8e99a7 !important;
-  -webkit-text-fill-color:#8e99a7 !important;
+  color:#a89483 !important;
+  -webkit-text-fill-color:#a89483 !important;
 }
 
 @media (max-width: 540px){

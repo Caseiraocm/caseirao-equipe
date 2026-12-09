@@ -29,7 +29,7 @@ body.teamApp .proAdmin > .proSidebar {
   z-index: 60;
   width: min(280px, 88vw) !important;
   transform: none;
-  box-shadow: 10px 12px 32px rgba(10, 16, 24, .25);
+  box-shadow: 10px 12px 32px rgba(25, 12, 6, .25);
   overscroll-behavior: contain;
 }
 
@@ -59,10 +59,10 @@ body.teamApp .proSidebarHead > #proMenuClose {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid #384659;
+  border: 1px solid #633d0a;
   border-radius: 9px;
-  background: #202c3b;
-  color: #fff;
+  background: #402414;
+  color: #fff3e0;
   font-size: 22px;
 }
 

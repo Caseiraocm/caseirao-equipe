@@ -1,77 +1,77 @@
 /* Caseirão • Cabeçalho Vibrante • Novembro 2026 */
-:root{--premium-ink:#20252d;--premium-muted:#68717c;--premium-line:#dde2e7;--premium-bg:#f4f5f7}
+:root{--premium-ink:#3a1d0d;--premium-muted:#826c5a;--premium-line:#ede0cd;--premium-bg:#fff3e0}
 body.teamApp{background:var(--premium-bg)!important;color:var(--premium-ink)!important}
-body.teamApp .sheet.full:not(.admLoginPremium){background:#f4f5f7!important;color:#20252d!important}
-body.teamApp .admWorkspaceMain,body.teamApp #admContent{background:#f4f5f7!important}
-body.teamApp .admManagement{background:#fff!important;border-color:#e0e3e8!important}
-body.teamApp .admManagementNav button{color:#4d5865!important;border-radius:10px!important}
-body.teamApp .admManagementNav button.on{background:#fff0c4!important;color:#594208!important}
-body.teamApp .admPrimaryNav button.on{background:#ffd23e!important;color:#202020!important;border-color:#eabd2f!important}
+body.teamApp .sheet.full:not(.admLoginPremium){background:#fff3e0!important;color:#3a1d0d!important}
+body.teamApp .admWorkspaceMain,body.teamApp #admContent{background:#fff3e0!important}
+body.teamApp .admManagement{background:#fff3e0!important;border-color:#efe1ce!important}
+body.teamApp .admManagementNav button{color:#794d09!important;border-radius:10px!important}
+body.teamApp .admManagementNav button.on{background:#fbefdc!important;color:#733309!important}
+body.teamApp .admPrimaryNav button.on{background:#ffd165!important;color:#33190b!important;border-color:#ffb502!important}
 /* Cards: cabeçalho de identidade, dados alinhados e ações fixas. */
-body.teamApp .orderDetailed[data-premium-tone]{--tone:#a56500;--head-start:#ffdd69;--head-end:#fff0b4;--badge-bg:#ffe7a0;--badge-ink:#704300;border:1px solid #e7dfce!important;border-radius:16px!important;box-shadow:0 6px 18px #5c421211!important;background:#fff!important;overflow:hidden!important;margin:0 0 12px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;transform:none!important}
-body.teamApp .orderDetailed[data-premium-tone=preparing]{--tone:#c35c14;--head-start:#ffbd7d;--head-end:#ffe5be;--badge-bg:#ffdfb9;--badge-ink:#8a3a0b}
-body.teamApp .orderDetailed[data-premium-tone=ready]{--tone:#16805c;--head-start:#8ee0b5;--head-end:#d6f5e1;--badge-bg:#cdf3dd;--badge-ink:#0e6241}
-body.teamApp .orderDetailed[data-premium-tone=route]{--tone:#356dc1;--head-start:#9bc9ff;--head-end:#deeeff;--badge-bg:#d3e6ff;--badge-ink:#254f93}
-body.teamApp .orderDetailed[data-premium-tone=finished]{--tone:#507b61;--head-start:#b6d9c2;--head-end:#edf7f0;--badge-bg:#e4f1e7;--badge-ink:#3d6248}
-body.teamApp .orderDetailed[data-premium-tone=cancelled]{--tone:#b44646;--head-start:#efb2b2;--head-end:#fbe5e5;--badge-bg:#fae1e1;--badge-ink:#8a3333}
-body.teamApp .orderDetailed[data-premium-tone]>.orderSummary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:0!important;max-height:none!important;min-height:0!important;height:auto!important;padding:0!important;background:#fff!important;color:#26303b!important;border:0!important;cursor:pointer;list-style:none!important}
+body.teamApp .orderDetailed[data-premium-tone]{--tone:#c15204;--head-start:#ffdc8c;--head-end:#ffeecf;--badge-bg:#ffe6b0;--badge-ink:#803908;border:1px solid #ecdecb!important;border-radius:16px!important;box-shadow:0 6px 18px #75340911!important;background:#fff3e0!important;overflow:hidden!important;margin:0 0 12px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;transform:none!important}
+body.teamApp .orderDetailed[data-premium-tone=preparing]{--tone:#cb5503;--head-start:#ffbd87;--head-end:#f4e7d4;--badge-bg:#f0e3d0;--badge-ink:#883c08}
+body.teamApp .orderDetailed[data-premium-tone=ready]{--tone:#996607;--head-start:#ffc742;--head-end:#f9ecd9;--badge-bg:#f5e8d6;--badge-ink:#784d09}
+body.teamApp .orderDetailed[data-premium-tone=route]{--tone:#966407;--head-start:#ffb910;--head-end:#f7ead8;--badge-bg:#f0e3d0;--badge-ink:#714809}
+body.teamApp .orderDetailed[data-premium-tone=finished]{--tone:#9b6807;--head-start:#ddcebc;--head-end:#fff3e0;--badge-bg:#f9ecd9;--badge-ink:#7d5109}
+body.teamApp .orderDetailed[data-premium-tone=cancelled]{--tone:#c82f2f;--head-start:#cfbeac;--head-end:#f5e8d6;--badge-bg:#f2e5d2;--badge-ink:#97241f}
+body.teamApp .orderDetailed[data-premium-tone]>.orderSummary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:0!important;max-height:none!important;min-height:0!important;height:auto!important;padding:0!important;background:#fff3e0!important;color:#452818!important;border:0!important;cursor:pointer;list-style:none!important}
 body.teamApp .orderSummary::-webkit-details-marker{display:none}
-body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;grid-column:1/-1!important;padding:13px 14px!important;background:linear-gradient(110deg,var(--head-start),var(--head-end))!important;border-bottom:1px solid #ffffff90!important;min-width:0!important}
-body.teamApp .orderDetailed[data-premium-tone] .orderNumber{background:transparent!important;color:#302b21!important;-webkit-text-fill-color:#302b21!important;font:850 22px/1.1 system-ui!important;letter-spacing:-.04em!important;border:0!important;padding:0!important;min-width:0!important;box-shadow:none!important}
-body.teamApp .orderDetailed[data-premium-tone] .orderNumber:before{content:'PEDIDO';display:block;font:750 9px/1.5 system-ui;letter-spacing:.12em;margin-bottom:2px;color:#665329;-webkit-text-fill-color:#665329}
+body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;grid-column:1/-1!important;padding:13px 14px!important;background:linear-gradient(110deg,var(--head-start),var(--head-end))!important;border-bottom:1px solid #fff3e090!important;min-width:0!important}
+body.teamApp .orderDetailed[data-premium-tone] .orderNumber{background:transparent!important;color:#412414!important;-webkit-text-fill-color:#412414!important;font:850 22px/1.1 system-ui!important;letter-spacing:-.04em!important;border:0!important;padding:0!important;min-width:0!important;box-shadow:none!important}
+body.teamApp .orderDetailed[data-premium-tone] .orderNumber:before{content:'PEDIDO';display:block;font:750 9px/1.5 system-ui;letter-spacing:.12em;margin-bottom:2px;color:#8e3e07;-webkit-text-fill-color:#8e3e07}
 body.teamApp .orderDetailed[data-premium-tone] .summaryMain{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important;padding:14px 8px 12px 14px!important;align-self:start!important}
 body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;white-space:normal!important}
-body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer b{color:#27313d!important;font:750 14px/1.35 system-ui!important;-webkit-text-fill-color:#27313d!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:none!important}
-body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer span{color:#727d89!important;font:500 11px/1.5 system-ui!important;white-space:normal!important}
-body.teamApp .orderDetailed[data-premium-tone] .summaryRight{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important;min-width:0!important;color:#26303b!important;padding:14px 14px 12px 0!important;align-self:start!important}
+body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer b{color:#452919!important;font:750 14px/1.35 system-ui!important;-webkit-text-fill-color:#452919!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:none!important}
+body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer span{color:#8d7866!important;font:500 11px/1.5 system-ui!important;white-space:normal!important}
+body.teamApp .orderDetailed[data-premium-tone] .summaryRight{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important;min-width:0!important;color:#452818!important;padding:14px 14px 12px 0!important;align-self:start!important}
 body.teamApp .orderDetailed[data-premium-tone] .summaryRight>b{font:850 17px/1.35 system-ui!important;letter-spacing:-.035em!important;white-space:nowrap!important}
-body.teamApp .orderDetailed[data-premium-tone] .summaryRight:before{content:'TOTAL';font:700 9px/1.3 system-ui;letter-spacing:.08em;color:#7b8490}
-body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead .statusBadge{display:inline-flex!important;align-items:center!important;gap:5px!important;background:var(--badge-bg)!important;color:var(--badge-ink)!important;border:1px solid #ffffff85!important;border-radius:20px!important;font:750 10px/1.2 system-ui!important;padding:7px 9px!important;white-space:nowrap!important;box-shadow:0 2px 4px #5c421208!important}
+body.teamApp .orderDetailed[data-premium-tone] .summaryRight:before{content:'TOTAL';font:700 9px/1.3 system-ui;letter-spacing:.08em;color:#957f6e}
+body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead .statusBadge{display:inline-flex!important;align-items:center!important;gap:5px!important;background:var(--badge-bg)!important;color:var(--badge-ink)!important;border:1px solid #fff3e085!important;border-radius:20px!important;font:750 10px/1.2 system-ui!important;padding:7px 9px!important;white-space:nowrap!important;box-shadow:0 2px 4px #75340908!important}
 body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead .statusBadge:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
 body.teamApp .orderSummary>.premiumQuick{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-column:1/-1!important;gap:8px!important;width:auto!important;margin:0 14px 14px!important;padding:0!important;border:0!important;box-sizing:border-box!important}
 body.teamApp .premiumQuick>a,body.teamApp .premiumQuick>button{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:43px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;border-radius:10px!important;font:750 12px system-ui!important;text-decoration:none!important;padding:9px 4px!important;letter-spacing:0!important;transition:filter .15s!important}
-body.teamApp .premiumQuick>.premiumWhatsApp{background:#198553!important;border:1px solid #147748!important;color:#fff!important;box-shadow:0 3px 6px #19855318!important}
-body.teamApp .premiumQuick>.premiumPrint{background:#2c63c5!important;border:1px solid #2459b7!important;color:#fff!important;box-shadow:0 3px 6px #2c63c51c!important}
+body.teamApp .premiumQuick>.premiumWhatsApp{background:#9e6a06!important;border:1px solid #8f5e07!important;color:#fff3e0!important;box-shadow:0 3px 6px #9e6a0618!important}
+body.teamApp .premiumQuick>.premiumPrint{background:#8d5d08!important;border:1px solid #815408!important;color:#fff3e0!important;box-shadow:0 3px 6px #8d5d081c!important}
 body.teamApp .premiumQuick>:hover{filter:brightness(1.07)}
 body.teamApp .premiumQuick>button:disabled{opacity:.55;cursor:default}
-body.teamApp .orderDetailed[data-premium-tone] .orderBody{background:#fff!important;color:#343e49!important;padding:14px!important;border-top:1px solid #eef0f2!important}
-body.teamApp .orderDetailed[data-premium-tone] .statusNext{background:linear-gradient(110deg,#ffbe32,#ffd65b)!important;color:#4a3308!important;border:1px solid #efb536!important;box-shadow:0 3px 7px #e4a72718!important;border-radius:10px!important}
-body.teamApp .orderDetailed[data-premium-tone] .orderItemsBox{background:#fffcf4!important;border-color:#eee6d2!important;border-radius:10px!important}
-body.teamApp .kanbanColumn{--column-dot:#e7a522;border:1px solid #e4e4e3!important;border-radius:16px!important;background:#f0f1f2!important;padding:10px!important;min-width:0!important}
-body.teamApp .kanbanColumn.kanban-preparing{--column-dot:#ef934e}
-body.teamApp .kanbanColumn.kanban-ready{--column-dot:#28a97a}
-body.teamApp .kanbanColumn.kanban-delivery{--column-dot:#528bea}
-body.teamApp .kanbanColumn>header{background:transparent!important;border:0!important;color:#303947!important;border-radius:0!important;padding:5px 3px 14px!important;box-shadow:none!important}
+body.teamApp .orderDetailed[data-premium-tone] .orderBody{background:#fff3e0!important;color:#59340b!important;padding:14px!important;border-top:1px solid #fbeedc!important}
+body.teamApp .orderDetailed[data-premium-tone] .statusNext{background:linear-gradient(110deg,#ffbb84,#ffd474)!important;color:#4c3121!important;border:1px solid #ffac6b!important;box-shadow:0 3px 7px #ff994c18!important;border-radius:10px!important}
+body.teamApp .orderDetailed[data-premium-tone] .orderItemsBox{background:#fff3e0!important;border-color:#f2e5d2!important;border-radius:10px!important}
+body.teamApp .kanbanColumn{--column-dot:#ff984a;border:1px solid #f0e3d0!important;border-radius:16px!important;background:#fcefdd!important;padding:10px!important;min-width:0!important}
+body.teamApp .kanbanColumn.kanban-preparing{--column-dot:#ff8a35}
+body.teamApp .kanbanColumn.kanban-ready{--column-dot:#c88904}
+body.teamApp .kanbanColumn.kanban-delivery{--column-dot:#bc8004}
+body.teamApp .kanbanColumn>header{background:transparent!important;border:0!important;color:#4d3222!important;border-radius:0!important;padding:5px 3px 14px!important;box-shadow:none!important}
 body.teamApp .kanbanColumn>header b:before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:3px;background:var(--column-dot)}
-body.teamApp .kanbanCount{background:#fff!important;color:#505d6e!important;border:1px solid #e0e3e8!important}
-body.teamApp .premiumPanelCard{background:#fff!important;border:1px solid #dce2e7!important;border-radius:17px!important;box-shadow:0 5px 16px #182c4010!important;color:#25313d!important;overflow:hidden}
-body.teamApp .packOrderTop,body.teamApp .kitchenOrderTop,body.teamApp .deliveryCardTop{background:linear-gradient(110deg,#ffdd69,#fff0b4)!important;color:#302b21!important;padding:13px!important;border-radius:10px!important}
-body.teamApp .packOrderTop strong,body.teamApp .packCustomer b,body.teamApp .packItem b,body.teamApp .deliveryCard h3{color:#25313d!important}
-body.teamApp .packItem small{color:#626d79!important}
-body.teamApp .packGeneralNote,body.teamApp .packNote{background:#fff3cf!important;color:#715210!important}
-body.teamApp .driverScreenNew{color:#25313d!important}
-body.teamApp .metric,body.teamApp .slaCard,body.teamApp .restaurantTableCard{border-radius:14px!important;box-shadow:0 4px 15px #1b324008!important}
-body.teamApp .in,body.teamApp .ta,body.teamApp .sel{background:#fff!important;color:#273442!important;border-color:#cdd6df!important}
-body.teamApp .in:focus,body.teamApp .ta:focus,body.teamApp .sel:focus{outline:2px solid #e6b332!important;outline-offset:1px}
-body.teamApp #teamHome.teamLauncher{background:#f4f5f7!important}
-body.teamApp #teamHome .teamLauncherCard{border-radius:24px!important;box-shadow:0 24px 70px #20304018!important}
+body.teamApp .kanbanCount{background:#fff3e0!important;color:#805208!important;border:1px solid #efe1ce!important}
+body.teamApp .premiumPanelCard{background:#fff3e0!important;border:1px solid #ede0cd!important;border-radius:17px!important;box-shadow:0 5px 16px #40241310!important;color:#452919!important;overflow:hidden}
+body.teamApp .packOrderTop,body.teamApp .kitchenOrderTop,body.teamApp .deliveryCardTop{background:linear-gradient(110deg,#ffdc8c,#ffeecf)!important;color:#412414!important;padding:13px!important;border-radius:10px!important}
+body.teamApp .packOrderTop strong,body.teamApp .packCustomer b,body.teamApp .packItem b,body.teamApp .deliveryCard h3{color:#452919!important}
+body.teamApp .packItem small{color:#936207!important}
+body.teamApp .packGeneralNote,body.teamApp .packNote{background:#fef1df!important;color:#913f07!important}
+body.teamApp .driverScreenNew{color:#452919!important}
+body.teamApp .metric,body.teamApp .slaCard,body.teamApp .restaurantTableCard{border-radius:14px!important;box-shadow:0 4px 15px #45291808!important}
+body.teamApp .in,body.teamApp .ta,body.teamApp .sel{background:#fff3e0!important;color:#482d1c!important;border-color:#e1d2c0!important}
+body.teamApp .in:focus,body.teamApp .ta:focus,body.teamApp .sel:focus{outline:2px solid #ffa661!important;outline-offset:1px}
+body.teamApp #teamHome.teamLauncher{background:#fff3e0!important}
+body.teamApp #teamHome .teamLauncherCard{border-radius:24px!important;box-shadow:0 24px 70px #44281718!important}
 body.teamApp .teamLogo img,body.teamApp .admLoginBrand img{width:100%;height:100%;object-fit:contain}
-body.teamApp .teamLogo,body.teamApp .admLoginBrand{background:#fff!important;border:0!important;padding:4px!important}
-body.teamApp .sheet.full.admLoginPremium{display:grid!important;grid-template-columns:minmax(280px,1fr) minmax(320px,460px)!important;align-items:center!important;justify-content:center!important;gap:6vw!important;padding:6vw!important;background:#f5f6f8!important;overflow:auto!important}
-body.teamApp .admLoginPremium .loginbox{width:100%!important;box-shadow:0 15px 55px #20304012!important;border-radius:22px!important}
+body.teamApp .teamLogo,body.teamApp .admLoginBrand{background:#fff3e0!important;border:0!important;padding:4px!important}
+body.teamApp .sheet.full.admLoginPremium{display:grid!important;grid-template-columns:minmax(280px,1fr) minmax(320px,460px)!important;align-items:center!important;justify-content:center!important;gap:6vw!important;padding:6vw!important;background:#fff3e0!important;overflow:auto!important}
+body.teamApp .admLoginPremium .loginbox{width:100%!important;box-shadow:0 15px 55px #44281712!important;border-radius:22px!important}
 body.teamApp .admLoginPremium .admLoginBrand{display:none!important}
-.premiumLoginIdentity{max-width:550px;justify-self:center;color:#232d38}
+.premiumLoginIdentity{max-width:550px;justify-self:center;color:#412515}
 .premiumLoginIdentity img{display:block;width:180px;height:180px;object-fit:contain;margin-bottom:28px}
-.premiumLoginIdentity>span{font:800 11px system-ui;letter-spacing:.16em;color:#986700}
+.premiumLoginIdentity>span{font:800 11px system-ui;letter-spacing:.16em;color:#bc5004}
 .premiumLoginIdentity h1{font:850 clamp(28px,3.5vw,48px)/1.12 system-ui;letter-spacing:-.04em;margin:16px 0}
-.premiumLoginIdentity p{font:15px/1.6 system-ui;color:#697482}
-body.teamApp :is(button,a,input,select):focus-visible{outline:3px solid #266cc2!important;outline-offset:3px}
+.premiumLoginIdentity p{font:15px/1.6 system-ui;color:#9d6906}
+body.teamApp :is(button,a,input,select):focus-visible{outline:3px solid #946207!important;outline-offset:3px}
 @media(max-width:700px){body.teamApp .sheet.full.admLoginPremium{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;padding:50px 18px 24px!important;align-content:start!important}.premiumLoginIdentity{display:flex;align-items:center;gap:14px;width:min(460px,100%)}.premiumLoginIdentity img{width:72px;height:72px;margin:0}.premiumLoginIdentity h1,.premiumLoginIdentity p{display:none}.premiumLoginIdentity>span{font-size:10px}body.teamApp .admLoginPremium .loginbox{justify-self:center;padding:26px!important;max-width:460px!important}}
 @media(prefers-reduced-motion:reduce){body.teamApp *{scroll-behavior:auto!important;transition:none!important}}
 body.teamApp .admLoginPremium>.premiumLoginIdentity{grid-column:1!important;grid-row:1!important}
 body.teamApp .admLoginPremium>.loginbox{grid-column:2!important;grid-row:1!important;align-self:center!important}
 body.teamApp .admLoginPremium>.modalNav{position:absolute!important;right:28px!important;top:24px!important;width:auto!important}
 @media(max-width:700px){body.teamApp .admLoginPremium>.loginbox{grid-column:1!important;grid-row:2!important}body.teamApp .admLoginPremium>.premiumLoginIdentity{grid-row:1!important}}
-body.teamApp #teamHome.teamLauncher #teamAdminBtn strong,body.teamApp #teamHome.teamLauncher #teamEmployeeBtn strong,body.teamApp #teamHome.teamLauncher #teamDispatcherBtn strong{color:#263344!important;-webkit-text-fill-color:#263344!important}
-body.teamApp #teamHome.teamLauncher #teamAdminBtn small,body.teamApp #teamHome.teamLauncher #teamEmployeeBtn small,body.teamApp #teamHome.teamLauncher #teamDispatcherBtn small{color:#667489!important;-webkit-text-fill-color:#667489!important}
-body.teamApp #teamHome.teamLauncher .teamLauncherIntro .teamLogo{background:#fff!important;border-color:#e5e8ed!important;padding:5px!important}
+body.teamApp #teamHome.teamLauncher #teamAdminBtn strong,body.teamApp #teamHome.teamLauncher #teamEmployeeBtn strong,body.teamApp #teamHome.teamLauncher #teamDispatcherBtn strong{color:#472b1b!important;-webkit-text-fill-color:#472b1b!important}
+body.teamApp #teamHome.teamLauncher #teamAdminBtn small,body.teamApp #teamHome.teamLauncher #teamEmployeeBtn small,body.teamApp #teamHome.teamLauncher #teamDispatcherBtn small{color:#9d6906!important;-webkit-text-fill-color:#9d6906!important}
+body.teamApp #teamHome.teamLauncher .teamLauncherIntro .teamLogo{background:#fff3e0!important;border-color:#f4e7d4!important;padding:5px!important}

@@ -1,0 +1,24 @@
+/* Cores oficiais da identidade visual do Caseirão Burger. */
+:root {
+  --caseirao-dourado: #FFB400;
+  --caseirao-laranja: #FF6A00;
+  --caseirao-vermelho: #C62828;
+  --caseirao-marrom: #3A1D0D;
+  --caseirao-creme: #FFF3E0;
+  --caseirao-preto: #000000;
+}
+
+#teamHome .entryIcon {
+  background: var(--caseirao-dourado);
+  color: var(--caseirao-preto);
+}
+
+body.teamApp :is(#proManualOrder, #manualOrder):not(.ca-button-color) {
+  background: var(--ca-accent, var(--caseirao-dourado)) !important;
+  border-color: var(--ca-accent, var(--caseirao-dourado)) !important;
+  color: var(--ca-accent-ink, var(--caseirao-preto)) !important;
+}
+
+body.teamApp :is(#proManualOrder, #manualOrder):not(.ca-button-color) :is(b, span) {
+  color: inherit !important;
+}

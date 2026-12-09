@@ -9,10 +9,10 @@
   min-width: 0;
   margin: 0 7px 7px;
   padding: 4px;
-  border: 1px solid #e9c88e;
+  border: 1px solid #ffc08c;
   border-radius: 8px;
-  background: #fff5e4;
-  color: #6a410d;
+  background: #fff3e0;
+  color: #7b3709;
   text-align: center;
   font: 750 11px/1.3 system-ui, sans-serif;
 }
@@ -23,10 +23,10 @@
   max-width: 100%;
   margin: 0 !important;
   padding: 5px 6px !important;
-  border: 1px solid #805108 !important;
+  border: 1px solid #984207 !important;
   border-radius: 6px !important;
-  background: #805108 !important;
-  color: #fff !important;
+  background: #984207 !important;
+  color: #fff3e0 !important;
   font: inherit;
   box-shadow: none !important;
 }
@@ -36,7 +36,7 @@
 }
 
 #admContent .centralConfirmPix:focus-visible {
-  outline: 2px solid #603b04;
+  outline: 2px solid #6e320a;
   outline-offset: 2px;
 }
 

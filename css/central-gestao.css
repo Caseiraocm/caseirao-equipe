@@ -1,15 +1,15 @@
 /* Visual da Central ADM. A navegação e os controles existentes mantêm seus eventos. */
 body.teamApp .proAdmin {
-  --gestao-blue: #244cc6;
-  --gestao-light: #eaf0ff;
-  --gestao-canvas: #f2f5fa;
-  --gestao-text: #172440;
-  --gestao-muted: #475978;
-  --gestao-line: #dce4f0;
+  --gestao-blue: #7a4e09;
+  --gestao-light: #fbeedc;
+  --gestao-canvas: #fff3e0;
+  --gestao-text: #3a1d0d;
+  --gestao-muted: #7b4f09;
+  --gestao-line: #efe1cf;
 }
 
 body.teamApp .proAdmin > .proSidebar {
-  background: white !important;
+  background: #fff3e0 !important;
   color: var(--gestao-text) !important;
   border-right: 1px solid var(--gestao-line) !important;
 }
@@ -27,7 +27,7 @@ body.teamApp .proSidebar :is(.proNavButton, #proMenuClose) {
 
 body.teamApp .proSidebar :is(.proNavButton.active, .proNavButton:hover, #proMenuClose:hover) {
   background: var(--gestao-light) !important;
-  color: #173a9b !important;
+  color: #613b0a !important;
 }
 
 body.teamApp .proSidebar :is(.proNavButton, .proSidebarFoot) b {
@@ -73,7 +73,7 @@ body.teamApp .proAdmin[data-pro-section="cupons"] #admContent .tableitem {
   padding: var(--gestao-pad, 16px) !important;
   border: 1px solid var(--gestao-line) !important;
   border-radius: 15px !important;
-  background: white !important;
+  background: #fff3e0 !important;
   color: var(--gestao-text) !important;
   box-shadow: none !important;
 }
@@ -93,7 +93,7 @@ body.teamApp .proAdmin #admContent .cashbackAdminHero :is(p, small, .cashbackKpi
 body.teamApp .proAdmin #admContent .cashbackKpi {
   min-width: 0;
   overflow-wrap: anywhere;
-  background: white !important;
+  background: #fff3e0 !important;
   border-color: var(--gestao-line) !important;
 }
 
@@ -103,7 +103,7 @@ body.teamApp .proAdmin #admContent :is(.cashbackKpis, .cashbackConfigGrid, .cb-r
 
 body.teamApp .proAdmin #admContent .cashbackCustomerBalance {
   background: var(--gestao-light) !important;
-  color: #173a9b !important;
+  color: #613b0a !important;
 }
 
 body.teamApp .proAdmin[data-pro-section="fidelidade_pontos"] #admContent > :is(form, section) {
@@ -132,7 +132,7 @@ body.teamApp .proAdmin:is(
   border-color: var(--gestao-blue) !important;
   border-radius: 10px !important;
   background: var(--gestao-blue) !important;
-  color: white !important;
+  color: #fff3e0 !important;
 }
 
 body.teamApp .proAdmin[data-pro-section="cupons"] #newC {

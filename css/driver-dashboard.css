@@ -1,10 +1,10 @@
 body.teamApp .sheet.driverDashboardSheet {
-  --driver-paper: #f8f5ee;
-  --driver-ink: #22211e;
-  --driver-muted: #625a50;
-  --driver-border: #dcd3c5;
-  --driver-gold: #8c6427;
-  --driver-brass: #e8b763;
+  --driver-paper: #fff3e0;
+  --driver-ink: #341a0c;
+  --driver-muted: #974107;
+  --driver-border: #e0d2bf;
+  --driver-gold: #b44d05;
+  --driver-brass: #ffad6d;
   --driver-gutter: clamp(14px, 4vw, 26px);
   width: min(100%, 640px) !important;
   max-width: 640px !important;
@@ -80,7 +80,7 @@ body.teamApp .driverDashboard {
   padding: 16px clamp(12px, 3.7vw, 20px);
   border: 1px solid var(--driver-border);
   border-radius: 13px;
-  background: #eee8dc;
+  background: #f4e7d4;
   color: var(--driver-ink);
 }
 
@@ -125,7 +125,7 @@ body.teamApp .driverDashboard {
   line-height: 1.35;
 }
 
-.driverPickupBanner.has-ready p { color: #f0e5d4; }
+.driverPickupBanner.has-ready p { color: #f2e5d2; }
 
 .driverPickupIcon {
   position: relative;
@@ -200,7 +200,7 @@ body.teamApp .driverDashboard {
 }
 .driverDeliveryPreview small { display: block; color: var(--driver-muted); }
 .driverDeliveryPreview > span { text-align: right; font-size: 13px; }
-.driverCancelledOrders .driverDeliveryPreview > span { color: #9e302b; }
+.driverCancelledOrders .driverDeliveryPreview > span { color: #a62522; }
 
 body.teamApp .driverDashboard .driverQueueOrder {
   margin: 0;
@@ -219,7 +219,7 @@ body.teamApp .driverDashboard .driverOverview,
   padding: 0 !important;
   border: 1px solid var(--driver-border) !important;
   border-radius: 14px !important;
-  background: #fff !important;
+  background: #fff3e0 !important;
   box-shadow: none !important;
 }
 
@@ -286,9 +286,9 @@ body.teamApp .driverDashboard .driverOverview,
 }
 
 .driverDeliveryTimer small { display: none; }
-.driverDeliveryTimer.is-late { color: #9e2020; }
+.driverDeliveryTimer.is-late { color: #9c2520; }
 .driverDeliveryTimer.is-late .driverTimerIcon { color: inherit; }
-.driverDeliveryTimer.is-late .driverDeliveryTimerValue { background: #fce5e4; }
+.driverDeliveryTimer.is-late .driverDeliveryTimerValue { background: #f5e8d6; }
 .driverDeliveryTimer.is-late small { display: block; font-size: 10px; font-weight: 700; }
 
 .driverCompletedTimes { list-style: none; margin: 0; padding: 0 10px 8px; }
@@ -298,7 +298,7 @@ body.teamApp .driverDashboard .driverOverview,
   justify-content: space-between;
   gap: 8px;
   padding: 7px 0;
-  border-top: 1px solid #eee8de;
+  border-top: 1px solid #f4e7d5;
   font-size: 13px;
 }
 
@@ -355,7 +355,7 @@ body.teamApp .driverDashboard .driverOverview,
   min-height: 46px !important;
   border-radius: 10px;
   background: var(--driver-ink) !important;
-  color: #fff !important;
+  color: #fff3e0 !important;
   font-size: 14px !important;
 }
 
@@ -372,7 +372,7 @@ body.teamApp .driverDashboard .driverOverview,
   padding: 0;
   border: 0;
   background: transparent;
-  color: #714615;
+  color: #843a08;
   font: inherit;
   font-size: 14px;
   font-weight: 750;
@@ -393,12 +393,12 @@ body.teamApp .driverDashboard .driverOverview,
   font-weight: 750;
 }
 
-.driverDashboard .driverOverview > summary span { color: #795726; }
+.driverDashboard .driverOverview > summary span { color: #9b4307; }
 
 body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
   border: 0 !important;
   border-radius: 11px !important;
-  background: #ebe4d8 !important;
+  background: #f1e3d0 !important;
 }
 
 .driverDashboard .driverOverview[data-driver-detail="overview"] > summary {
@@ -422,7 +422,7 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
 
 .driverSummaryTotal {
   padding-left: 12px;
-  border-left: 1px solid #c7ad82;
+  border-left: 1px solid #ff9749;
   font-size: clamp(17px, 5.2vw, 24px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -464,7 +464,7 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
   padding: 6px 10px;
   border: 1px solid var(--driver-border);
   border-radius: 10px;
-  background: #fff;
+  background: #fff3e0;
   color: var(--driver-muted);
   font: inherit;
   font-size: 14px;
@@ -476,18 +476,18 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
   width: 32px;
   padding: 3px;
   border-radius: 999px;
-  background: #766c62;
+  background: #806a58;
 }
 
 .driverDashboard #driverReadySound span::after {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: white;
+  background: #fff3e0;
   content: '';
 }
 
-.driverDashboard #driverReadySound[aria-pressed="true"] span { background: #25743b; }
+.driverDashboard #driverReadySound[aria-pressed="true"] span { background: #8c5b08; }
 .driverDashboard #driverReadySound[aria-pressed="true"] span::after { justify-self: end; }
 
 @media (max-width: 600px) {
@@ -500,12 +500,12 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
 }
 
 .driverDeparturePicker #newDriverStopSorter{display:block}
-.driverStopSorter{margin:8px 0;padding:10px;border:1px solid #c9dfdc;border-radius:9px;background:#f3f9f8;color:#07383b}
+.driverStopSorter{margin:8px 0;padding:10px;border:1px solid #e7d9c6;border-radius:9px;background:#fff3e0;color:#472b1b}
 .driverStopSorter:empty,#newDriverStopSorter:empty{display:none}
 .driverStopSorter h3{margin:0;font-size:1rem}
 .driverStopSorter p{margin:4px 0 8px;font-size:.83rem}
 .driverStopSorter ol{margin:0;padding-inline-start:27px}
 .driverStopSorter li{min-height:44px;padding:2px 0}
 .driverStopSorter li span{display:inline-block;width:calc(100% - 92px);font-size:.87rem}
-.driverStopSorter button{width:39px;min-height:39px;margin-inline-start:4px;border:1px solid #b4ccc7;border-radius:7px;background:#fff;color:#07383b;font:inherit;font-weight:800}
+.driverStopSorter button{width:39px;min-height:39px;margin-inline-start:4px;border:1px solid #d4c4b2;border-radius:7px;background:#fff3e0;color:#472b1b;font:inherit;font-weight:800}
 .driverStopSorter button:disabled{opacity:.42}
