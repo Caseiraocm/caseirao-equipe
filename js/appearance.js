@@ -8,13 +8,13 @@
   const tab = 'aparencia';
   const colors = {
     accent: ['Botões principais', '#ffb400'],
-    secondary: ['Botões secundários', '#fff3e0'],
+    secondary: ['Botões secundários', '#ffffff'],
     danger: ['Botões de cancelamento e exclusão', '#c62828'],
-    header: ['Barra superior', '#3a1d0d'],
-    background: ['Fundo do painel', '#fff3e0'],
-    panel: ['Cards e painéis', '#fff3e0'],
-    menu: ['Menu lateral', '#3a1d0d'],
-    column: ['Colunas de pedidos', '#fff3e0'],
+    header: ['Barra superior', '#000000'],
+    background: ['Fundo do painel', '#ffffff'],
+    panel: ['Cards e painéis', '#ffffff'],
+    menu: ['Menu lateral', '#ffffff'],
+    column: ['Colunas de pedidos', '#ffffff'],
     whatsapp: ['Botão WhatsApp', '#3a1d0d'],
     bluetooth: ['Botão Bluetooth', '#ff6a00']
   };
