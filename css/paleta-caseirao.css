@@ -1,11 +1,14 @@
-/* Cores oficiais da identidade visual do Caseirão Burger. */
+/* Identidade do Caseirão Burger. A Central usa superfícies brancas e cabeçalho preto. */
 :root {
+  --caseirao-branco: #FFFFFF;
   --caseirao-dourado: #FFB400;
   --caseirao-laranja: #FF6A00;
   --caseirao-vermelho: #C62828;
   --caseirao-marrom: #3A1D0D;
   --caseirao-creme: #FFF3E0;
   --caseirao-preto: #000000;
+  --caseirao-borda: #E8E3DF;
+  --caseirao-texto-secundario: #6C5B50;
 }
 
 #teamHome .entryIcon {
@@ -13,12 +16,187 @@
   color: var(--caseirao-preto);
 }
 
-body.teamApp :is(#proManualOrder, #manualOrder):not(.ca-button-color) {
-  background: var(--ca-accent, var(--caseirao-dourado)) !important;
-  border-color: var(--ca-accent, var(--caseirao-dourado)) !important;
-  color: var(--ca-accent-ink, var(--caseirao-preto)) !important;
-}
+@media screen {
+  body.teamApp .proAdmin {
+    --ca-background: var(--caseirao-branco) !important;
+    --ca-background-ink: var(--caseirao-marrom) !important;
+    --ca-panel: var(--caseirao-branco) !important;
+    --ca-panel-ink: var(--caseirao-marrom) !important;
+    --ca-column: var(--caseirao-branco) !important;
+    --ca-column-ink: var(--caseirao-marrom) !important;
+    --ca-secondary: var(--caseirao-branco) !important;
+    --ca-secondary-ink: var(--caseirao-marrom) !important;
+    --ca-menu: var(--caseirao-branco) !important;
+    --ca-menu-ink: var(--caseirao-marrom) !important;
+    --ca-header: var(--caseirao-preto) !important;
+    --ca-header-ink: var(--caseirao-branco) !important;
+    --ca-accent: var(--caseirao-dourado) !important;
+    --ca-accent-ink: var(--caseirao-preto) !important;
+    --ca-danger: var(--caseirao-vermelho) !important;
+    --ca-danger-ink: var(--caseirao-branco) !important;
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-marrom) !important;
+  }
 
-body.teamApp :is(#proManualOrder, #manualOrder):not(.ca-button-color) :is(b, span) {
-  color: inherit !important;
+  body.teamApp .proAdmin :is(.proMain, .proContent, #admContent, .admWorkspaceMain, .proPageTitle, .proToolbar, .proFilters, .proSidebar, .proSidebarFoot, .proNavGroup, .proSectionNav, .shiftLanchesCard, .kanbanColumn, .cleanEmpty, .ca-settings, .card, .panel, .metric, .paymentMetric, .slaCard, .restaurantTableCard, .proMetrics article, .orderDetailed, .orderDetailed > .orderSummary, .orderBody) {
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-marrom) !important;
+    border-color: var(--caseirao-borda) !important;
+  }
+
+  body.teamApp .proAdmin.ca-orders-page :is(.proToolbar, .proFilters, .cleanEmpty) {
+    background: var(--caseirao-branco) !important;
+    border-color: var(--caseirao-borda) !important;
+  }
+
+  body.teamApp .proAdmin :is(.proPageTitle, .shiftLanchesCard, .kanbanColumn, .cleanEmpty) :is(b, h1, h2, small, label, time, .shiftLanchesNumber, .shiftLanchesLabel, .shiftLanchesHours),
+  body.teamApp .proAdmin.ca-orders-page .cleanEmpty span {
+    color: var(--caseirao-marrom) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  body.teamApp .proAdmin .shiftLanchesCard {
+    box-shadow: inset 3px 0 var(--caseirao-dourado);
+  }
+
+  body.teamApp .proAdmin .kanbanColumn > header :is(small, strong) {
+    color: var(--caseirao-marrom) !important;
+  }
+
+  body.teamApp .proAdmin.proCaseiraoHeader > .proHeader,
+  body.teamApp .proAdmin > .proHeader,
+  body.teamApp .proAdmin .proSidebar > .proSidebarHead {
+    background: var(--caseirao-preto) !important;
+    color: var(--caseirao-branco) !important;
+    border-bottom: 3px solid var(--caseirao-dourado) !important;
+  }
+
+  body.teamApp .proAdmin :is(.proHeader, .proSidebarHead) :is(.proBrand, .proBrand b, .proBrand em, .proHeaderSection, .proHeaderStatus, .proSidebarHead > b) {
+    color: var(--caseirao-branco) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  body.teamApp .proAdmin .proHeaderStatus.closed i {
+    background: var(--caseirao-vermelho);
+  }
+
+  body.teamApp .proAdmin :is(.proHeader, .proSidebarHead) :is(button, a[role="button"]) {
+    background: var(--caseirao-preto) !important;
+    color: var(--caseirao-branco) !important;
+    -webkit-text-fill-color: currentColor !important;
+    border-color: var(--caseirao-texto-secundario) !important;
+  }
+
+  body.teamApp .proAdmin .proHeader button[data-pro-tab="atendimento_chat"],
+  body.teamApp .proAdmin.ca-orders-page .proToolbar > #proManualOrder,
+  body.teamApp .proAdmin #proManualOrder,
+  body.teamApp .proAdmin button.primary:not(:disabled) {
+    background: var(--caseirao-dourado) !important;
+    color: var(--caseirao-preto) !important;
+    border-color: var(--caseirao-dourado) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton {
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-marrom) !important;
+    border: 1px solid var(--caseirao-borda) !important;
+    border-radius: 10px;
+  }
+
+  body.teamApp .proAdmin .proSidebar :is(.proNavLabel, .proSidebarFoot small, .proSidebarFoot b, .proNavButton > b) {
+    color: var(--caseirao-marrom) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton:is(.active, :hover) {
+    border-color: var(--caseirao-dourado) !important;
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton {
+    --icone-fundo: var(--caseirao-marrom);
+    --icone-texto: var(--caseirao-branco);
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton:is([data-pro-tab="pedidos"], [data-pro-tab="atendimento_chat"], [data-pro-tab="fidelidade_pontos"]) {
+    --icone-fundo: var(--caseirao-dourado);
+    --icone-texto: var(--caseirao-preto);
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton[data-pro-tab="promocoes"] {
+    --icone-fundo: var(--caseirao-laranja);
+    --icone-texto: var(--caseirao-preto);
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton[data-pro-tab="cashback"] {
+    --icone-fundo: var(--caseirao-vermelho);
+  }
+
+  body.teamApp .proAdmin .proSidebar .proNavButton > span {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 8px;
+    background: var(--icone-fundo) !important;
+    color: var(--icone-texto) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  body.teamApp .proAdmin.ca-orders-page .proFilters button {
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-marrom) !important;
+    border-color: var(--caseirao-borda) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  body.teamApp .proAdmin.ca-orders-page .proFilters button.on {
+    background: var(--caseirao-marrom) !important;
+    color: var(--caseirao-branco) !important;
+    border-color: var(--caseirao-marrom) !important;
+  }
+
+  body.teamApp .proAdmin.ca-orders-page .proFilters button .ca-filter-count {
+    background: var(--caseirao-creme) !important;
+    color: var(--caseirao-marrom) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+  }
+
+  body.teamApp .proAdmin.ca-orders-page .proFilters button.on .ca-filter-count {
+    background: transparent !important;
+    color: var(--caseirao-branco) !important;
+  }
+
+  body.teamApp .proAdmin :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"]), select, textarea),
+  body.teamApp .proAdmin.ca-orders-page .proToolbar #orderSearch {
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-marrom) !important;
+    border-color: var(--caseirao-borda) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  body.teamApp .proAdmin :is(input, textarea)::placeholder {
+    color: var(--caseirao-texto-secundario) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+  }
+
+  body.teamApp .proAdmin :is(button, input, select, textarea):disabled {
+    background: var(--caseirao-branco) !important;
+    color: var(--caseirao-texto-secundario) !important;
+    -webkit-text-fill-color: currentColor !important;
+    border: 1px dashed var(--caseirao-texto-secundario) !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
+  }
+
+  body.teamApp .proAdmin :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--caseirao-vermelho);
+    outline-offset: 2px;
+  }
 }
