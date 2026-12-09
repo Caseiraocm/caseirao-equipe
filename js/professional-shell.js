@@ -6,6 +6,7 @@
     {group:'Clientes e vendas',items:[['cartao_caseirao','▣','Cartão Caseirão'],['cashback','◆','Cashback'],['creditos_troco','$','Créditos de troco'],['premiado','🎁','Pedido premiado'],['fidelidade_pontos','★','Clube Pontos'],['promocoes','🔥','Promoções']]},
     {group:'Gestão',items:[['gestao','▥','Indicadores'],['relatorios','▥','Relatórios'],['financeiro','▤','Financeiro'],['reserva_impostos','%','Reserva de impostos'],['consumo','▤','Consumo funcionários'],['pagamentos_equipe','▣','Pagamentos da equipe'],['estoque','▥','Estoque'],['produtos','🍔','Produtos'],['adicionais','＋','Adicionais'],['bairros','⌖','Bairros e taxas'],['cupons','%','Cupons'],['banner','▣','Banners'],['funcionarios','♟','Funcionários'],['loja','⚙','Loja e expediente']]}
   ];
+  window.isCaseiraoAdminTab = tab => sections.some(section => section.items.some(([key]) => key === tab));
   const money=value=>Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const paymentKey=value=>{const key=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();if(key.includes('pix'))return'pix';if(key.includes('dinheiro'))return'dinheiro';if(key.includes('cartao')||key.includes('credito')||key.includes('debito'))return'cartao';return''};
   const navHtml=()=>sections.map(section=>`<section class="proNavGroup"><div class="proNavLabel">${section.group}</div>${section.items.map(([key,icon,label])=>`<button type="button" data-pro-tab="${key}" class="proNavButton ${adminTab===key?'active':''}"><span>${icon}</span><b>${label}</b>${key==="faturas_pagas"?'<strong class="invoiceUnread" data-invoice-unread hidden></strong>':""}${key==='atendimento_chat'?'<strong class="supportBadge" data-support-unread hidden></strong>':''}</button>`).join('')}</section>`).join('');
@@ -213,6 +214,7 @@
 
   window.renderAdmin=function(){
     if(!admin)return;
+    setInternalResume('admin:' + adminTab);
     operationalMode='admin';
     const opened=!!admin.settings?.store_open;
     const title=sections.flatMap(x=>x.items).find(x=>x[0]===adminTab)?.[2]||'Central';

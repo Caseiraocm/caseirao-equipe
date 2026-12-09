@@ -851,22 +851,43 @@ async function restoreInternalAreaAfterReload(){
     if(!pin){clearInternalResume();return}
 
     const requestedTab=area==='admin-entregas'?'entregas':area.slice(6);
-    const validTabs=new Set(['visao','pedidos','producao','caixa','gestao','fidelidade','relatorios','produtos','adicionais','bairros','promocoes','cupons','banner','loja','mesas','funcionarios','entregas']);
+    const savedTab = requestedTab === 'fidelidade' ? 'cashback' : requestedTab;
 
-    try{
-      admin=await adminCall('snapshot',{},false);
-      adminTab=validTabs.has(requestedTab)?requestedTab:'pedidos';
-      startOrderWatcher();
-      renderAdmin();
-      return;
-    }catch{
-      sessionStorage.removeItem('caseirao_admin_pin');
-      clearInternalResume();
-    }
+    const restore = async () => {
+      if (sessionStorage.getItem('caseirao_admin_pin') !== pin) return;
+      try {
+        const snapshot = await adminCall('snapshot', {}, false);
+        if (sessionStorage.getItem('caseirao_admin_pin') !== pin) return;
+        admin = snapshot;
+        adminTab = window.isCaseiraoAdminTab?.(savedTab) ? savedTab : 'pedidos';
+        startOrderWatcher();
+        renderAdmin();
+      } catch (error) {
+        if (sessionStorage.getItem('caseirao_admin_pin') !== pin) return;
+        if ([401, 403].includes(error.httpStatus) || /PIN incorreto/i.test(error.message)) {
+          sessionStorage.removeItem('caseirao_admin_pin');
+          clearInternalResume();
+          openAdmin();
+          return;
+        }
+        const status = $('#adminRestoreStatus');
+        if (status) status.textContent = 'A conexão falhou. Toque em Tentar novamente para voltar à sua tela.';
+        const retry = $('#adminRestoreRetry');
+        if (retry) retry.hidden = false;
+      }
+    };
+
+    modal('<div class="loginbox"><p id="adminRestoreStatus" role="status">Recuperando sua tela da Central…</p><button type="button" class="primary" id="adminRestoreRetry" hidden>Tentar novamente</button></div>', true);
+    $('#adminRestoreRetry').onclick = event => {
+      event.currentTarget.hidden = true;
+      $('#adminRestoreStatus').textContent = 'Recuperando sua tela da Central…';
+      restore();
+    };
+    await restore();
   }
 }
 
-setTimeout(restoreInternalAreaAfterReload,180);
+document.addEventListener('DOMContentLoaded', restoreInternalAreaAfterReload, {once: true});
 
 /* CASEIRÃO ENTREGAS — CONTROLE TOTAL DO EXPEDIENTE 3.3 */
 const deliveryControlStyle=document.createElement('style');deliveryControlStyle.textContent=`
