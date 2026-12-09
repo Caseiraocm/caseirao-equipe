@@ -7,16 +7,16 @@
   const OWNERS_KEY = 'caseirao_adm_proprietarios_v1';
   const tab = 'aparencia';
   const colors = {
-    accent: ['Botões principais', '#ffd23e'],
-    secondary: ['Botões secundários', '#e9eef5'],
-    danger: ['Botões de cancelamento e exclusão', '#a22632'],
-    header: ['Barra superior', '#ffffff'],
-    background: ['Fundo do painel', '#f4f5f7'],
-    panel: ['Cards e painéis', '#ffffff'],
-    menu: ['Menu lateral', '#ffffff'],
-    column: ['Colunas de pedidos', '#f0f1f2'],
-    whatsapp: ['Botão WhatsApp', '#198553'],
-    bluetooth: ['Botão Bluetooth', '#2c63c5']
+    accent: ['Botões principais', '#ffb400'],
+    secondary: ['Botões secundários', '#fff3e0'],
+    danger: ['Botões de cancelamento e exclusão', '#c62828'],
+    header: ['Barra superior', '#3a1d0d'],
+    background: ['Fundo do painel', '#fff3e0'],
+    panel: ['Cards e painéis', '#fff3e0'],
+    menu: ['Menu lateral', '#3a1d0d'],
+    column: ['Colunas de pedidos', '#fff3e0'],
+    whatsapp: ['Botão WhatsApp', '#3a1d0d'],
+    bluetooth: ['Botão Bluetooth', '#ff6a00']
   };
   const identity = {
     brand: ['Nome no topo da Central', 'Caseirão Burger'],
@@ -109,9 +109,9 @@
   const defaults = Object.fromEntries(Object.entries(colors).map(([key, [, color]]) => [key, color]));
   const presets = {
     claro: defaults,
-    azul: { ...defaults, accent:'#2563eb', header:'#eaf2ff', background:'#f0f5fb', menu:'#172c49', column:'#e5edf7' },
-    verde: { ...defaults, accent:'#15805c', header:'#ecf8f1', background:'#f0f7f3', menu:'#193d32', column:'#e3eee7' },
-    grafite: { ...defaults, accent:'#ffd23e', header:'#24282f', background:'#171a20', panel:'#252a33', menu:'#22262d', column:'#1f232a', secondary:'#394250' }
+    laranja: { ...defaults, accent:'#ff6a00' },
+    dourado: { ...defaults, header:'#ffb400', menu:'#ffb400' },
+    escuro: { ...defaults, header:'#000000', background:'#3a1d0d', panel:'#3a1d0d', menu:'#000000', column:'#3a1d0d', secondary:'#3a1d0d' }
   };
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
   const menuKeys = Object.values(groups).flat().map(([key]) => key);
@@ -350,7 +350,7 @@
         ${picker('metric-color', key, 'Cor de ' + label, draft.metrics[key]?.color, draft.colors.panel || defaults.panel)}
         <button type="button" data-clear="metrics" data-key="${key}" aria-label="Restaurar ${label}">Original</button></div>`).join('')}</fieldset>`;
     }
-    return `<div class="ca-presets" aria-label="Temas prontos">${[['claro','Caseirão claro'],['azul','Azul'],['verde','Verde'],['grafite','Grafite']].map(([key,label]) =>
+    return `<div class="ca-presets" aria-label="Temas prontos">${[['claro','Caseirão claro'],['laranja','Laranja'],['dourado','Dourado'],['escuro','Caseirão escuro']].map(([key,label]) =>
       `<button type="button" data-preset="${key}">${label}</button>`).join('')}</div>
       <div class="ca-palette">${Object.entries(colors).map(([key, [label, fallback]]) => `<div>
       ${picker('colors', key, label, draft.colors[key], fallback)}

@@ -219,7 +219,7 @@
  async function printPdf(s){
   const win=window.open('','_blank');if(!win){alert('Permita a abertura da janela de impressão.');return;}
   try{s=await freshStatement(s);}catch(e){win.close();alert(e.message||String(e));return;}
-  const lines=C.receipt(s,date(new Date())).join('\n');win.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Extrato · '+esc(s.member.name)+'</title><style>body{font:14px Arial;margin:24px;color:#233b33}pre{font:13px monospace;white-space:pre-wrap;line-height:1.5}button{padding:12px;border:0;background:#176654;color:#fff;border-radius:8px}@media print{button{display:none}@page{margin:15mm}}</style><button onclick="window.print()">Imprimir / Salvar em PDF</button><pre>'+esc(lines)+'</pre></html>');win.document.close();
+  const lines=C.receipt(s,date(new Date())).join('\n');win.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Extrato · '+esc(s.member.name)+'</title><style>body{font:14px Arial;margin:24px;color:#4b3020}pre{font:13px monospace;white-space:pre-wrap;line-height:1.5}button{padding:12px;border:0;background:#7d5109;color:#fff3e0;border-radius:8px}@media print{button{display:none}@page{margin:15mm}}</style><button onclick="window.print()">Imprimir / Salvar em PDF</button><pre>'+esc(lines)+'</pre></html>');win.document.close();
  }
  async function exportCsv(s){
   try{s=await freshStatement(s);}catch(e){alert(e.message||String(e));return;}

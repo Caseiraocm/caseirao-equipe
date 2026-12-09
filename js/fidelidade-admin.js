@@ -243,7 +243,7 @@
         'https://caseiraopedidos.api.br/#clube-pontos'].join('\n');
       window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg),'_blank','noopener,noreferrer');
     });
-    button.style.cssText = 'background:#106348;color:white;border:none;border-radius:12px;padding:11px 14px;font-weight:700';
+    button.style.cssText = 'background:#794d09;color:#fff3e0;border:none;border-radius:12px;padding:11px 14px;font-weight:700';
     return button;
   }
   let lastPin = '', lastAt = 0, pending = false, cached = null, failed = false, revision = 0;
@@ -254,7 +254,7 @@
     const box = document.createElement('section');
     box.id = 'caseiraoGiftToday';
     box.setAttribute('role','status');
-    box.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7dd;color:#452c0d;border:1px solid #f4cf73;border-radius:16px;padding:12px 15px;margin:8px 0;grid-column:1/-1';
+    box.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff3e0;color:#462b1a;border:1px solid #ffc89a;border-radius:16px;padding:12px 15px;margin:8px 0;grid-column:1/-1';
     const title = document.createElement('strong');
     title.style.cssText = 'flex:1 1 210px;overflow-wrap:anywhere';
     title.textContent = failed ? 'Não foi possível consultar os brindes de hoje.' : '🎁 Brinde de hoje · ' + brDay(cached.pickup_day) + ' · ' + cached.gift_name + ' — ' + (cached.customer_name || 'Cliente sem nome');

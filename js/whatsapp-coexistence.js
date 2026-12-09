@@ -44,7 +44,7 @@ async function connectWhatsApp(){
     FB.login((response)=>{
       if(response?.authResponse?.code){
         try{localStorage.setItem('caseirao_whatsapp_signup_code',response.authResponse.code);}catch{}
-        if(status)status.innerHTML='<b style="color:#187a45">✓ Cadastro concluído na Meta.</b> O WhatsApp Business pode continuar no celular.';
+        if(status)status.innerHTML='<b style="color:#926107">✓ Cadastro concluído na Meta.</b> O WhatsApp Business pode continuar no celular.';
       }else{
         if(status)status.textContent='Conexão não concluída. Nenhuma alteração foi feita no WhatsApp.';
       }

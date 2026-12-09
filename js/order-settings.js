@@ -18,7 +18,7 @@
       settings = document.createElement('dialog');
       settings.id = 'caseiraoOrderSettings';
       settings.setAttribute('aria-labelledby', 'caseiraoOrderSettingsTitle');
-      settings.style.cssText = 'width:min(34rem,calc(100% - 2rem));max-height:85dvh;overflow:auto;padding:1rem;border:1px solid #dde2e6;border-radius:14px;color:#172526;background:#fff';
+      settings.style.cssText = 'width:min(34rem,calc(100% - 2rem));max-height:85dvh;overflow:auto;padding:1rem;border:1px solid #ede0cd;border-radius:14px;color:#371c0c;background:#fff3e0';
       settings.innerHTML = `
         <h2 id="caseiraoOrderSettingsTitle">Configurações</h2>
         <form method="dialog"><button type="submit" class="btn">Fechar</button></form>
@@ -38,7 +38,7 @@
 
     const menu = document.createElement('dialog');
     menu.setAttribute('aria-label', 'Atendimento');
-    menu.style.cssText = 'padding:1rem;border:1px solid #dde2e6;border-radius:14px;color:#172526;background:#fff';
+    menu.style.cssText = 'padding:1rem;border:1px solid #ede0cd;border-radius:14px;color:#371c0c;background:#fff3e0';
     menu.innerHTML = `
       <form method="dialog">
         <button type="submit" class="btn" value="chat">Abrir atendimento</button>
