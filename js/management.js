@@ -308,6 +308,8 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
               <div class="field" id="manualNameField"><label for="mName">Nome do cliente</label><input id="mName" class="in" autocomplete="off"></div>
               <div class="field" id="manualPhoneField"><label for="mPhone">Telefone</label><input id="mPhone" class="in" inputmode="tel" placeholder="(86) 99999-9999"></div>
             </div>
+            <div id="manualCustomerMatches" aria-label="Clientes encontrados" hidden></div>
+            <div class="mini" id="manualCustomerStatus" role="status" hidden></div>
             <div id="manualAddress" hidden>
               <h4>Endereço da entrega</h4>
               <div class="manualFields">
@@ -341,6 +343,96 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
 
     const workspace=$('.manualOrderWorkspace');
     const types=[...workspace.querySelectorAll('.manualOrderTypes button')];
+    const nameInput=$('#mName'),phoneInput=$('#mPhone'),neighborhoodInput=$('#mNeighborhood');
+    const matches=$('#manualCustomerMatches'),customerStatus=$('#manualCustomerStatus');
+    const addressFields={
+      street:$('#mStreet'),
+      number:$('#mNumber'),
+      neighborhood_id:neighborhoodInput,
+      complement:$('#mComplement'),
+      reference:$('#mReference')
+    };
+    let customerTimer,searchRevision=0,selectedCustomer=false;
+    const suggestedValues=new Map();
+    const canSearchCustomer=()=>['delivery','pickup'].includes(manualType);
+    function showCustomerStatus(message=''){
+      customerStatus.textContent=message;
+      customerStatus.hidden=!message;
+    }
+    function resetCustomerSearch(){
+      clearTimeout(customerTimer);
+      searchRevision++;
+      matches.replaceChildren();
+      matches.hidden=true;
+      showCustomerStatus();
+    }
+    function clearSuggestedValues(editedInput){
+      for(const [field,value] of suggestedValues){
+        if(field!==editedInput&&field.value===value)field.value='';
+      }
+      suggestedValues.clear();
+      selectedCustomer=false;
+    }
+    function fillCustomer(customer){
+      resetCustomerSearch();
+      selectedCustomer=true;
+      for(const [key,field] of Object.entries(addressFields)){
+        field.value=customer.address?.[key]??'';
+        if(field===neighborhoodInput&&!field.value&&!customer.address?.neighborhood_id){
+          const savedName=customer.address?.neighborhood_name?.trim().toLocaleLowerCase('pt-BR');
+          const neighborhood=(admin?.neighborhoods||[]).find(item=>
+            item.active!==false&&savedName&&item.name?.trim().toLocaleLowerCase('pt-BR')===savedName);
+          field.value=neighborhood?.id??'';
+        }
+        if(field.value)suggestedValues.set(field,field.value);
+      }
+      nameInput.value=customer.name;
+      phoneInput.value=phoneMask(String(customer.phone).replace(/^55(?=\d{10,11}$)/,''));
+      suggestedValues.set(phoneInput,phoneInput.value);
+      syncCustomerStatus();
+      nameInput.focus();
+    }
+    function syncCustomerStatus(){
+      if(!selectedCustomer||!canSearchCustomer())return;
+      if(manualType==='pickup'){
+        showCustomerStatus('Contato preenchido pelo cadastro.');
+      }else if(!addressFields.street.value){
+        showCustomerStatus('Nenhum endereço salvo. Preencha o endereço da entrega.');
+      }else if(!neighborhoodInput.value){
+        showCustomerStatus('Confira o endereço e selecione o bairro da entrega.');
+      }else{
+        showCustomerStatus('Confira o endereço cadastrado antes de criar o pedido.');
+      }
+    }
+    function queueCustomerSearch(input){
+      if(selectedCustomer)clearSuggestedValues(input);
+      resetCustomerSearch();
+      const query=input.value.trim();
+      if(!canSearchCustomer()||(input===phoneInput?digits(query).length<4:query.length<2))return;
+      const revision=searchRevision;
+      const isCurrent=()=>workspace.isConnected&&revision===searchRevision;
+      customerTimer=setTimeout(async()=>{
+        showCustomerStatus('Buscando clientes…');
+        try{
+          const result=await adminCall('search_manual_order_customers',{query});
+          if(!isCurrent())return;
+          const customers=result?.customers||[];
+          for(const customer of customers){
+            const button=document.createElement('button');
+            button.type='button';
+            button.className='secondary';
+            button.style.margin='4px';
+            button.textContent=customer.name+' · '+phoneMask(String(customer.phone).replace(/^55(?=\d{10,11}$)/,''));
+            button.onclick=()=>fillCustomer(customer);
+            matches.append(button);
+          }
+          matches.hidden=!customers.length;
+          showCustomerStatus(customers.length?'Selecione o cliente pelo nome e WhatsApp.':'Nenhum cadastro encontrado. Você pode preencher os dados manualmente.');
+        }catch(error){
+          if(isCurrent())showCustomerStatus('Busca indisponível. Você pode preencher os dados manualmente.');
+        }
+      },250);
+    }
     function drawBasket(){
       const rows=products.filter(product=>quantities.get(String(product.id))>0);
       $('#manualBasketItems').innerHTML=rows.length?`<ul>${rows.map(product=>{
@@ -367,7 +459,7 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
     $('#backToAdmin').onclick=renderAdmin;
     types.forEach(button=>button.onclick=()=>{
       const nextType=button.dataset.mtype||'counter';
-      const nameInput=$('#mName'),phoneInput=$('#mPhone');
+      resetCustomerSearch();
       if(nextType==='counter'&&manualType!=='counter'){
         if(!nameInput.value.trim())nameInput.value=counterCustomerName;
         if(!phoneInput.value.trim())phoneInput.value=counterDisplayPhone;
@@ -381,9 +473,18 @@ const checkNewOrdersTableEditBase=checkNewOrders;checkNewOrders=async function()
         option.setAttribute('aria-pressed',String(option===button));
       });
       syncType();
+      syncCustomerStatus();
     });
     $('#mPayment').onchange=syncPayment;
-    $('#mPhone').oninput=event=>event.target.value=phoneMask(event.target.value);
+    nameInput.oninput=()=>queueCustomerSearch(nameInput);
+    phoneInput.oninput=()=>{
+      phoneInput.value=phoneMask(phoneInput.value);
+      queueCustomerSearch(phoneInput);
+    };
+    Object.values(addressFields).forEach(field=>field.addEventListener('input',()=>{
+      suggestedValues.delete(field);
+      syncCustomerStatus();
+    }));
     const empty=workspace.querySelector('.manualCatalogEmpty');
     $('#manualProductSearch').oninput=event=>{
       filterOperationalCatalog(event.target.value);
