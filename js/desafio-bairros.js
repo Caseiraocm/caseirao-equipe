@@ -114,7 +114,7 @@
       const points=document.querySelector('#proSidebar [data-pro-tab="fidelidade_pontos"]');
       if(points) {
         item.className='proNavButton';
-        if(points.nextElementSibling!==item)points.after(item);
+        if(points.previousElementSibling!==item)points.before(item);
         fallback.remove();
       } else {
         item.className='';
@@ -199,3 +199,4 @@
   if(admin)central();
   else storefront().catch(error=>console.warn('Desafio dos Bairros:',error.message));
 })();
+
