@@ -19,4 +19,4 @@ dialog.oficina::backdrop{background:#211007aa}
 .oficina .oficina-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .oficina [role=status]:empty{display:none}
 .oficina [role=status]{padding:10px 12px;background:#fff0cf;border-radius:10px;margin:12px 0 0}
-.oficina-central{position:fixed;right:16px;bottom:16px;z-index:30}
+.oficina-central{display:flex;justify-content:flex-end;padding:8px 16px}
