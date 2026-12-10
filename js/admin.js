@@ -33,7 +33,22 @@ function customerWhatsAppContactUrl(phone,message=''){
   }
   return 'https://web.whatsapp.com/send?'+query;
 }
+function orderDisplayTotal(order){
+  const cardTotal = order.caseirao_card_total_cents;
+  if(order.payment === 'Cartão Caseirão' && Number.isSafeInteger(cardTotal) && cardTotal >= 0){
+    return cardTotal / 100;
+  }
+  return order.total;
+}
 function customerWhatsAppMessage(order, status=order.status, stopsAhead=0){
+  const message = customerWhatsAppStatusMessage(order, status, stopsAhead);
+  if(status !== 'confirmado' && status !== 'cancelado' && order.payment === 'Cartão Caseirão'
+    && Number.isSafeInteger(order.caseirao_card_total_cents) && order.caseirao_card_total_cents >= 0){
+    return message + '\n\n' + `*Total no Cartão Caseirão: ${fmt(orderDisplayTotal(order))}*`;
+  }
+  return message;
+}
+function customerWhatsAppStatusMessage(order, status, stopsAhead){
   const name=String(order.customer_name||'').trim().split(/\s+/)[0];
   const greeting=name?`Oi, ${name}!`:'Oi!';
   const lead=name?`${name}, seu pedido`:'Seu pedido';
@@ -53,8 +68,9 @@ function customerWhatsAppMessage(order, status=order.status, stopsAhead=0){
           ...addons.map(addon=>`  + ${addon}`)
         ].join('\n');
       });
-      const total=order.total!=null&&order.total!==''&&Number.isFinite(Number(order.total))
-        ?`*Total: ${fmt(order.total)}${order.type?` · ${orderTypeLabel(order.type)}`:''}*`:'';
+      const amount=orderDisplayTotal(order);
+      const total=amount!=null&&amount!==''&&Number.isFinite(Number(amount))
+        ?`*Total: ${fmt(amount)}${order.type?` · ${orderTypeLabel(order.type)}`:''}*`:'';
       return [
         `${greeting} Seu pedido${reference} foi aceito pelo Caseirão Burger 🍔`,
         items.length?`Você pediu:\n${items.join('\n')}`:'',
@@ -221,9 +237,11 @@ function centralPaymentBadge(payment){
 function orderAdminCard(o,finished=false){
   const actions=[['confirmado','Confirmado'],['preparando','Preparando'],['pronto','Pronto'],['em_rota','Em rota'],['entregue','Entregue'],['cancelado','Cancelado']];
   const when=new Date(o.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),delivery=Number(o.delivery_fee||0),deliveryDiscount=Number(o.delivery_discount||0),discount=Number(o.discount||0),cashback=Number(o.cashback_used||0),change=o.change_for?String(o.change_for):'';
+  const total = orderDisplayTotal(o);
+  const cardInterest = o.caseirao_card_interest_cents;
   const waUrl=customerWhatsAppUrl(o);
   const driverWaUrl=driverAddressWhatsAppUrl(o);
-  return `<details class="order orderDetailed ${finished?'finishedOrder':''}" data-order-id="${esc(o.id)}"><summary class="orderSummary"><div class="summaryMain"><div class="orderNumber">#${o.order_number}</div><div class="summaryCustomer"><b>${esc(o.customer_name||'Cliente')}</b><span class="centralOrderDate">${esc(orderTypeLabel(o.type))} • ${esc(when)}</span></div></div><div class="summaryRight"><span class="statusBadge ${statusTone(o.status)}">${esc(statusLabel[o.status]||o.status)}</span><b>${fmt(o.total)}</b>${centralPaymentBadge(o.payment)}</div></summary><div class="orderBody">${Number(o.change_credit_cents)>0?`<div class="notice"><b>Crédito de troco utilizado ${fmt(o.change_credit_cents/100)}</b> · Valor a pagar ${fmt(o.total)}</div>`:''}${o.status==='entregue'&&o.payment==='Dinheiro'&&o.payment_status==='confirmed'&&!o.table_session_id&&Number(o.total)>0?`<button class="secondary" type="button" data-save-change="${esc(o.id)}">Guardar troco como crédito</button>`:''}<div class="orderInfoGrid"><div class="orderInfo"><span>Cliente</span><b>${esc(o.customer_name||'Não informado')}</b><small>${esc(o.customer_phone||'Sem telefone')}</small></div><div class="orderInfo"><span>Pagamento</span><b>${esc(paymentLabel(o.payment))}</b><small>${change?`Troco para ${esc(change)}`:'Sem troco'}</small></div></div>${waUrl?`<a class="whatsappAction" href="${esc(waUrl)}" data-whatsapp-route-order="${esc(customerWhatsAppRouteOrder(o))}" target="${customerWhatsAppTarget}" rel="noopener">💬 AVISAR CLIENTE NO ${customerWhatsAppName.toUpperCase()}</a>`:`<span class="whatsappAction disabled">⚠️ TELEFONE INVÁLIDO</span>`}${driverReadyWhatsAppHtml(o)}${driverWaUrl?`<a class="deliveryAction" href="${esc(driverWaUrl)}" target="_blank" rel="noopener">📲 ENVIAR AO ENTREGADOR NO APP</a>`:''}${o.type==='delivery'?`<div class="addressBoxAdmin"><b>Endereço</b>${esc(orderAddress(o))}</div>`:''}<div class="orderItemsBox">${orderItemsHtml(o)}</div>${o.notes?`<div class="notesBoxAdmin"><b>Observações</b>${esc(o.notes)}</div>`:''}<div class="orderTotalsBox"><div class="orderTotalLine"><span>Subtotal</span><b>${fmt(o.subtotal)}</b></div>${delivery?`<div class="orderTotalLine"><span>Taxa de entrega</span><b>+ ${fmt(delivery)}</b></div>`:''}${deliveryDiscount?`<div class="orderTotalLine"><span>Desconto na entrega</span><b>- ${fmt(deliveryDiscount)}</b></div>`:''}${discount?`<div class="orderTotalLine"><span>Desconto</span><b>- ${fmt(discount)}</b></div>`:''}${cashback?`<div class="orderTotalLine"><span>Cashback usado</span><b>- ${fmt(cashback)}</b></div>`:''}<div class="orderTotalLine grand"><span>Total final</span><b>${fmt(o.total)}</b></div></div><div class="printActions"><button class="mainPrint" data-webprint="${o.id}">IMPRIMIR</button>${navigator.bluetooth?`<button class="bt" data-btprint="${o.id}">Bluetooth direto</button>`:''}</div>${finished?`<div class="orderactions"><button class="statusAction selected" disabled>${esc(statusLabel[o.status]||o.status)} ✓</button></div>`:`<div class="orderactions statusGrid">${actions.map(([st,label])=>`<button data-st="${st}" data-oid="${o.id}" class="statusAction ${statusTone(st)} ${o.status===st?'selected':''}">${o.status===st?'✓ ':''}${label}</button>`).join('')}</div>`}</div></details>`;
+  return `<details class="order orderDetailed ${finished?'finishedOrder':''}" data-order-id="${esc(o.id)}"><summary class="orderSummary"><div class="summaryMain"><div class="orderNumber">#${o.order_number}</div><div class="summaryCustomer"><b>${esc(o.customer_name||'Cliente')}</b><span class="centralOrderDate">${esc(orderTypeLabel(o.type))} • ${esc(when)}</span></div></div><div class="summaryRight"><span class="statusBadge ${statusTone(o.status)}">${esc(statusLabel[o.status]||o.status)}</span><b>${fmt(total)}</b>${centralPaymentBadge(o.payment)}</div></summary><div class="orderBody">${Number(o.change_credit_cents)>0?`<div class="notice"><b>Crédito de troco utilizado ${fmt(o.change_credit_cents/100)}</b> · Valor a pagar ${fmt(o.total)}</div>`:''}${o.status==='entregue'&&o.payment==='Dinheiro'&&o.payment_status==='confirmed'&&!o.table_session_id&&Number(o.total)>0?`<button class="secondary" type="button" data-save-change="${esc(o.id)}">Guardar troco como crédito</button>`:''}<div class="orderInfoGrid"><div class="orderInfo"><span>Cliente</span><b>${esc(o.customer_name||'Não informado')}</b><small>${esc(o.customer_phone||'Sem telefone')}</small></div><div class="orderInfo"><span>Pagamento</span><b>${esc(paymentLabel(o.payment))}</b><small>${change?`Troco para ${esc(change)}`:'Sem troco'}</small></div></div>${waUrl?`<a class="whatsappAction" href="${esc(waUrl)}" data-whatsapp-route-order="${esc(customerWhatsAppRouteOrder(o))}" target="${customerWhatsAppTarget}" rel="noopener">💬 AVISAR CLIENTE NO ${customerWhatsAppName.toUpperCase()}</a>`:`<span class="whatsappAction disabled">⚠️ TELEFONE INVÁLIDO</span>`}${driverReadyWhatsAppHtml(o)}${driverWaUrl?`<a class="deliveryAction" href="${esc(driverWaUrl)}" target="_blank" rel="noopener">📲 ENVIAR AO ENTREGADOR NO APP</a>`:''}${o.type==='delivery'?`<div class="addressBoxAdmin"><b>Endereço</b>${esc(orderAddress(o))}</div>`:''}<div class="orderItemsBox">${orderItemsHtml(o)}</div>${o.notes?`<div class="notesBoxAdmin"><b>Observações</b>${esc(o.notes)}</div>`:''}<div class="orderTotalsBox"><div class="orderTotalLine"><span>Subtotal</span><b>${fmt(o.subtotal)}</b></div>${delivery?`<div class="orderTotalLine"><span>Taxa de entrega</span><b>+ ${fmt(delivery)}</b></div>`:''}${deliveryDiscount?`<div class="orderTotalLine"><span>Desconto na entrega</span><b>- ${fmt(deliveryDiscount)}</b></div>`:''}${discount?`<div class="orderTotalLine"><span>Desconto</span><b>- ${fmt(discount)}</b></div>`:''}${cashback?`<div class="orderTotalLine"><span>Cashback usado</span><b>- ${fmt(cashback)}</b></div>`:''}${cardInterest > 0 ? `<div class="orderTotalLine"><span>Juros do Cartão Caseirão</span><b>+ ${fmt(cardInterest / 100)}</b></div>` : ''}<div class="orderTotalLine grand"><span>Total final</span><b>${fmt(total)}</b></div></div><div class="printActions"><button class="mainPrint" data-webprint="${o.id}">IMPRIMIR</button>${navigator.bluetooth?`<button class="bt" data-btprint="${o.id}">Bluetooth direto</button>`:''}</div>${finished?`<div class="orderactions"><button class="statusAction selected" disabled>${esc(statusLabel[o.status]||o.status)} ✓</button></div>`:`<div class="orderactions statusGrid">${actions.map(([st,label])=>`<button data-st="${st}" data-oid="${o.id}" class="statusAction ${statusTone(st)} ${o.status===st?'selected':''}">${o.status===st?'✓ ':''}${label}</button>`).join('')}</div>`}</div></details>`;
 }
 function printOrderBrowser(id,sourceOrders=null){
   const o=(sourceOrders||admin?.orders||[]).find(x=>String(x.id)===String(id));if(!o)return alert('Pedido não encontrado.');
