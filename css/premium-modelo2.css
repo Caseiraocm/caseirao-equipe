@@ -8,17 +8,17 @@ body.teamApp .admManagementNav button{color:#794d09!important;border-radius:10px
 body.teamApp .admManagementNav button.on{background:#FFFFFF!important;color:#733309!important}
 body.teamApp .admPrimaryNav button.on{background:#ffd165!important;color:#33190b!important;border-color:#ffb502!important}
 /* Cards: cabeçalho de identidade, dados alinhados e ações fixas. */
-body.teamApp .orderDetailed[data-premium-tone]{--tone:#c15204;--head-start:#ffdc8c;--head-end:#FFFFFF;--badge-bg:#ffe6b0;--badge-ink:#803908;border:1px solid #E8E3DF!important;border-radius:16px!important;box-shadow:0 6px 18px #75340911!important;background:#FFFFFF!important;overflow:hidden!important;margin:0 0 12px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;transform:none!important}
-body.teamApp .orderDetailed[data-premium-tone=preparing]{--tone:#cb5503;--head-start:#ffbd87;--head-end:#FFFFFF;--badge-bg:#FFFFFF;--badge-ink:#883c08}
-body.teamApp .orderDetailed[data-premium-tone=ready]{--tone:#996607;--head-start:#ffc742;--head-end:#FFFFFF;--badge-bg:#FFFFFF;--badge-ink:#784d09}
-body.teamApp .orderDetailed[data-premium-tone=route]{--tone:#966407;--head-start:#ffb910;--head-end:#FFFFFF;--badge-bg:#FFFFFF;--badge-ink:#714809}
-body.teamApp .orderDetailed[data-premium-tone=finished]{--tone:#9b6807;--head-start:#FFFFFF;--head-end:#FFFFFF;--badge-bg:#FFFFFF;--badge-ink:#7d5109}
+body.teamApp .orderDetailed[data-premium-tone]{--tone:#1d55a6;--head-start:#b9d5ff;--head-end:#edf4ff;--badge-bg:#1d55a6;--badge-ink:#fff;border:1px solid #E8E3DF!important;border-radius:16px!important;box-shadow:0 6px 18px #75340911!important;background:#FFFFFF!important;overflow:hidden!important;margin:0 0 12px!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;transform:none!important}
+body.teamApp .orderDetailed[data-premium-tone=preparing]{--tone:#9c400a;--head-start:#ffc48c;--head-end:#fff1df;--badge-bg:#9c400a;--badge-ink:#fff}
+body.teamApp .orderDetailed[data-premium-tone=ready]{--tone:#166442;--head-start:#a5e0bd;--head-end:#e8f8ef;--badge-bg:#166442;--badge-ink:#fff}
+body.teamApp .orderDetailed[data-premium-tone=route]{--tone:#62349a;--head-start:#d2b6f4;--head-end:#f5edff;--badge-bg:#62349a;--badge-ink:#fff}
+body.teamApp .orderDetailed[data-premium-tone=finished]{--tone:#475569;--head-start:#e2e8f0;--head-end:#f8fafc;--badge-bg:#475569;--badge-ink:#fff}
 body.teamApp .orderDetailed[data-premium-tone=cancelled]{--tone:#c82f2f;--head-start:#cfbeac;--head-end:#FFFFFF;--badge-bg:#FFFFFF;--badge-ink:#97241f}
 body.teamApp .orderDetailed[data-premium-tone]>.orderSummary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:0!important;max-height:none!important;min-height:0!important;height:auto!important;padding:0!important;background:#FFFFFF!important;color:#452818!important;border:0!important;cursor:pointer;list-style:none!important}
 body.teamApp .orderSummary::-webkit-details-marker{display:none}
 body.teamApp .orderDetailed[data-premium-tone] .premiumCardHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;grid-column:1/-1!important;padding:13px 14px!important;background:linear-gradient(110deg,var(--head-start),var(--head-end))!important;border-bottom:1px solid #E8E3DF90!important;min-width:0!important}
-body.teamApp .orderDetailed[data-premium-tone] .orderNumber{background:transparent!important;color:#412414!important;-webkit-text-fill-color:#412414!important;font:850 22px/1.1 system-ui!important;letter-spacing:-.04em!important;border:0!important;padding:0!important;min-width:0!important;box-shadow:none!important}
-body.teamApp .orderDetailed[data-premium-tone] .orderNumber:before{content:'PEDIDO';display:block;font:750 9px/1.5 system-ui;letter-spacing:.12em;margin-bottom:2px;color:#8e3e07;-webkit-text-fill-color:#8e3e07}
+body.teamApp .orderDetailed[data-premium-tone] .orderNumber{background:transparent!important;color:var(--tone)!important;-webkit-text-fill-color:var(--tone)!important;font:850 22px/1.1 system-ui!important;letter-spacing:-.04em!important;border:0!important;padding:0!important;min-width:0!important;box-shadow:none!important}
+body.teamApp .orderDetailed[data-premium-tone] .orderNumber:before{content:'PEDIDO';display:block;font:750 9px/1.5 system-ui;letter-spacing:.12em;margin-bottom:2px;color:var(--tone);-webkit-text-fill-color:var(--tone)}
 body.teamApp .orderDetailed[data-premium-tone] .summaryMain{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;min-width:0!important;padding:14px 8px 12px 14px!important;align-self:start!important}
 body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;white-space:normal!important}
 body.teamApp .orderDetailed[data-premium-tone] .summaryCustomer b{color:#452919!important;font:750 14px/1.35 system-ui!important;-webkit-text-fill-color:#452919!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:none!important}
@@ -37,10 +37,11 @@ body.teamApp .premiumQuick>button:disabled{opacity:.55;cursor:default}
 body.teamApp .orderDetailed[data-premium-tone] .orderBody{background:#FFFFFF!important;color:#59340b!important;padding:14px!important;border-top:1px solid #E8E3DF!important}
 body.teamApp .orderDetailed[data-premium-tone] .statusNext{background:linear-gradient(110deg,#ffbb84,#ffd474)!important;color:#4c3121!important;border:1px solid #ffac6b!important;box-shadow:0 3px 7px #ff994c18!important;border-radius:10px!important}
 body.teamApp .orderDetailed[data-premium-tone] .orderItemsBox{background:#FFFFFF!important;border-color:#E8E3DF!important;border-radius:10px!important}
-body.teamApp .kanbanColumn{--column-dot:#ff984a;border:1px solid #E8E3DF!important;border-radius:16px!important;background:#FFFFFF!important;padding:10px!important;min-width:0!important}
-body.teamApp .kanbanColumn.kanban-preparing{--column-dot:#ff8a35}
-body.teamApp .kanbanColumn.kanban-ready{--column-dot:#c88904}
-body.teamApp .kanbanColumn.kanban-delivery{--column-dot:#bc8004}
+body.teamApp .kanbanColumn{--column-dot:#1d55a6;border:1px solid #E8E3DF!important;border-radius:16px!important;background:#FFFFFF!important;padding:10px!important;min-width:0!important}
+body.teamApp .kanbanColumn.kanban-preparing{--column-dot:#9c400a}
+body.teamApp .kanbanColumn.kanban-ready{--column-dot:#166442}
+body.teamApp .kanbanColumn.kanban-delivery{--column-dot:#62349a}
+body.teamApp .kanbanColumn.kanban-finished{--column-dot:#64748b}
 body.teamApp .kanbanColumn>header{background:transparent!important;border:0!important;color:#4d3222!important;border-radius:0!important;padding:5px 3px 14px!important;box-shadow:none!important}
 body.teamApp .kanbanColumn>header b:before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:3px;background:var(--column-dot)}
 body.teamApp .kanbanCount{background:#FFFFFF!important;color:#805208!important;border:1px solid #E8E3DF!important}
