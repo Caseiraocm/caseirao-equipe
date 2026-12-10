@@ -233,11 +233,31 @@
   }
   async function mount() {
     if (admin) {
-      const entry=el('div',null,{className:'oficina oficina-central',hidden:!pin()});
-      entry.append(button('Oficina Caseirão',adminHome));
-      document.body.append(entry);
-      const sync=()=>{entry.hidden=!pin(); if(entry.hidden && dialog.open)dialog.close();};
-      new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+      const openOficina=button('Oficina Caseirão',adminHome);
+      const fallback=el('div',null,{className:'oficina oficina-central'});
+      const menuSelector='#proSidebar [data-pro-tab="fidelidade_pontos"]';
+      function sync() {
+        const adminContent=document.getElementById('admContent');
+        if (!pin() || !adminContent) {
+          openOficina.remove();
+          fallback.remove();
+          if (dialog.open) dialog.close();
+          return;
+        }
+
+        const loyaltyButton=document.querySelector(menuSelector);
+        if (loyaltyButton) {
+          openOficina.className='proNavButton';
+          if (loyaltyButton.nextElementSibling!==openOficina) loyaltyButton.after(openOficina);
+          fallback.remove();
+        } else {
+          openOficina.className='';
+          if (openOficina.parentElement!==fallback) fallback.append(openOficina);
+          if (!fallback.isConnected) adminContent.before(fallback);
+        }
+      }
+      sync();
+      new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
       return;
     }
     const edition=new URL(location.href).searchParams.get('oficina');
