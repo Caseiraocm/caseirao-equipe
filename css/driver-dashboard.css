@@ -509,3 +509,8 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
 .driverStopSorter li span{display:inline-block;width:calc(100% - 92px);font-size:.87rem}
 .driverStopSorter button{width:39px;min-height:39px;margin-inline-start:4px;border:1px solid #d4c4b2;border-radius:7px;background:#FFFFFF;color:#472b1b;font:inherit;font-weight:800}
 .driverStopSorter button:disabled{opacity:.42}
+
+.driverSelfPickup > p { margin: 0; }
+.driverSelfPickup > div { display: grid; grid-template-columns: 1fr; }
+.driverSelfPickup label { min-height: 56px; }
+.driverSelfPickup label small { display: block; margin-top: 3px; font-weight: 500; }

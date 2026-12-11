@@ -242,3 +242,18 @@
   background: #fff0cb;
   color: #633b08;
 }
+
+.orderDetailed .summaryCustomer .centralRouteDriver {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #e7f1ff;
+  color: #164781;
+  font-weight: 800;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
