@@ -1364,3 +1364,34 @@ body.teamApp .proAdmin.ca-orders-page .orderDetailed .statusAdvancedOptions>summ
     .admCardClientList { max-height: 29dvh; }
   }
 }
+
+/* O título já aparece no cabeçalho. A ação de pedido fica junto das etapas. */
+@media screen {
+  body.teamApp .proCaseiraoHeader.ca-orders-page > .proMain {
+    padding-top: 8px !important;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .proToolbar:not(:has(#orderSearch, .alertControl)) {
+    display: none !important;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .shiftLanchesCounter {
+    margin-bottom: 6px;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .shiftLanchesCard {
+    padding-block: 5px;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .orderPaymentFilters {
+    margin-bottom: 5px;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .proFilters {
+    align-items: center;
+    overflow: visible !important;
+    margin-bottom: 6px !important;
+  }
+  body.teamApp .proCaseiraoHeader.ca-orders-page .proFilters > #proManualOrder {
+    margin-inline-start: auto !important;
+    background: #ba4f05 !important;
+    border-color: #ba4f05 !important;
+    color: #fff !important;
+    white-space: nowrap;
+  }
+}
