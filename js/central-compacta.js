@@ -465,6 +465,7 @@
   }
 
   let cashAssignments=[];
+  let routeDriverNames=new Map();
   let cashShiftId;
   let cashSnapshotAt=0;
   let cashSnapshotRequest;
@@ -501,6 +502,28 @@
     return cents/100;
   }
 
+  function syncRouteDriverLabels(content,orders){
+    const routeOrderIds=new Set(orders.filter(isOrderOnDeliveryRoute).map(order=>String(order.id)));
+    for(const card of content.querySelectorAll('details.orderDetailed')){
+      const customer=card.querySelector('.orderSummary .summaryCustomer');
+      if(!customer)continue;
+      const id=orderId(card);
+      const name=routeOrderIds.has(id)&&routeDriverNames.get(id);
+      let label=customer.querySelector('.centralRouteDriver');
+      if(!name){
+        label?.remove();
+        continue;
+      }
+      if(!label){
+        label=document.createElement('span');
+        label.className='centralRouteDriver';
+        customer.append(label);
+      }
+      const text='Com '+name;
+      if(label.textContent!==text)label.textContent=text;
+    }
+  }
+
   function syncRouteCash(content){
     const filters=content?.querySelector(':scope > .proFilters');
     const routeFilter=filters?.querySelector('[data-ofilter="em_rota"]');
@@ -511,9 +534,11 @@
     if(cashShiftId!==shiftId){
       cashShiftId=shiftId;
       cashAssignments=[];
+      routeDriverNames=new Map();
       cashSnapshotAt=0;
     }
 
+    syncRouteDriverLabels(content,orders);
     const amount=routeCashTotal(orders,cashAssignments);
     let indicator=filters.querySelector('.centralRouteCash');
     if(amount<=0)indicator?.remove();
@@ -531,9 +556,17 @@
       || cashSnapshotRequest || Date.now()-cashSnapshotAt<10000 || document.hidden)return;
     cashSnapshotRequest=driverAppApi('admin_snapshot',{},true).then(snapshot=>{
       if(admin?.open_shift?.id===shiftId&&cashShiftId===shiftId){
-        cashAssignments=visibleDeliverySnapshot(snapshot).assignments;
+        const deliverySnapshot=visibleDeliverySnapshot(snapshot);
+        cashAssignments=deliverySnapshot.assignments;
+        const drivers=new Map((deliverySnapshot.drivers||[]).map(driver=>[String(driver.id),driver.name]));
+        routeDriverNames=new Map();
+        for(const assignment of cashAssignments){
+          if(!['assigned','route','arrived','problem'].includes(assignment.status))continue;
+          const name=assignment.drivers?.name||drivers.get(String(assignment.driver_id));
+          if(name)routeDriverNames.set(String(assignment.order_id),name);
+        }
       }
-    }).catch(error=>console.warn('Falha ao consultar o troco das entregas.',error))
+    }).catch(error=>console.warn('Falha ao consultar as entregas em rota.',error))
       .finally(()=>{
         if(cashShiftId===shiftId)cashSnapshotAt=Date.now();
         cashSnapshotRequest=null;

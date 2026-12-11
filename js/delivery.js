@@ -478,10 +478,77 @@ function showDriverDashboardView(screen,view){
   });
 }
 
+const selectedDriverPickups=new Set();
+
+function driverPickupsHtml(orders){
+  if(!orders.length)return '<p class="driverRouteEmpty">Nenhuma entrega disponível para pegar.</p>';
+  return `<fieldset class="driverDeparturePicker driverSelfPickup">
+    <legend>Entregas disponíveis</legend>
+    <p>Marque somente os pedidos que você já conferiu e pegou no balcão.</p>
+    <div>${orders.map(order=>{
+      const cash=orderCashChange(order);
+      const change=Number(order.change_float)||cash?.amount;
+      return `<label>
+        <input type="checkbox" data-driver-pickup="${esc(order.id)}" ${selectedDriverPickups.has(String(order.id))?'checked':''}>
+        <span><strong>#${esc(order.order_number)} · ${esc(order.customer_name||'Cliente')}</strong>
+        <small>${esc(order.neighborhood_name||'Bairro não informado')} · ${esc(paymentLabel(order.payment))}
+          ${change>0?` · Levar ${fmt(change)} de troco`:cash?.amount===null?' · Conferir troco na comanda':''}
+        </small></span>
+      </label>`;
+    }).join('')}</div>
+    <button type="button" class="primary" data-confirm-pickup disabled>Peguei e vou sair</button>
+  </fieldset>`;
+}
+
+function bindSelfDispatch(screen,orders){
+  const confirm=screen.querySelector('[data-confirm-pickup]');
+  if(!confirm)return;
+  const choices=[...screen.querySelectorAll('[data-driver-pickup]')];
+  const syncButton=()=>{
+    const count=selectedDriverPickups.size;
+    confirm.disabled=startingDeparture||!count||count>30;
+    confirm.textContent=count>30?'Selecione até 30 pedidos':
+      count>1?`Peguei ${count} pedidos e vou sair`:'Peguei e vou sair';
+    for(const choice of choices)choice.disabled=startingDeparture;
+  };
+  for(const choice of choices)choice.onchange=()=>{
+    const id=choice.dataset.driverPickup;
+    if(choice.checked)selectedDriverPickups.add(id);
+    else selectedDriverPickups.delete(id);
+    syncButton();
+  };
+  confirm.onclick=async()=>{
+    if(startingDeparture||!selectedDriverPickups.size||selectedDriverPickups.size>30)return;
+    const stops=orders.filter(order=>selectedDriverPickups.has(String(order.id)));
+    startingDeparture=true;
+    syncButton();
+    try{
+      const checked=await confirmDriverBag(stops.map(order=>({
+        number:order.order_number,
+        extras:['Já peguei e conferi esta sacola com a comanda']
+      })));
+      if(!checked)return;
+      await driverAppApi('pickup_orders',{orders:stops.map(order=>({
+        id:order.id,
+        change_float:Number(order.change_float)||orderCashChange(order)?.amount||0
+      }))});
+      selectedDriverPickups.clear();
+      driverDashboardView='route';
+      showAppToast('Rota iniciada. A Central já pode ver suas entregas.','ok');
+    }catch(error){
+      alert(error.message);
+    }finally{
+      startingDeparture=false;
+      await renderDriverArea();
+    }
+  };
+  syncButton();
+}
+
 async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
   try{
     const token=localStorage.getItem(driverTokenKey);
-    const fresh=snapshot||await driverAppApi('snapshot',{include_delivery_previews:true});
+    const fresh=snapshot||await driverAppApi('snapshot',{include_delivery_previews:true,include_pickups:true});
     if(!token||token!==localStorage.getItem(driverTokenKey))return;
     const previous=driverSnapshot?.driver?.id===fresh.driver.id?driverSnapshot:null;
     driverSnapshot=fresh;
@@ -501,11 +568,14 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
       group.push(assignment);
       departureGroups.set(assignment.departure_id,group);
     }
+    const pickups=fresh.available_pickups||[];
+    const pickupIds=new Set(pickups.map(order=>String(order.id)));
+    for(const id of selectedDriverPickups)if(!pickupIds.has(id))selectedDriverPickups.delete(id);
     const readyIds=new Set(ready.map(a=>String(a.id)));
     const readyOrderIds=new Set(ready.map(a=>a.order_id||a.orders?.id));
     const previews=fresh.delivery_previews||[];
     const cancelled=previews.filter(order=>order.status==='cancelado');
-    const received=previews.filter(order=>order.status!=='cancelado'&&!readyOrderIds.has(order.id));
+    const received=previews.filter(order=>order.status!=='cancelado'&&!readyOrderIds.has(order.id)&&!pickupIds.has(String(order.id)));
     for(const id of selectedDeparture)if(!readyIds.has(id))selectedDeparture.delete(id);
     if(ready.length<2)selectedDeparture.clear();
     customDepartureOrder=customDepartureOrder.filter(id=>selectedDeparture.has(id));
@@ -535,12 +605,13 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
         </div>
       </section>
       <div class="driverDashboardNav" role="group" aria-label="Listas de entregas">
-        <button type="button" data-driver-view="received" aria-controls="driverReceivedPanel">Recebidas <span>${received.length}</span></button>
+        <button type="button" data-driver-view="received" aria-controls="driverReceivedPanel">Disponíveis <span>${pickups.length}</span></button>
         <button type="button" data-driver-view="ready" aria-controls="driverReadyPanel">Prontas <span>${ready.length}</span></button>
         <button type="button" data-driver-view="route" aria-controls="driverRoutePanel">Em rota <span>${enRoute.length}</span></button>
       </div>
-      <section id="driverReceivedPanel" data-driver-panel="received" aria-label="Entregas recebidas" hidden>
-        ${received.length?`<ul class="driverPreviewList">${received.map(driverDeliveryPreview).join('')}</ul>`:'<p class="driverRouteEmpty">Nenhuma entrega aguardando liberação.</p>'}
+      <section id="driverReceivedPanel" data-driver-panel="received" aria-label="Entregas disponíveis" hidden>
+        ${driverPickupsHtml(pickups)}
+        ${received.length?`<ul class="driverPreviewList">${received.map(driverDeliveryPreview).join('')}</ul>`:''}
       </section>
       <section id="driverReadyPanel" data-driver-panel="ready" aria-label="Entregas prontas">
         ${ready.length>1?`<fieldset class="driverDeparturePicker">
@@ -569,8 +640,9 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
     const sheet=screen.closest('.sheet');
     sheet.classList.add('driverDashboardSheet');
     sheet.querySelector('.modalNav')?.remove();
-    if(!oldScreen)driverDashboardView=ready.length?'ready':enRoute.length?'route':'received';
+    if(!oldScreen)driverDashboardView=pickups.length?'received':ready.length?'ready':enRoute.length?'route':'received';
     showDriverDashboardView(screen,driverDashboardView);
+    bindSelfDispatch(screen,pickups);
     screen.querySelectorAll('[data-driver-view]').forEach(button=>{
       button.onclick=()=>showDriverDashboardView(screen,button.dataset.driverView);
     });
@@ -585,6 +657,7 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
       await driverAppApi('logout').catch(()=>{});
       localStorage.removeItem(driverTokenKey);
       driverSnapshot=null;
+      selectedDriverPickups.clear();
       driverReadySeen.clear();
       selectedDeparture.clear();
       customDepartureOrder=[];
@@ -696,14 +769,14 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
 }
 
 function driverAssignmentSignature(snapshot){
-  return JSON.stringify([snapshot?.driver_gas_allowance,snapshot?.delivery_previews,(snapshot?.assignments||[]).map(a=>[a.id,a.status,a.updated_at,a.route_started_at,a.departure_position,a.delivered_at,a.orders?.status,a.orders?.archived_at,a.orders?.updated_at,a.orders?.ready_at,a.orders?.order_items])]);
+  return JSON.stringify([snapshot?.driver_gas_allowance,snapshot?.delivery_previews,snapshot?.available_pickups,(snapshot?.assignments||[]).map(a=>[a.id,a.status,a.updated_at,a.route_started_at,a.departure_position,a.delivered_at,a.orders?.status,a.orders?.archived_at,a.orders?.updated_at,a.orders?.ready_at,a.orders?.order_items])]);
 }
 async function refreshAutomaticDriver(){
   if(startingDeparture||driverSyncBusy||document.hidden||!localStorage.getItem(driverTokenKey)||!document.querySelector('.driverScreenNew'))return;
   const previous=driverSnapshot;
   driverSyncBusy=true;
   try{
-    const fresh=await driverAppApi('snapshot',{include_delivery_previews:true});
+    const fresh=await driverAppApi('snapshot',{include_delivery_previews:true,include_pickups:true});
     if(!startingDeparture&&driverSnapshot===previous&&document.querySelector('.driverScreenNew')&&
       driverAssignmentSignature(fresh)!==driverAssignmentSignature(previous))await renderDriverArea(fresh);
   }catch(e){console.warn('Falha temporária na atualização automática do entregador:',e)}
