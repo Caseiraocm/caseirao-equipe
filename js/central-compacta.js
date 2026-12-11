@@ -151,15 +151,32 @@
 
     const status=order.status;
     const canPay=orderPaymentConfirmed(order);
+    const isDelivery=operationalOrderType(order)==='delivery';
+    const routeDispatch=summary.querySelector(':scope > .centralRouteDispatch');
+    if(isDelivery&&status==='em_rota'&&canPay){
+      if(!routeDispatch){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='centralOrderNext centralRouteDispatch';
+        button.textContent='Entregador';
+        button.onclick=event=>{
+          event.preventDefault();
+          event.stopPropagation();
+          openOrderDispatch(orderForCard(card));
+        };
+        summary.append(button);
+      }
+    }else routeDispatch?.remove();
+
     const progress={
       novo:['confirmado','Aceitar pedido'],
       confirmado:['preparando','Iniciar preparo'],
       preparando:['pronto','Marcar pronto'],
-      pronto:order.type==='delivery'?['em_rota','Enviar para entrega']:['entregue',operationalOrderType(order)==='pickup'?'Finalizar retirada':'Finalizar pedido'],
+      pronto:isDelivery?['dispatch','Escolher entregador']:['entregue',operationalOrderType(order)==='pickup'?'Finalizar retirada':'Finalizar pedido'],
       em_rota:['entregue','Finalizar entrega']
     };
     const next=canPay && progress[status];
-    let action=summary.querySelector(':scope > .centralOrderNext');
+    let action=summary.querySelector(':scope > .centralOrderNext:not(.centralRouteDispatch)');
     if(!next)action?.remove();
     else {
       if(!action){
@@ -172,7 +189,8 @@
         action.onclick=event=>{
           event.preventDefault();
           event.stopPropagation();
-          updateStatusInPlace(card,action.dataset.next,action);
+          if(action.dataset.next==='dispatch')openOrderDispatch(orderForCard(card));
+          else updateStatusInPlace(card,action.dataset.next,action);
         };
       }
       action.dataset.next=next[0];

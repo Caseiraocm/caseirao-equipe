@@ -54,6 +54,88 @@ function deliveryTimesHtml(a){
   return parts.length?`<div class="deliveryTimes">${parts.join('')}</div>`:'';
 }
 
+
+function openOrderDispatch(order){
+  if(!order||document.querySelector('.orderDispatchDialog'))return;
+
+  const dialog=document.createElement('dialog');
+  dialog.className='driverBagDialog orderDispatchDialog';
+  dialog.setAttribute('aria-labelledby','orderDispatchTitle');
+  dialog.innerHTML=`
+    <h2 id="orderDispatchTitle">Entregador do pedido #${esc(order.order_number)}</h2>
+    <div data-dispatch-body aria-live="polite"></div>
+    <form method="dialog"><button type="submit" class="secondary">Voltar</button></form>`;
+  const body=dialog.querySelector('[data-dispatch-body]');
+  const close=dialog.querySelector('form button');
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+
+  async function loadDrivers(){
+    body.textContent='Carregando entregadores…';
+    try{
+      const snapshot=await driverAppApi('admin_snapshot',{},true);
+      if(!dialog.open)return;
+      const drivers=snapshot.drivers||[];
+      const assignment=(snapshot.assignments||[]).find(item=>String(item.order_id)===String(order.id));
+      const currentOrder=(snapshot.orders||[]).find(item=>String(item.id)===String(order.id));
+      const name=assignment?.drivers?.name||drivers.find(driver=>driver.id===assignment?.driver_id)?.name;
+      if(assignment&&(assignment.status!=='assigned'||assignment.route_started_at||assignment.departure_id)){
+        body.textContent=name?`Entrega com ${name}. ${deliveryStatusLabel(assignment.status)}.`:'A entrega já saiu ou foi finalizada.';
+        return;
+      }
+      if(!currentOrder||!['pronto','em_rota'].includes(currentOrder.status)){
+        body.textContent='Este pedido não está disponível para envio.';
+        return;
+      }
+      const activeDrivers=drivers.filter(driver=>driver.active);
+      if(!activeDrivers.length){
+        body.textContent='Nenhum entregador ativo.';
+        return;
+      }
+      body.innerHTML=`
+        ${name?`<p>Entregador atual: <strong>${esc(name)}</strong></p>`:''}
+        ${paymentKind(currentOrder.payment)==='dinheiro'?`<div class="field"><label for="orderDispatchFloat">Troco levado pelo entregador</label><input id="orderDispatchFloat" class="in" inputmode="decimal" placeholder="R$ 0,00" value="${Number(assignment?.change_float||0).toFixed(2).replace('.',',')}"></div>`:''}
+        <div class="driverBagActions">${activeDrivers.map(driver=>`<button type="button" class="primary" data-dispatch-driver="${esc(driver.id)}">${esc(driver.name)}</button>`).join('')}</div>
+        <p role="status"></p>`;
+      const buttons=[...body.querySelectorAll('[data-dispatch-driver]')];
+      const changeInput=body.querySelector('#orderDispatchFloat');
+      const message=body.querySelector('[role="status"]');
+      let sending=false;
+      dialog.oncancel=event=>{if(sending)event.preventDefault()};
+      buttons.forEach(button=>button.onclick=async()=>{
+        if(sending)return;
+        sending=true;
+        buttons.forEach(item=>item.disabled=true);
+        close.disabled=true;
+        message.textContent='Enviando pedido…';
+        try{
+          await driverAppApi('admin_dispatch_ready',{
+            order_id:currentOrder.id,
+            driver_id:button.dataset.dispatchDriver,
+            expected_driver_id:assignment?.driver_id||currentOrder.assigned_driver_id||null,
+            change_float:Math.max(0,num(changeInput?.value ?? assignment?.change_float ?? 0))
+          },true);
+        }catch(error){
+          sending=false;
+          buttons.forEach(item=>item.disabled=false);
+          close.disabled=false;
+          message.textContent=error.message||'Não foi possível enviar o pedido.';
+          return;
+        }
+        dialog.close();
+        showAppToast(`Pedido #${currentOrder.order_number} enviado para ${button.textContent}.`,'ok');
+      });
+    }catch(error){
+      body.innerHTML='<p role="status"></p><button type="button" class="secondary">Tentar novamente</button>';
+      body.querySelector('p').textContent=error.message||'Não foi possível carregar os entregadores.';
+      body.querySelector('button').onclick=loadDrivers;
+    }
+  }
+
+  loadDrivers();
+}
+
 async function loadDeliveryHub(){deliveryHub=visibleDeliverySnapshot(await driverAppApi('admin_snapshot',{},true));return deliveryHub}
 const deliveryHubRequests=new WeakMap();
 async function renderDeliveryHub(box){
