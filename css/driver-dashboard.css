@@ -514,3 +514,18 @@ body.teamApp .driverDashboard .driverOverview[data-driver-detail="overview"] {
 .driverSelfPickup > div { display: grid; grid-template-columns: 1fr; }
 .driverSelfPickup label { min-height: 56px; }
 .driverSelfPickup label small { display: block; margin-top: 3px; font-weight: 500; }
+
+.driverDashboard .driverCustomerWhatsApp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #a9d9bb;
+  border-radius: 10px;
+  background: #e9f8ee;
+  color: #145934;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
