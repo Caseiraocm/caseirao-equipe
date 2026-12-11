@@ -149,6 +149,23 @@
     if(meta.firstElementChild.textContent!==type)meta.firstElementChild.textContent=type;
     updateStageTimer(meta.lastElementChild,order,Date.now());
 
+    const change=orderCashChange(order);
+    let cash=info.querySelector('.centralOrderCashChange');
+    if(!change)cash?.remove();
+    else{
+      if(!cash){
+        cash=document.createElement('strong');
+        cash.className='centralOrderCashChange';
+        info.append(cash);
+      }
+      const amount=change.amount;
+      const label=amount===null?'Conferir troco':
+        amount===0?'Sem troco':`Troco para ${fmt(change.target)} · Levar ${fmt(amount)}`;
+      if(cash.textContent!==label)cash.textContent=label;
+      const state=amount===null?'review':amount>0?'carry':'none';
+      if(cash.dataset.state!==state)cash.dataset.state=state;
+    }
+
     const status=order.status;
     const canPay=orderPaymentConfirmed(order);
     const isDelivery=operationalOrderType(order)==='delivery';

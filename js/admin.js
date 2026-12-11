@@ -448,6 +448,33 @@ function renderAdmin(){if(!admin)return;const current=shiftOrders(),valid=curren
 
 function renderAdminTab(){const box=$('#admContent');if(!box)return;if(adminTab==='atendimento_chat')renderCustomerSupportInbox(box);else if(adminTab==='pedidos')renderOrders(box);else if(adminTab==='producao')renderKitchen(box);else if(adminTab==='caixa')renderCash(box);else if(adminTab==='entregas')renderDeliveryHub(box);else if(adminTab==='gestao')renderManagement(box);else if(adminTab==='fidelidade')renderLoyaltyAdmin(box);else if(adminTab==='relatorios')renderReportsAdmin(box);else if(adminTab==='produtos')renderProductsAdmin(box);else if(adminTab==='bairros')renderNeighborhoodsAdmin(box);else if(adminTab==='adicionais')renderAddonsAdmin(box);else if(adminTab==='cupons')renderCouponsAdmin(box);else if(adminTab==='banner')renderBannerAdmin(box);else if(adminTab==='loja')renderStoreAdmin(box)}
 
+function orderMatchesPaymentFilter(order,filter){
+  if(!filter||filter==='all')return true;
+  const kind=paymentKind(order.payment);
+  const isStoreCard=String(order.payment||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()==='cartao caseirao';
+  return filter==='caseirao'?isStoreCard:kind===filter&&!isStoreCard;
+}
+
+function orderCashChange(order){
+  if(paymentKind(order.payment)!=='dinheiro')return null;
+  const raw=String(order.change_for??'').trim();
+  if(!raw||/^(?:sem troco|n[aã]o(?: precisa(?: de troco)?)?|pix)$/i.test(raw)){
+    return {target:null,amount:0};
+  }
+  const value=raw.replace(/^(?:troco\s+(?:para|pra)\s*:?\s*)?(?:r\$\s*)?/i,'').trim();
+  const brazilianValue=/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/;
+  const decimalValue=/^\d+\.\d{1,2}$/;
+  const target=brazilianValue.test(value)?Number(value.replace(/\./g,'').replace(',','.')):
+    decimalValue.test(value)?Number(value):NaN;
+  const total=Number(order.total);
+  if(!Number.isFinite(target)||order.total==null||!Number.isFinite(total)||total<0){
+    return {target:null,amount:null};
+  }
+  if(target===0)return {target:null,amount:0};
+  const cents=Math.round(target*100)-Math.round(total*100);
+  return {target,amount:cents>=0?cents/100:null};
+}
+
 function orderMatchesBoardFilter(order,filter){
   const status=order.status;
   const finished=status==='entregue'||status==='cancelado';
@@ -460,15 +487,17 @@ function orderMatchesBoardFilter(order,filter){
 function renderOrders(box){
   const all=shiftOrders(),filter=box.dataset.orderFilter||'active',searchText=box.querySelector('#orderSearch')?.value||'';
   const query=searchText.trim().toLowerCase();
+  const paymentFilter=box.dataset.orderPayment||'all';
+  const paymentOptions=[['all','Todos'],['pix','Pix'],['cartao','Cartão'],['dinheiro','Dinheiro'],['caseirao','Cartão Caseirão']];
 
   const draw=()=>{
     const visible=all.filter(o=>{
       const matches=!query||`${o.order_number} ${o.customer_name} ${o.customer_phone}`.toLowerCase().includes(query);
       const group=orderMatchesBoardFilter(o,filter);
-      return matches&&group
+      return matches&&group&&orderMatchesPaymentFilter(o,paymentFilter);
     });
 
-    box.innerHTML=`${caseiraoPrinterPanelHtml()}<div class="operationHint">Pedidos atrasados ficam destacados após 35 minutos. Use a busca para localizar nome, telefone ou número.</div><div class="proToolbar"><input id="orderSearch" class="in" placeholder="Buscar pedido..." value="${esc(query)}"><button id="manualOrder" class="primary">+ PEDIDO MANUAL</button></div><div class="proFilters">${[['active','Em andamento'],['novo','Novos'],['preparando','Em preparo'],['pronto','Prontos'],['em_rota','Em rota'],['finished','Finalizados']].map(([k,n])=>`<button data-ofilter="${k}" class="${filter===k?'on':''}">${n}</button>`).join('')}</div>${visible.length?visible.map(o=>orderAdminCard(o,['entregue','cancelado'].includes(o.status))).join(''):'<div class="empty cleanEmpty"><b>Nenhum pedido nesta lista</b><span>Os pedidos aparecerão aqui automaticamente.</span></div>'}`;
+    box.innerHTML=`${caseiraoPrinterPanelHtml()}<div class="operationHint">Pedidos atrasados ficam destacados após 35 minutos. Use a busca para localizar nome, telefone ou número.</div><div class="proToolbar"><input id="orderSearch" class="in" placeholder="Buscar pedido..." value="${esc(query)}"><button id="manualOrder" class="primary">+ PEDIDO MANUAL</button></div><div class="orderPaymentFilters" role="group" aria-label="Forma de pagamento">${paymentOptions.map(([key,label])=>`<button type="button" data-order-payment="${key}" aria-pressed="${key===paymentFilter}">${label}</button>`).join('')}</div><div class="proFilters">${[['active','Em andamento'],['novo','Novos'],['preparando','Em preparo'],['pronto','Prontos'],['em_rota','Em rota'],['finished','Finalizados']].map(([k,n])=>`<button data-ofilter="${k}" class="${filter===k?'on':''}">${n}</button>`).join('')}</div>${visible.length?visible.map(o=>orderAdminCard(o,['entregue','cancelado'].includes(o.status))).join(''):'<div class="empty cleanEmpty"><b>Nenhum pedido nesta lista</b><span>Os pedidos aparecerão aqui automaticamente.</span></div>'}`;
 
     const printerPanel=box.querySelector('#caseiraoPrinterPanel');
     const operationHint=box.querySelector('.operationHint');
@@ -490,6 +519,11 @@ function renderOrders(box){
     document.querySelectorAll('[data-ofilter]').forEach(b=>b.onclick=()=>{
       box.dataset.orderFilter=b.dataset.ofilter;
       renderOrders(box);
+    });
+    box.querySelectorAll('[data-order-payment]').forEach(button=>button.onclick=()=>{
+      box.dataset.orderPayment=button.dataset.orderPayment;
+      renderOrders(box);
+      box.querySelector('[data-order-payment][aria-pressed="true"]')?.focus({preventScroll:true});
     });
     bindPrintButtons();
 

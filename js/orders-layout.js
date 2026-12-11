@@ -194,7 +194,7 @@
   if(cachedSummary)refreshShortcuts(box,cachedSummary,orders);
   box.querySelectorAll('[data-ofilter]').forEach(button=>{
    const key=button.dataset.ofilter;
-   const count=orders.filter(order=>orderMatchesBoardFilter(order,key)).length;
+   const count=orders.filter(order=>orderMatchesBoardFilter(order,key)&&orderMatchesPaymentFilter(order,box.dataset.orderPayment)).length;
    let badge=button.querySelector('.ca-filter-count');
    if(!badge){badge=document.createElement('span');badge.className='ca-filter-count';button.append(badge);}
    if(badge.textContent!==String(count))badge.textContent=String(count);
@@ -205,7 +205,7 @@
  document.addEventListener('click',event=>{
   const button=event.target.closest?.('.ca-orders-page #admContent button');
   if(button?.hasAttribute('data-order-shortcut'))openShortcut(button);
-  else if(button?.hasAttribute('data-ofilter')){
+  else if(button?.matches('[data-ofilter],[data-order-payment]')){
    selectedShortcut='';
    requestAnimationFrame(organize);
   }

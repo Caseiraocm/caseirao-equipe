@@ -93,9 +93,16 @@ function openOrderDispatch(order){
         body.textContent='Nenhum entregador ativo.';
         return;
       }
+      const cashChange=orderCashChange(currentOrder);
+      const savedFloat=Number(assignment?.change_float||0);
+      const suggestedFloat=savedFloat>0?savedFloat:cashChange?.amount;
       body.innerHTML=`
         ${name?`<p>Entregador atual: <strong>${esc(name)}</strong></p>`:''}
-        ${paymentKind(currentOrder.payment)==='dinheiro'?`<div class="field"><label for="orderDispatchFloat">Troco levado pelo entregador</label><input id="orderDispatchFloat" class="in" inputmode="decimal" placeholder="R$ 0,00" value="${Number(assignment?.change_float||0).toFixed(2).replace('.',',')}"></div>`:''}
+        ${cashChange?`<div class="field">
+          <label for="orderDispatchFloat">Troco a levar</label>
+          <input id="orderDispatchFloat" class="in" inputmode="decimal" placeholder="R$ 0,00" value="${suggestedFloat==null?'':suggestedFloat.toFixed(2).replace('.',',')}">
+          <div class="mini">${cashChange.target!=null?`Troco para ${fmt(cashChange.target)} · Pedido ${fmt(currentOrder.total)}`:cashChange.amount===null?'Confira o troco informado pelo cliente.':'Cliente sem troco solicitado.'}</div>
+        </div>`:''}
         <div class="driverBagActions">${activeDrivers.map(driver=>`<button type="button" class="primary" data-dispatch-driver="${esc(driver.id)}">${esc(driver.name)}</button>`).join('')}</div>
         <p role="status"></p>`;
       const buttons=[...body.querySelectorAll('[data-dispatch-driver]')];
@@ -105,6 +112,12 @@ function openOrderDispatch(order){
       dialog.oncancel=event=>{if(sending)event.preventDefault()};
       buttons.forEach(button=>button.onclick=async()=>{
         if(sending)return;
+        const changeValue=changeInput?.value.trim().replace(',','.');
+        if(changeInput&&!/^\d+(?:\.\d{1,2})?$/.test(changeValue)){
+          message.textContent='Informe o valor do troco, ou 0 se não precisar.';
+          changeInput.focus();
+          return;
+        }
         sending=true;
         buttons.forEach(item=>item.disabled=true);
         close.disabled=true;
@@ -114,7 +127,7 @@ function openOrderDispatch(order){
             order_id:currentOrder.id,
             driver_id:button.dataset.dispatchDriver,
             expected_driver_id:assignment?.driver_id||currentOrder.assigned_driver_id||null,
-            change_float:Math.max(0,num(changeInput?.value ?? assignment?.change_float ?? 0))
+            change_float:changeInput?Number(changeValue):0
           },true);
         }catch(error){
           sending=false;
