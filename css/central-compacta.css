@@ -205,3 +205,40 @@
   padding:6px 9px;border:1px solid #dacbb8;border-radius:9px;
   background:#FFFFFF;color:#6c440a;font-size:11px;font-weight:800;white-space:nowrap;
 }
+
+.orderPaymentFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.orderPaymentFilters button {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid #d7dfe3;
+  border-radius: 8px;
+  background: #fff;
+  color: #173746;
+  font-size: 12px;
+  font-weight: 750;
+}
+.orderPaymentFilters button[aria-pressed="true"] {
+  border-color: #095368;
+  background: #095368;
+  color: #fff;
+}
+.centralOrderCashChange {
+  display: block;
+  grid-column: 1 / -1;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: #f1f5f6;
+  color: #31454e;
+  font-size: 11px;
+  white-space: normal;
+}
+.centralOrderCashChange[data-state="carry"],
+.centralOrderCashChange[data-state="review"] {
+  background: #fff0cb;
+  color: #633b08;
+}
