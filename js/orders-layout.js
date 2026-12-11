@@ -168,13 +168,13 @@
   cachedTools=box.querySelector('.ordersTools')||cachedTools;
   const toolbar=box.querySelector('.proToolbar');
   const alert=box.querySelector('.alertControl')||cachedAlert;
-  if(toolbar&&alert&&!toolbar.contains(alert))toolbar.append(alert);
   const heading=root.querySelector('.proPageTitle');
   const title=heading?.querySelector('h1')||cachedTitle;
   const manual=root.querySelector('#proManualOrder')||cachedManual;
   cachedTitle=title;cachedManual=manual;
   if(toolbar&&title&&title.parentElement!==toolbar)toolbar.prepend(title);
-  if(toolbar&&manual&&manual.parentElement!==toolbar)toolbar.append(manual);
+  const statusFilters=box.querySelector(':scope > .proFilters');
+  if(statusFilters&&manual&&manual.parentElement!==statusFilters)statusFilters.append(manual);
   if(heading)heading.hidden=Boolean(toolbar);
   const input=box.querySelector('#orderSearch');
   if(input&&!input.hasAttribute('aria-label')){input.setAttribute('aria-label','Buscar pedido por número, nome ou telefone');input.placeholder='Buscar por número, nome ou telefone';}
@@ -182,6 +182,7 @@
   const target=folder?.querySelector('.caseiraoV11SettingsBody');
   if(cachedSummary&&!box.contains(cachedSummary))box.insertBefore(cachedSummary,folder||null);
   if(target){
+   if(alert&&!target.contains(alert))target.append(alert);
    if(cachedSummary&&!target.contains(cachedSummary))target.prepend(cachedSummary);
    const tools=box.querySelector('.ordersTools')||cachedTools;if(tools&&!target.contains(tools))target.prepend(tools);
    const hint=box.querySelector('.operationHint');if(hint&&!target.contains(hint))target.append(hint);
