@@ -31,7 +31,8 @@
    if(typeof adminTab!=='undefined'&&adminTab!=='pedidos')return;
    const audio=box.querySelector('#caseiraoV8SoundPanel');
    const printer=box.querySelector('.centralPrinterFold')||box.querySelector('#caseiraoPrinterPanel');
-   if(!audio&&!printer)return;
+   const search=box.querySelector('#orderSearch');
+   if(!audio&&!printer&&!search)return;
 
    let settings=box.querySelector('#'+folderId);
    if(!settings){
@@ -49,6 +50,7 @@
      box.append(settings);
    }
    const target=settings.querySelector('.caseiraoV11SettingsBody');
+   if(search&&!target.contains(search))target.prepend(search);
    if(printer&&!target.contains(printer))target.append(printer);
    if(audio&&!target.contains(audio))target.append(audio);
    if(settings!==box.lastElementChild)box.append(settings);
