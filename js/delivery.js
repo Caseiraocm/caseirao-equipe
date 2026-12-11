@@ -12,6 +12,7 @@ const driverAppStyle=document.createElement('style');driverAppStyle.textContent=
 .driverDeparturePicker label{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 9px;margin:0;border:1px solid #c9dfdc;border-radius:7px;background:#fff;font-size:14px;font-weight:700;cursor:pointer}
 .driverDeparturePicker input{width:17px;height:17px;accent-color:#084547}
 .driverDeparturePicker button{min-height:42px}
+.driverPickupChange{display:block;margin-top:4px;color:#176b3b!important;font-weight:800}
 .bagReminder{margin:8px 0 12px;padding:10px 12px;border:1px solid #f0ce9a;border-radius:10px;background:#fff8e9;color:#693a0b}
 .bagReminder strong{display:block;margin-bottom:4px}
 .bagReminder ul{margin:0;padding-left:20px}
@@ -480,20 +481,28 @@ function showDriverDashboardView(screen,view){
 
 const selectedDriverPickups=new Set();
 
+function driverChangeInstruction(order, recordedChange){
+  if (String(order.payment || '').trim().toLowerCase() !== 'dinheiro') return '';
+  const cash = orderCashChange(order);
+  if (!cash) return '';
+  const amount = Number(recordedChange) || cash.amount;
+  const target = cash.target == null ? '' : `Troco para ${fmt(cash.target)} · `;
+  if (amount == null) return `${target}Conferir troco na comanda`;
+  return amount > 0 ? `${target}Levar ${fmt(amount)} de troco` : `${target}Sem troco a levar`;
+}
+
 function driverPickupsHtml(orders){
   if(!orders.length)return '<p class="driverRouteEmpty">Nenhuma entrega disponível para pegar.</p>';
   return `<fieldset class="driverDeparturePicker driverSelfPickup">
     <legend>Entregas disponíveis</legend>
     <p>Marque somente os pedidos que você já conferiu e pegou no balcão.</p>
     <div>${orders.map(order=>{
-      const cash=orderCashChange(order);
-      const change=Number(order.change_float)||cash?.amount;
+      const change=driverChangeInstruction(order,order.change_float);
       return `<label>
         <input type="checkbox" data-driver-pickup="${esc(order.id)}" ${selectedDriverPickups.has(String(order.id))?'checked':''}>
         <span><strong>#${esc(order.order_number)} · ${esc(order.customer_name||'Cliente')}</strong>
         <small>${esc(order.neighborhood_name||'Bairro não informado')} · ${esc(paymentLabel(order.payment))}
-          ${change>0?` · Levar ${fmt(change)} de troco`:cash?.amount===null?' · Conferir troco na comanda':''}
-        </small></span>
+        </small>${change?`<strong class="driverPickupChange">${esc(change)}</strong>`:''}</span>
       </label>`;
     }).join('')}</div>
     <button type="button" class="primary" data-confirm-pickup disabled>Peguei e vou sair</button>
@@ -525,7 +534,8 @@ function bindSelfDispatch(screen,orders){
     try{
       const checked=await confirmDriverBag(stops.map(order=>({
         number:order.order_number,
-        extras:['Já peguei e conferi esta sacola com a comanda']
+        extras:['Já peguei e conferi esta sacola com a comanda',
+          driverChangeInstruction(order,order.change_float)].filter(Boolean)
       })));
       if(!checked)return;
       await driverAppApi('pickup_orders',{orders:stops.map(order=>({
@@ -861,6 +871,7 @@ function driverOrderCard(a,stopsAhead=0){
   const pending=a.status==='assigned'&&!ready;
   const extras=pending?[]:bagExtras(order);
   const drinks=extras.filter(item=>item.type==='drink').map(bagExtraText).join(' · ');
+  const change=ready?driverChangeInstruction(order,a.change_float):'';
   const timer=pending?'':driverDeliveryTimerHtml(order.ready_at);
   const action=ready
     ? `<button type="button" class="primary" data-driver-status="route" data-driver-assignment="${id}">Retirei · iniciar rota</button>`
@@ -870,12 +881,13 @@ function driverOrderCard(a,stopsAhead=0){
   return `<details class="driverOrder driverQueueOrder" name="caseirao-driver-order" data-driver-detail="${id}">
     <summary${timer?' class="has-driver-timer"':''}>
       <span class="driverOrderMarker" aria-hidden="true"></span>
-      <span class="driverOrderCaption"><strong>Pedido #${number}</strong><small>${hood}</small>${extras.length?`<small><b>${esc(drinks||'🥤🍟 Conferir bebidas ou batatas')}</b></small>`:''}</span>
+      <span class="driverOrderCaption"><strong>Pedido #${number}</strong><small>${hood}</small>${extras.length?`<small><b>${esc(drinks||'🥤🍟 Conferir bebidas ou batatas')}</b></small>`:''}${change?`<small class="driverPickupChange">${esc(change)}</small>`:''}</span>
       ${timer}
       <span class="driverOrderChevron" aria-hidden="true"></span>
     </summary>
     <div class="driverOrderExpanded">
       ${bagReminderHtml(extras)}
+      ${change?`<div class="driverMoney"><strong>${esc(change)}</strong></div>`:''}
       ${whatsapp?`<a class="driverCustomerWhatsApp" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Avisar cliente no WhatsApp</a>`:''}
       ${action?`<div class="driverNextAction">${action}</div>`:''}
       ${pending||a.status==='problem'? `<p class="driverOrderStatus">${esc(pending?(order.status==='preparando'?'Em preparo':'Aguardando preparo'):(a.problem_note||deliveryStatusLabel(a.status)))}</p>` : ''}
