@@ -624,7 +624,7 @@ async function renderDriverArea(snapshot=null,{returnedFromDelivery=false}={}){
       </section>
       <section id="driverRoutePanel" data-driver-panel="route" aria-label="Entregas em andamento" hidden>
         ${[...departureGroups].map(([id,group])=>driverStopSorter(group,id)).join('')}
-        <div class="driverDashboardList">${enRoute.map(driverOrderCard).join('')||'<p class="driverRouteEmpty">Nenhuma entrega em rota.</p>'}</div>
+        <div class="driverDashboardList">${enRoute.map((assignment,index)=>driverOrderCard(assignment,index)).join('')||'<p class="driverRouteEmpty">Nenhuma entrega em rota.</p>'}</div>
         ${other.length?`<details class="driverOverview driverOtherOrders" data-driver-detail="other">
           <summary>Outras entregas <span>${other.length}</span></summary>
           <div class="driverDashboardList">${other.map(driverOrderCard).join('')}</div>
@@ -824,12 +824,39 @@ function driverFullOrder(assignment){
   return {...compact,...full,order_items:normalizedItems};
 }
 
-function driverOrderCard(a){
+function driverCustomerWhatsAppLink(assignment,order,stopsAhead,now=new Date()){
+  if(!['route','arrived'].includes(assignment.status)||order.status!=='em_rota'||order.archived_at)return '';
+  const number=customerWhatsAppNumber(order.customer_phone);
+  if(!number)return '';
+
+  const customer=String(order.customer_name||'').trim().split(/\s+/)[0];
+  const greeting=customer?`Olá, ${customer}!`:'Olá!';
+  const driver=String(driverSnapshot?.driver?.name||'').trim();
+  const intro=driver?`Aqui é ${driver}, da equipe de entregas do Caseirão Burger.`:
+    'Aqui é da equipe de entregas do Caseirão Burger.';
+  const orderLabel=order.order_number?`seu pedido #${order.order_number}`:'seu pedido';
+  const next=assignment.status==='arrived'
+    ? `Estou com ${orderLabel} e já cheguei ao endereço. Pode me atender, por favor?`
+    : stopsAhead===0
+      ? `Estou com ${orderLabel} e já estou indo para o seu endereço.`
+      : `Estou com ${orderLabel}. ${stopsAhead===1
+          ? 'Tenho uma entrega antes da sua. Assim que finalizar, sigo'
+          : `Tenho ${stopsAhead} entregas antes da sua. Assim que finalizar essas paradas, sigo`} para o seu endereço.`;
+  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(now);
+  const season=date>='2026-12-11'&&date<='2027-01-01'&&assignment.status==='route'
+    ? 'Com o movimento de fim de ano, pode haver um pequeno atraso. Obrigado por aguardar. Chego em breve com seu pedido!'
+    : '';
+  const message=[`${greeting} ${intro}`,next,season].filter(Boolean).join('\n\n');
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+function driverOrderCard(a,stopsAhead=0){
   if(isDriverAssignmentFinished(a))return '';
   const order=driverFullOrder(a);
   const id=esc(a.id),number=esc(order.order_number||'—');
   const hood=esc(a.neighborhood_name||order.neighborhood_name||'Bairro não informado');
   const phone=String(order.customer_phone||'').replace(/\D/g,'');
+  const whatsapp=driverCustomerWhatsAppLink(a,order,stopsAhead);
   const ready=driverReadyForPickup(a);
   const pending=a.status==='assigned'&&!ready;
   const extras=pending?[]:bagExtras(order);
@@ -849,6 +876,7 @@ function driverOrderCard(a){
     </summary>
     <div class="driverOrderExpanded">
       ${bagReminderHtml(extras)}
+      ${whatsapp?`<a class="driverCustomerWhatsApp" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">Avisar cliente no WhatsApp</a>`:''}
       ${action?`<div class="driverNextAction">${action}</div>`:''}
       ${pending||a.status==='problem'? `<p class="driverOrderStatus">${esc(pending?(order.status==='preparando'?'Em preparo':'Aguardando preparo'):(a.problem_note||deliveryStatusLabel(a.status)))}</p>` : ''}
       <div class="driverDeliveryInfo">
