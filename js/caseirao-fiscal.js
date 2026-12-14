@@ -4,7 +4,8 @@
   const states = new Map();
 
   function addAction(options, order) {
-    if (!order?.id || order.status === 'cancelado') return;
+    if (!options || !order?.id || order.status === 'cancelado') return;
+    if (options.closest('.orderBody')?.querySelector('.caseiraoFiscal')) return;
 
     const id = String(order.id);
     const panel = document.createElement('section');
@@ -36,5 +37,28 @@
     render();
   }
 
+  function showBesideReceipt(receipt) {
+    const body = receipt.closest('.orderBody');
+    const id = receipt.dataset.saleReceipt;
+    if (!body || !id) return;
+    let panel = body.querySelector('.caseiraoFiscal');
+    if (!panel) {
+      addAction(receipt.parentElement, { id });
+      panel = body.querySelector('.caseiraoFiscal');
+    }
+    if (panel && receipt.nextElementSibling !== panel) receipt.after(panel);
+  }
+
+  function scan(node) {
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.matches('[data-sale-receipt]')) showBesideReceipt(node);
+    node.querySelectorAll('[data-sale-receipt]').forEach(showBesideReceipt);
+  }
+
   window.caseiraoFiscal = Object.freeze({ addAction });
+  const observer = new MutationObserver(records => {
+    for (const record of records) record.addedNodes.forEach(scan);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  scan(document.body);
 })();
