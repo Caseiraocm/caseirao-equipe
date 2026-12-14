@@ -1,0 +1,9 @@
+.caseiraoFiscal {
+  display: grid;
+  gap: .4rem;
+  margin-top: .65rem;
+}
+.caseiraoFiscal p {
+  margin: 0;
+  font-size: .875rem;
+}
