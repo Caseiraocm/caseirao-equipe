@@ -1,14 +1,25 @@
-CASEIRÃO BURGER — REFRIGERANTE DO COMBO NO PAINEL DO ENTREGADOR
+Integração da simulação fiscal no Caseirão Equipe
 
-Aplicar no repositório Caseiraocm/caseirao-equipe, na Central/Equipe.
+Extraia este ZIP em uma pasta separada. Execute na sua cópia de teste da Central:
+python aplicar.py /caminho/para/caseirao-equipe
 
-Copie index.html e sw.js para a raiz e js/delivery.js para a pasta js.
-Publique os três arquivos juntos. A atualização inclui a versão nova do cache.
-Se a Central tiver recebido mudanças depois do commit f4ba1c4, aplique o
-arquivo refrigerante-entregador.patch ou incorpore o mesmo diff na versão atual.
+O comando atualiza o index.html e o arquivo js/central-compacta.js da cópia
+indicada, com backup local. Se os arquivos do simulador estiverem ausentes,
+o comando copia o JS e o CSS incluídos. Para atualizar o Apache, publique
+somente index.html, js/central-compacta.js e os dois arquivos caseirao-fiscal.
+Guarde aplicar.py e os backups fora da pasta pública.
 
-Depois da publicação, reabra o painel do entregador. O cartão mostra a
-quantidade e o sabor da bebida nas entregas prontas e em rota, e a conferência
-da sacola também identifica a bebida escolhida.
+Atualize o Caseirão Equipe e abra Pedidos. Em um pedido não cancelado,
+use os três pontos de Outras ações e clique em Simular emissão de cupom.
+Essa ação faz uma demonstração na tela e não envia dados à SEFAZ.
 
-Exemplo com o pedido #2274: 1 × Fanta Uva.
+Se for editar direto no painel do Apache:
+1. No index.html, antes da tag que carrega central-compacta.js, coloque
+   as duas linhas abaixo se ainda estiverem ausentes.
+<link rel="stylesheet" href="./css/caseirao-fiscal.css?v=1">
+<script src="./js/caseirao-fiscal.js?v=1"></script>
+2. Na tag de central-compacta.js, troque o parâmetro v por
+   ?v=20261214-simulacao-fiscal para carregar a revisão.
+3. Em js/central-compacta.js, na função que monta o menu Outras ações,
+   logo depois de body.appendChild(dock);, inclua esta linha uma vez:
+window.caseiraoFiscal?.addAction(dock.querySelector('.statusDockOptions'), order);
