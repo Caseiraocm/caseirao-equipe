@@ -1,0 +1,42 @@
+﻿id_produto;produto;categoria;descricao;preco_normal;disponibilidade;cenario_operacao;ncm;cfop;csosn;origem;cest;status;observacao
+eb12a56e-d3c5-45f7-a065-1ff95e520637;Batata P;Batatas;Porção pequena.;12,00;Disponível;;;;;;;Pendente;
+11c5b1f5-3b20-449d-85d3-a20e0046b264;Batata P Recheada;Batatas;Porção pequena recheada.;17,00;Disponível;;;;;;;Pendente;
+32ed0200-9945-479d-9765-745d9ebe42fa;Batata G;Batatas;Porção grande.;23,00;Disponível;;;;;;;Pendente;
+5ee3fc87-98cb-4354-94e3-4dc79b512c7b;Batata G Recheada;Batatas;Porção grande recheada.;27,00;Disponível;;;;;;;Pendente;
+9aa16ac8-fda7-41d7-9b17-f56790eba6fe;Batata G Carne de sol mais creen;Batatas;;30,00;Disponível;;;;;;;Pendente;Descrição a completar
+07a78c7c-c4dc-4a8b-ba32-31aac04a5f90;Água;Bebidas;Garrafa.;4,00;Disponível;;;;;;;Pendente;
+fc3c9091-d690-4257-85ca-3a06df28969e;Fanta laranja lata;Bebidas;;5,00;Disponível;;;;;;;Pendente;Descrição a completar
+ee1be6b4-5f94-4862-bcd3-7fc32e22226d;Fanta uva lata;Bebidas;Lata.;5,00;Disponível;;;;;;;Pendente;
+2ea49cad-463c-443a-9ccf-f3da049bf428;Guaraná antártica zero;Bebidas;Lata;5,00;Esgotado;;;;;;;Pendente;
+0617c866-311a-496b-87f4-d8a24dd880b9;Guaraná lata;Bebidas;Lata.;5,00;Disponível;;;;;;;Pendente;
+ed33c76f-9e1c-4333-9cca-49122124c5c9;Pepsi lata;Bebidas;;5,00;Disponível;;;;;;;Pendente;Descrição a completar
+76f01ecb-9cb5-4418-ac75-478e60c9ef4a;Coca lata zero black;Bebidas;Zero açúcar, Zero Cafeína, Zero Calorias;6,00;Esgotado;;;;;;;Pendente;
+b87d55c4-57de-4b76-9d72-231d9faa07c3;Coca-Cola lata;Bebidas;Lata.;6,00;Disponível;;;;;;;Pendente;
+c27a8f9e-b28f-445f-803d-defcbc1833a8;Coca-Cola Zero lata;Bebidas;Lata.;6,00;Disponível;;;;;;;Pendente;
+49965b02-d937-479c-99ff-67c0dbe6c798;Suco de goiaba;Bebidas;;7,00;Disponível;;;;;;;Pendente;Descrição a completar
+8c74912d-1749-47a8-a46e-202a65d0f033;Suco se acerola;Bebidas;;7,00;Disponível;;;;;;;Pendente;Descrição a completar
+aa409c60-e7ab-4b3b-90e5-c50d2bbb20d8;Suco de maracujá;Bebidas;;8,00;Disponível;;;;;;;Pendente;Descrição a completar
+60b43dd2-eb02-4fb9-8663-8ae5fa0ca2c0;Coca-Cola 1 L Retornável zero;Bebidas;Precisa do casco na hora da entrega.;10,00;Disponível;;;;;;;Pendente;
+28f23ab2-e812-4bac-85da-9064e1a50551;Guaraná 1L;Bebidas;1 litro.;10,00;Disponível;;;;;;;Pendente;
+77dde7e5-9bc4-4a13-8d0d-b9e261fa68f2;Pepsi 1L;Bebidas;;10,00;Disponível;;;;;;;Pendente;Descrição a completar
+cdb3e256-78a2-4448-b61b-bf57b4ff03c5;Combo Pé pra fora;Combos;Hambúrguer pé pra fora + 120 gramas de batata + guaraná (podem ir outros refrigerante caso não tenha guaraná).;26,00;Disponível;;;;;;;Pendente;
+44a9a91f-b510-44dc-b2f8-383bc002eaf4;Combo pobres;Combos;Hambúrguer pobres + 120 gramas de batata + Guaraná lata .(Obs: podem ir outros refrigerante caso não tenha o sabor guaraná).;28,00;Disponível;;;;;;;Pendente;
+b492d952-26d7-433f-b36f-a7c36822584b;Combo brutinho;Combos;Brutinho+ 120 grama de batata+ refrigerante lata . ( Guaraná antártica, fanta uva, fanta laranja e Pepsi.);30,00;Disponível;;;;;;;Pendente;
+c61a3629-7254-4f36-be6d-f2ebf55f078b;Combo Demorô;Combos;Demorô+ 120 gramas de batata + refrigerante lata ( guaraná ,pepsi, fanta laranja ou uva );32,00;Disponível;;;;;;;Pendente;
+aee7a7fd-5238-40c4-ae3f-aaa654876fd4;Combo molecão;Combos;Molecão + 120 grama de batata+ refrigerante lata . ( Guaraná antártica, fanta uva, fanta laranja e Pepsi.);34,00;Disponível;;;;;;;Pendente;
+68e4f8f7-5b70-4c76-9450-18343d305ed7;Combo Caseirao;Combos;Caseirao+batata+guaraná antártica lata;35,00;Disponível;;;;;;;Pendente;Registro paralelo do combo. Conferir vínculo antes de importar
+105bc47d-d245-49fc-a5a9-6c9f1df9b70b;Combo Caseirão;Combos;Caseirão+ 120 grama de batata+ refrigerante lata . ( Guaraná antártica, fanta uva, fanta laranja e Pepsi.);37,00;Disponível;;;;;;;Pendente;Preço normal confirmado pela loja. Conferir como discriminar o combo
+c9cbbe65-8872-4db4-8a55-4e7d7075f4d7;Combo Nordestino Arretado;Combos;Nordestino Arretado + 100 gramas de batata + guaraná lata .(Guaraná antártica lata, fanta uva , fanta laranja ou Pepsi).;38,00;Esgotado;;;;;;;Pendente;
+a90246ce-c0f7-4766-afbe-1ca8068cc575;Combo Podrão;Combos;Podrão + 120 grama de batata+ refrigerante lata . ( Guaraná antártica, fanta uva, fanta laranja e Pepsi.);40,00;Disponível;;;;;;;Pendente;
+60f09a76-2ff4-4f22-927d-f0783fce0599;Combo Mata Fome;Combos;Mata Fome + 120 grama de batata+ refrigerante lata . ( Guaraná antártica, fanta uva, fanta laranja e Pepsi.);50,00;Disponível;;;;;;;Pendente;
+6bada0a9-4151-4419-9da4-a8808a1bb446;Sujinho;Hambúrgueres;Pão, carne, queijo, presunto, verduras e molho da casa.;14,00;Disponível;;;;;;;Pendente;
+c65415a9-6240-4e94-9df3-aee0dfe37646;Pé pra Fora;Hambúrgueres;Pão,carne , queijo, presunto, bacon, verduras e molho da casa.;16,00;Disponível;;;;;;;Pendente;
+272f537f-b36f-4792-9cc3-0f5502d0ad40;Pobres;Hambúrgueres;Pão, carne , queijo , cheddar, bacon , cebola caramelizada, verduras e molho da casa .;18,00;Disponível;;;;;;;Pendente;
+744df762-76fe-4187-ac3d-954c50237a6d;Brutinho;Hambúrgueres;Pão,carne , queijo coalho, cheddar, anéis de cebola empanado,molho picante e verduras;20,00;Disponível;;;;;;;Pendente;
+66c88d79-28cb-4e3e-871e-5778140bd9cc;Demorô;Hambúrgueres;Pão,carne , queijo, cheddar , frango desfiado, bacon ovo , verduras e molho da casa.;22,00;Disponível;;;;;;;Pendente;
+f61eb4aa-9102-46c4-b821-026743dc0b0d;Molecão;Hambúrgueres;Pão,carne ,queijo , presunto, cebola caramelizada,bacon , calabresa,verduras e molho da casa.;24,00;Disponível;;;;;;;Pendente;
+f95588f7-9ba2-4813-81b3-8eb02cf6b8a4;Nordestino Arretado;Hambúrgueres;Pão especial , 120 de carne , 50 gramas de sol , picles de cebola roxa , queijo coalho, geleia de pimenta e creen chessee.;25,00;Esgotado;;;;;;;Pendente;
+24bc3b0d-ec35-424b-b868-598078b4b0e0;Caseirão;Hambúrgueres;Pão, carne,queijo, presunto, calabresa, bacon, batata palha, ovo , verduras e molho da casa .;27,00;Disponível;;;;;;;Pendente;
+1b83cdb8-a47a-468f-b754-3c290b29e2cc;Podrão;Hambúrgueres;Pão, 2 carne , queijo , presunto ,ovo , bacon , frango, calabresa, verduras e molho da casa .;30,00;Disponível;;;;;;;Pendente;
+f0aeb970-ccf2-4e41-a416-e497508d3449;Mata Fome;Hambúrgueres;Pão , 3 carne , 2 ovo , bacon duplo, queijo duplo, cheddar duplo, presunto duplo e verduras.;40,00;Disponível;;;;;;;Pendente;
+5d99505f-0de0-4711-a617-f6deb2e0e6dc;Misto;Lanches;;10,00;Disponível;;;;;;;Pendente;Descrição a completar

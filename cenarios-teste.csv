@@ -1,0 +1,15 @@
+cenario;resultado_esperado
+Balcão com dinheiro e troco;Total e troco conferem com a venda
+Retirada com Pix pendente;Comportamento segue o gatilho fiscal aprovado
+Entrega com taxa e Pix confirmado;Itens e taxa conferem com o pedido e a regra aprovada
+Combo com adicional e desconto;Composição e valores seguem o mapeamento aprovado
+Cartão bancário;Forma e valor de pagamento conferem com a venda
+Cartão Caseirão;Venda a prazo e eventual acréscimo seguem a regra aprovada
+Produto sem classificação aprovada;Envio bloqueado até resolver a pendência
+Dupla tentativa no mesmo pedido;Uma única operação fiscal para o mesmo evento
+Falha de comunicação após envio;Consulta pela referência antes de reenviar
+Rejeição fiscal;Motivo registrado e situação visível para correção
+Autorização;Chave protocolo XML e DANFE vinculados ao pedido
+Cancelamento autorizado;Protocolo do evento registrado e documento original preservado
+Cartão Caseirão com baixa parcial posterior por Pix;Vincular a baixa à fatura existente e conferir que a Central mantém uma única referência fiscal da venda
+Cartão Caseirão com baixa do saldo por Pix;Conferir o saldo da fatura e a referência fiscal da venda após a quitação
