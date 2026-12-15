@@ -35,6 +35,37 @@
     });
 
     panel.append(button, status);
+    if (order.payment === 'Cartão Caseirão' && order.payment_status === 'on_account') {
+      const test = document.createElement('button');
+      test.type = 'button';
+      test.textContent = 'Testar NFC-e do cartão (Sujinho)';
+      const result = document.createElement('p');
+      result.setAttribute('role', 'status');
+
+      test.addEventListener('click', async event => {
+        event.stopPropagation();
+        const access = window.prompt('Digite a senha de teste fiscal configurada no Supabase.');
+        if (!access) return;
+        test.disabled = true;
+        result.textContent = 'Enviando venda simulada de R$ 14,00 em homologação…';
+        try {
+          const response = await fetch('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-teste', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Fiscal-Test-Key': access },
+            body: '{}'
+          });
+          const data = await response.json();
+          result.textContent = data.status === 'autorizado'
+            ? 'NFC-e de teste autorizada. Referência: ' + data.ref
+            : (data.mensagem || 'A Focus não autorizou a nota de teste.');
+        } catch {
+          result.textContent = 'Não foi possível consultar o serviço de teste fiscal.';
+        } finally {
+          test.disabled = false;
+        }
+      });
+      panel.append(test, result);
+    }
     options.append(panel);
     render();
   }
