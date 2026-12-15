@@ -1,13 +1,17 @@
-CONTROLE DE PÃES | CENTRAL DO CASEIRÃO BURGER
+Central do Caseirão | Teste de NFC-e do Cartão Caseirão
 
-1. Extraia o ZIP e publique index.html, sw.js, css/orders-counter.css e
-   js/orders-counter.js na branch main de Caseiraocm/caseirao-equipe,
-   mantendo os caminhos. Publique os quatro arquivos no mesmo commit.
-2. Quando a publicação terminar, feche e reabra a Central no tablet.
-3. Em Pedidos, ao lado de Lanches que saíram na noite, confira Pães
-   disponíveis. Toque em Ajustar pães para informar o total físico atual.
+1. No Supabase da Central, publique supabase/functions/caseirao-nfce-teste/index.ts
+   como Edge Function caseirao-nfce-teste. Desative a verificação JWT para
+   essa função. Ela autentica cada teste com a senha fiscal própria abaixo.
+2. Em Edge Functions > Secrets, configure:
+   FOCUS_NFE_HOMOLOGACAO_TOKEN = token de homologação da Focus.
+   CASEIRAO_FISCAL_TEST_KEY = senha aleatória própria de no mínimo 24 caracteres.
+   FOCUS_NFE_CARTAO_CASEIRAO_TPAG = 05 ou 91, conforme orientação fiscal confirmada.
+3. Na Central, substitua index.html e js/caseirao-fiscal.js.
+   Base usada: branch main, commit 8965612. Preserve alterações locais mais novas.
+4. Num pedido aprovado no Cartão Caseirão, toque em Testar NFC-e do cartão
+   (Sujinho) e digite a senha fiscal criada no passo 2.
 
-O saldo foi inicializado com 138 pães no banco. Um pão é descontado
-por hambúrguer preparado, inclusive em combos. O fechamento do
-expediente não zera o estoque. Se precisar repor ou corrigir, informe
-o novo total disponível no ajuste da própria Central.
+O botão sempre envia um Sujinho simulado de R$ 14,00 em homologação.
+Nenhum dado do pedido real é enviado e não há disparo automático.
+Rejeição 245 depende da regularização do emitente no ambiente de testes.
