@@ -5,6 +5,7 @@
 
   function addAction(options, order) {
     if (!options || !order?.id || order.status === 'cancelado') return;
+    if (order.payment === 'Cartão Caseirão' && order.payment_status !== 'on_account') return;
     if (options.closest('.orderBody')?.querySelector('.caseiraoFiscal')) return;
 
     const id = String(order.id);
@@ -21,9 +22,10 @@
     function render() {
       const simulated = states.has(id);
       button.disabled = simulated;
-      status.textContent = simulated
+      const detail = order.payment === 'Cartão Caseirão' ? ' Cartão Caseirão · venda a prazo.' : '';
+      status.textContent = (simulated
         ? 'Simulação concluída para este pedido. Nenhuma nota fiscal foi emitida.'
-        : 'Demonstração. Emissão fiscal aguardando configuração.';
+        : 'Demonstração. Emissão fiscal aguardando configuração.') + detail;
     }
 
     button.addEventListener('click', event => {
@@ -37,22 +39,32 @@
     render();
   }
 
-  function showBesideReceipt(receipt) {
-    const body = receipt.closest('.orderBody');
-    const id = receipt.dataset.saleReceipt;
-    if (!body || !id) return;
+  const anchors = '[data-sale-receipt], [data-fin-payment]';
+
+  function mount(element) {
+    const body = element.closest('.orderBody');
+    if (!body) return;
+    const receipt = body.querySelector('[data-sale-receipt]');
+    const payment = body.querySelector('[data-fin-payment]');
+    const id = receipt?.dataset.saleReceipt || payment?.dataset.finPayment;
+    const order = typeof admin === 'undefined' ? null
+      : admin?.orders?.find(item => String(item.id) === id);
+    const cardSale = order?.payment === 'Cartão Caseirão';
+    if (cardSale && (order.payment_status !== 'on_account' || order.status === 'cancelado')) return;
+    const anchor = receipt || (cardSale ? payment : null);
+    if (!anchor || !id) return;
     let panel = body.querySelector('.caseiraoFiscal');
     if (!panel) {
-      addAction(receipt.parentElement, { id });
+      addAction(anchor.parentElement, order || { id });
       panel = body.querySelector('.caseiraoFiscal');
     }
-    if (panel && receipt.nextElementSibling !== panel) receipt.after(panel);
+    if (panel && anchor.nextElementSibling !== panel) anchor.after(panel);
   }
 
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches('[data-sale-receipt]')) showBesideReceipt(node);
-    node.querySelectorAll('[data-sale-receipt]').forEach(showBesideReceipt);
+    if (node.matches(anchors)) mount(node);
+    node.querySelectorAll(anchors).forEach(mount);
   }
 
   window.caseiraoFiscal = Object.freeze({ addAction });
