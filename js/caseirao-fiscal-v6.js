@@ -209,10 +209,11 @@
     });
   }
 
-  function montarGestaoFiscal(toolbar) {
+  function montarGestaoFiscal(header, toolbar) {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'secondary';
+    toggle.dataset.gestaoFiscal = 'true';
     toggle.textContent = 'Gestão Fiscal';
     toggle.setAttribute('aria-expanded', 'false');
 
@@ -472,7 +473,9 @@
     });
 
     panel.append(feedback, create, form, search, results);
-    toolbar.append(toggle, panel);
+    const logout = header.querySelector(':scope > #adminLogout');
+    header.insertBefore(toggle, logout);
+    toolbar.append(panel);
   }
 
   function mountFiscalShortcuts(header) {
@@ -492,7 +495,7 @@
       bindFiscalShortcut(button, action, label);
       toolbar.append(button);
     }
-    montarGestaoFiscal(toolbar);
+    montarGestaoFiscal(header, toolbar);
     header.after(toolbar);
   }
 
