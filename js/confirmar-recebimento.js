@@ -11,7 +11,7 @@
         <label for="receivedPayment">Forma recebida</label>
         <select id="receivedPayment" class="input" required>
           <option value="">Selecione a forma recebida</option>
-          <option value="card">Cartão</option>
+          <option value="card">Cartão de crédito ou débito</option>
           <option value="store">Cartão Caseirão</option>
           <option value="pix">Pix</option>
           <option value="cash">Dinheiro</option>
@@ -34,7 +34,9 @@
       const mode = dialog.querySelector('#receivedCardMode');
       const names = { cash:'Dinheiro', card:'Cartão', pix:'Pix', store:'Cartão Caseirão' };
       const hint = dialog.querySelector('[data-payment-hint]');
-      dialog.querySelector('[data-original-payment]').textContent = 'Pedido #' + order.order_number + ' · escolha original: ' + order.payment;
+      const requested = { credito_pos: 'crédito', debito_pos: 'débito' }[order.card_requested_mode];
+      const original = order.payment === 'Cartão' && requested ? 'Cartão de ' + requested : order.payment;
+      dialog.querySelector('[data-original-payment]').textContent = 'Pedido #' + order.order_number + ' · escolha original: ' + original;
       const confirmButton = dialog.querySelector('[value="confirm"]');
       const syncConfirmButton = () => {
         confirmButton.disabled = !method.value || (method.value === 'card' && !mode.value);
