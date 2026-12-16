@@ -151,13 +151,13 @@
   }
 
 
-  function mountFiscalShortcut(header) {
-    if (!header || header.querySelector('[data-fiscal-by-number]')) return;
+  function mountFiscalShortcut(header, action, label) {
+    if (header.querySelector('[data-fiscal-by-number="' + action + '"]')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondary';
-    button.dataset.fiscalByNumber = 'true';
-    button.textContent = 'NFC-e por pedido';
+    button.dataset.fiscalByNumber = action;
+    button.textContent = label;
     header.insertBefore(button, header.querySelector('#adminLogout'));
     button.addEventListener('click', async () => {
       const number = window.prompt('Número do pedido finalizado (sem #).')?.trim();
@@ -166,14 +166,14 @@
         window.alert('Digite um número de pedido válido.');
         return;
       }
-      if (!window.confirm('Emitir NFC-e em produção para o pedido #' + number +
+      if (action === 'emitir' && !window.confirm('Emitir NFC-e em produção para o pedido #' + number +
         '? Confirme que o pagamento foi recebido e que ainda não existe cupom emitido por fora.')) return;
       const pin = sessionStorage.getItem('caseirao_admin_pin') || window.prompt('Digite o PIN da Central.');
       if (!pin) return;
       button.disabled = true;
       button.textContent = 'Consultando Focus…';
       try {
-        const { response, data } = await sendFiscal('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir', { order_number: number, action: 'emitir', pin });
+        const { response, data } = await sendFiscal('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir', { order_number: number, action, pin });
         const prefix = 'Pedido #' + number + '\n';
         if (response.ok && data.status === 'autorizado') {
           window.alert(prefix + 'NFC-e autorizada.' + (data.chave ? '\nChave: ' + data.chave : ''));
@@ -182,18 +182,23 @@
             (data.mensagem || 'Retorno fiscal indisponível.'));
         }
       } catch {
-        window.alert('Retorno indisponível. A mesma referência será consultada ao abrir este pedido novamente.');
+        window.alert('Retorno indisponível. Use Consultar NFC-e antes de tentar emitir novamente.');
       } finally {
         button.disabled = false;
-        button.textContent = 'NFC-e por pedido';
+        button.textContent = label;
       }
     });
   }
 
+  function mountFiscalShortcuts(header) {
+    mountFiscalShortcut(header, 'consultar', 'Consultar NFC-e');
+    mountFiscalShortcut(header, 'emitir', 'Emitir NFC-e por pedido');
+  }
+
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.matches('.adminHead')) mountFiscalShortcut(node);
-    node.querySelectorAll('.adminHead').forEach(mountFiscalShortcut);
+    if (node.matches('.adminHead')) mountFiscalShortcuts(node);
+    node.querySelectorAll('.adminHead').forEach(mountFiscalShortcuts);
     if (node.matches(anchors)) mount(node);
     node.querySelectorAll(anchors).forEach(mount);
   }
