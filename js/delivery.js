@@ -919,7 +919,23 @@ function driverOrderCard(a,stopsAhead=0){
   </details>`;
 }
 
-async function updateDriverDelivery(id,status){try{const payload={assignment_id:id,status};if(status==='problem'){const note=prompt('O que aconteceu na entrega?','Cliente não localizado');if(note===null)return;payload.problem_note=note}if(status==='delivered'){const a=(driverSnapshot.assignments||[]).find(x=>x.id===id),o=a?.orders||{};if(o.payment==='Dinheiro'){const cash=prompt('Quanto em dinheiro ficou com você após devolver o troco?',String(Number(o.total||0).toFixed(2)).replace('.',','));if(cash===null)return;const change=prompt('Quanto de troco você entregou ao cliente?','0,00');if(change===null)return;payload.cash_received=num(cash);payload.change_given=num(change)}payload.payment_confirmed=true}if(status==='route'){
+async function updateDriverDelivery(id,status){try{const payload={assignment_id:id,status};if(status==='problem'){const note=prompt('O que aconteceu na entrega?','Cliente não localizado');if(note===null)return;payload.problem_note=note}if(status==='delivered'){
+  const assignment=(driverSnapshot.assignments||[]).find(item=>String(item.id)===String(id));
+  const order=assignment?.orders;
+  const payment=await window.caseiraoConfirmReceived(order);
+  if(!payment)return;
+  Object.assign(payload,payment,{payment_confirmed:true});
+  if(payment.received_payment==='Dinheiro'){
+    const cash=prompt('Quanto em dinheiro ficou com você após devolver o troco?',Number(order.total||0).toFixed(2).replace('.',','));
+    if(cash===null)return;
+    const change=prompt('Quanto de troco você entregou ao cliente?','0,00');
+    if(change===null)return;
+    if(!/^\d+(?:[,.]\d{1,2})?$/.test(cash.trim())||!/^\d+(?:[,.]\d{1,2})?$/.test(change.trim()))
+      throw new Error('Informe valores válidos para dinheiro e troco.');
+    payload.cash_received=Number(cash.replace(',','.'));
+    payload.change_given=Number(change.replace(',','.'));
+  }
+}if(status==='route'){
   startingDeparture=true;
   try{await driverAppApi('status',payload);}
   finally{startingDeparture=false;}

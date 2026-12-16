@@ -544,10 +544,14 @@ function renderOrders(box){
 
       try{
         b.disabled=true;
+        const order = admin.orders.find(item => String(item.id) === orderId);
+        const payment = next === 'entregue' ? await window.caseiraoConfirmReceived(order) : {};
+        if (!payment) { b.disabled=false; return; }
         await adminCall('update_status',{
           order_id:orderId,
           status:next,
-          reason:b.dataset.cancelReason||''
+          reason:b.dataset.cancelReason||'',
+          ...payment
         });
 
         if(['entregue','cancelado'].includes(next)){
