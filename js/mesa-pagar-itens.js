@@ -46,7 +46,12 @@
   };
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
   const tabs = [['pedidos', 'Pedidos'], ['mesas', 'Mesas'], ['producao', 'Produção'], ['entregas', 'Entregas'], ['caixa', 'Caixa']];
-  const methods = [['pix', 'Pix'], ['dinheiro', 'Dinheiro'], ['cartao', 'Cartão']];
+  const methods = [
+    ['pix', 'Pix'],
+    ['dinheiro', 'Dinheiro'],
+    ['cartao', 'Cartão de crédito'],
+    ['cartao', 'Cartão de débito']
+  ];
 
   openRemoteClose = (table, session) => openCheckoutForTable(table, session, true);
   openEmployeeClose = (table, session) => openCheckoutForTable(table, session, false);
