@@ -87,6 +87,15 @@
     title.textContent = 'NFC-e · Pedido #' + (order.order_number || 'selecionado');
     const payment = document.createElement('p');
     payment.textContent = fiscalPayment(order) + ' · ' + moneyBR.format(Number(order.total || 0));
+    const cardField = document.createElement('label');
+    cardField.textContent = 'Cartão recebido ';
+    const cardMode = document.createElement('select');
+    cardMode.append(new Option('Selecione a modalidade', ''), new Option('Cartão de crédito', 'credito_pos'),
+      new Option('Cartão de débito', 'debito_pos'));
+    const hasRecordedMode = ['credito_pos', 'debito_pos'].includes(order.card_received_mode);
+    cardMode.value = hasRecordedMode ? order.card_received_mode : '';
+    cardField.append(cardMode);
+    cardField.hidden = order.payment !== 'Cartão';
     const feedback = document.createElement('p');
     feedback.setAttribute('role', 'status');
     feedback.textContent = fiscalReturns.get(id)?.message || fiscalPending(order) || 'Confira o pedido antes de emitir.';
@@ -118,11 +127,17 @@
 
     function syncButtons() {
       check.disabled = lookup.disabled = busy;
+      cardMode.disabled = busy || hasRecordedMode;
       issue.disabled = busy || !checked || fiscalReturns.get(id)?.status === 'autorizado';
     }
 
     async function run(action) {
       if (busy) return;
+      if (action !== 'consultar' && !cardField.hidden && !cardMode.value) {
+        feedback.textContent = 'Selecione crédito ou débito conforme o comprovante da maquininha.';
+        cardMode.focus();
+        return;
+      }
       if (action === 'emitir') {
         if (!checked || !window.confirm('Emitir NFC-e em produção para o pedido #' +
             (order.order_number || id) + '? Confira se já existe cupom emitido por outro sistema.')) return;
@@ -138,7 +153,9 @@
       syncButtons();
       feedback.textContent = action === 'conferir_itens' ? 'Conferindo itens do pedido…' : 'Aguardando retorno da Focus…';
       try {
-        const { response, data } = await sendFiscal(endpoint, { action, order_id: id, pin });
+        const request = { action, order_id: id, pin };
+        if (action !== 'consultar' && !cardField.hidden) request.card_mode = cardMode.value;
+        const { response, data } = await sendFiscal(endpoint, request);
         if (response.status === 401) pin = null;
         if (response.ok && data.status === 'conferencia_itens') {
           renderPreview(data);
@@ -171,7 +188,15 @@
     const close = fiscalButton('Fechar', () => dialog.close());
     syncButtons();
     buttons.append(check, lookup, issue, close);
-    dialog.append(title, payment, feedback, details, buttons);
+    cardMode.addEventListener('change', () => {
+      checked = false;
+      details.replaceChildren();
+      payment.textContent = (cardMode.selectedIndex > 0 ? cardMode.selectedOptions[0].text : fiscalPayment(order)) +
+        ' · ' + moneyBR.format(Number(order.total || 0));
+      feedback.textContent = 'Confira o pedido antes de emitir.';
+      syncButtons();
+    });
+    dialog.append(title, payment, cardField, feedback, details, buttons);
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
