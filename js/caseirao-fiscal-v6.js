@@ -12,11 +12,30 @@
       });
       return { response, data: await response.json() };
     }
-    const initial = await send(payload);
-    if (initial.data.status !== 'detalhe_cartao') return initial;
-    const chosen = window.prompt('No comprovante da maquininha, digite 1 para crédito ou 2 para débito.')?.trim();
-    if (chosen !== '1' && chosen !== '2') return initial;
-    return send({ ...payload, card_mode: chosen === '1' ? 'credito_pos' : 'debito_pos' });
+    const body = { ...payload };
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const result = await send(body);
+      if (result.data.status === 'detalhe_cartao' && !body.card_mode) {
+        const chosen = window.prompt('Digite 1 para crédito ou 2 para débito.')?.trim();
+        if (chosen !== '1' && chosen !== '2') return result;
+        body.card_mode = chosen === '1' ? 'credito_pos' : 'debito_pos';
+        continue;
+      }
+      if (result.data.status === 'detalhe_entrega' && !body.confirm_delivery_dispatch) {
+        const customer = window.prompt('CPF do cliente para a NFC-e de entrega.')?.trim();
+        if (!customer) return result;
+        const carrierName = window.prompt('Nome completo do entregador.')?.trim();
+        if (!carrierName) return result;
+        const carrier = window.prompt('CPF do entregador.')?.trim();
+        if (!carrier || !window.confirm('Emitir NFC-e de entrega agora? Total R$ ' +
+          result.data.total + ', com R$ ' + result.data.frete + ' de frete. Confirme que o pedido ainda está na loja e que não há nota emitida por fora.')) return result;
+        Object.assign(body, { recipient_cpf: customer, carrier_cpf: carrier,
+          carrier_name: carrierName, confirm_delivery_dispatch: true });
+        continue;
+      }
+      return result;
+    }
+    throw new Error('Não foi possível concluir a solicitação fiscal.');
   }
 
 
@@ -54,7 +73,7 @@
     panel.append(button, status);
 
     const endpoint = 'https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir';
-    if (order.status === 'entregue') {
+    if (order.status === 'entregue' || (order.type === 'delivery' && order.status === 'pronto')) {
       const issue = document.createElement('button');
       const lookup = document.createElement('button');
       const receipt = document.createElement('p');
@@ -153,14 +172,14 @@
 
   function bindFiscalShortcut(button, action, label, requirePin = false) {
     button.addEventListener('click', async () => {
-      const number = window.prompt('Número do pedido finalizado (sem #).')?.trim();
+      const number = window.prompt('Número do pedido (sem #).')?.trim();
       if (!number) return;
       if (!/^\d{1,9}$/.test(number) || Number(number) === 0) {
         window.alert('Digite um número de pedido válido.');
         return;
       }
       if (action === 'emitir' && !window.confirm('Emitir NFC-e em produção para o pedido #' + number +
-        '? Confirme que o pagamento foi recebido e que ainda não existe cupom emitido por fora.')) return;
+        '? Confira o pedido e confirme que ainda não existe cupom emitido por fora.')) return;
       const savedPin = requirePin ? null : sessionStorage.getItem('caseirao_admin_pin');
       const pin = savedPin || window.prompt('Digite o PIN da Central.');
       if (!pin) return;
