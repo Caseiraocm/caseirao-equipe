@@ -2,6 +2,7 @@
   'use strict';
 
   const states = new Map();
+  const endpoint = document.currentScript?.dataset.fiscalEndpoint || 'https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir';
 
   async function sendFiscal(endpoint, payload) {
     async function send(body) {
@@ -72,7 +73,6 @@
 
     panel.append(button, status);
 
-    const endpoint = 'https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir';
     if (order.status === 'entregue' || (order.type === 'delivery' && order.status === 'pronto')) {
       const issue = document.createElement('button');
       const lookup = document.createElement('button');
@@ -184,11 +184,17 @@
       const pin = savedPin || window.prompt('Digite o PIN da Central.');
       if (!pin) return;
       button.disabled = true;
-      button.textContent = 'Consultando Focus…';
+      button.textContent = action === 'conferir_itens' ? 'Conferindo itens…' : 'Consultando Focus…';
       try {
-        const { response, data } = await sendFiscal('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir', { order_number: number, action, pin });
+        const { response, data } = await sendFiscal(endpoint, { order_number: number, action, pin });
         const prefix = 'Pedido #' + number + '\n';
-        if (response.ok && data.status === 'autorizado') {
+        if (response.ok && data.status === 'conferencia_itens') {
+          const lines = data.items.map(item =>
+            item.quantidade_comercial + ' × ' + item.descricao + ' · R$ ' + item.valor_bruto +
+            (item.valor_desconto ? ' · desconto R$ ' + item.valor_desconto : '') +
+            (item.valor_frete ? ' · frete R$ ' + item.valor_frete : ''));
+          window.alert(prefix + lines.join('\n') + '\nTotal R$ ' + data.total);
+        } else if (response.ok && data.status === 'autorizado') {
           window.alert(prefix + 'NFC-e autorizada.' + (data.chave ? '\nChave: ' + data.chave : ''));
         } else {
           window.alert(prefix + (data.sefaz ? data.sefaz + ' · ' : '') +
@@ -203,12 +209,279 @@
     });
   }
 
+  function montarGestaoFiscal(toolbar) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'secondary';
+    toggle.textContent = 'Gestão Fiscal';
+    toggle.setAttribute('aria-expanded', 'false');
+
+    const panel = document.createElement('section');
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Gestão Fiscal');
+    panel.style.cssText = 'flex:1 0 100%;min-width:0;padding:8px 0';
+
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Buscar produto ou categoria';
+    search.setAttribute('aria-label', search.placeholder);
+    search.hidden = true;
+    const results = document.createElement('div');
+    results.style.cssText = 'max-height:60vh;overflow:auto;margin-top:8px';
+
+    const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    let products = [];
+    let drinks = [];
+    let pin;
+    let productId;
+
+    const create = document.createElement('button');
+    create.type = 'button';
+    create.textContent = 'Novo produto ou combo';
+    create.hidden = true;
+    const form = document.createElement('form');
+    form.hidden = true;
+    const name = document.createElement('input');
+    name.required = true;
+    name.maxLength = 120;
+    const price = document.createElement('input');
+    price.type = 'number';
+    price.step = '0.01';
+    price.min = '0.01';
+    price.max = '10000';
+    price.required = true;
+    const category = document.createElement('select');
+    const profile = document.createElement('select');
+    const combo = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = 'Composição fiscal do combo';
+    combo.append(legend);
+    const burger = document.createElement('select');
+    const fries = document.createElement('select');
+    const drink = document.createElement('select');
+    const burgerPrice = price.cloneNode();
+    const friesPrice = price.cloneNode();
+    const drinkPrice = price.cloneNode();
+    const formStatus = document.createElement('p');
+    formStatus.setAttribute('role', 'status');
+
+    const label = (text, control, parent = form) => {
+      const wrapper = document.createElement('label');
+      wrapper.style.cssText = 'display:block;margin:8px 0';
+      wrapper.append(text + ' ', control);
+      parent.append(wrapper);
+    };
+    const options = (control, values, placeholder = 'Selecione') => {
+      const empty = new Option(placeholder, '');
+      empty.disabled = true;
+      control.replaceChildren(empty, ...values.map(([id, text]) => new Option(text, id)));
+      control.value = '';
+      control.required = true;
+    };
+    const fiscalProfiles = {
+      'Hambúrgueres': [['hamburguer', 'Hambúrguer preparado como os lanches atuais']],
+      Batatas: [['batata', 'Batata frita do mesmo tipo das cadastradas']],
+      Lanches: [['misto', 'Misto quente do mesmo tipo do Misto cadastrado']],
+      Bebidas: [['suco', 'Suco da mesma categoria fiscal dos sucos cadastrados'],
+        ['bebida_revisao', 'Refrigerante, água ou outra bebida']],
+      Combos: [['combo', 'Hambúrguer, batata e refrigerante']],
+    };
+    options(category, Object.keys(fiscalProfiles).map(value => [value, value]));
+    function updateProfiles() {
+      options(profile, [...(fiscalProfiles[category.value] ?? []), ['revisao', 'Produto diferente ou tenho dúvida']]);
+      updateCombo();
+    }
+    function updateCombo() {
+      combo.hidden = profile.value !== 'combo';
+      combo.disabled = combo.hidden;
+    }
+    category.addEventListener('change', updateProfiles);
+    profile.addEventListener('change', updateCombo);
+    label('Nome', name);
+    label('Preço (R$)', price);
+    label('Categoria', category);
+    label('Tipo de produto', profile);
+    label('Hambúrguer', burger, combo);
+    label('Valor de referência do hambúrguer (R$)', burgerPrice, combo);
+    label('Batata frita', fries, combo);
+    label('Valor de referência da batata (R$)', friesPrice, combo);
+    label('Refrigerante padrão', drink, combo);
+    label('Valor de referência do refrigerante (R$)', drinkPrice, combo);
+    form.append(combo);
+    const submit = document.createElement('button');
+    submit.textContent = 'Classificar e salvar';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancelar';
+    cancel.addEventListener('click', () => { form.hidden = true; create.focus(); });
+    form.append(submit, cancel, formStatus);
+
+    function openForm(product) {
+      form.reset();
+      formStatus.textContent = '';
+      productId = product?.id ?? crypto.randomUUID();
+      name.value = product?.name ?? '';
+      price.value = product?.price ?? '';
+      category.value = product?.category ?? '';
+      category.disabled = Boolean(product);
+      updateProfiles();
+      profile.value = product?.category === 'Combos' ? 'combo' : '';
+      updateCombo();
+      const usable = (item, group) => item.category === group && item.fiscal &&
+        !item.fiscal.combo_review_required && item.fiscal.cfop === '5102' && item.fiscal.csosn === '102';
+      options(burger, products.filter(item => usable(item, 'Hambúrgueres')).map(item => [item.id, item.name]));
+      options(fries, products.filter(item => usable(item, 'Batatas')).map(item => [item.id, item.name]));
+      options(drink, drinks.map(item => [item.id, item.nome]));
+      const config = product?.configuracao;
+      if (config) {
+        burger.value = config.burger_id;
+        fries.value = config.fries_id;
+        drink.value = config.drink_id ?? '';
+        burgerPrice.value = config.burger_weight / 100;
+        friesPrice.value = config.fries_weight / 100;
+        drinkPrice.value = config.drink_weight / 100;
+      }
+      name.readOnly = price.readOnly = Boolean(product && !product.pendencia);
+      form.hidden = false;
+      name.focus();
+    }
+    create.addEventListener('click', () => openForm());
+
+    async function loadCatalog() {
+      const { response, data } = await sendFiscal(endpoint, { action: 'listar_catalogo_fiscal', pin });
+      if (!response.ok || !Array.isArray(data.produtos)) throw new Error(data.mensagem || 'Consulta fiscal indisponível.');
+      products = data.produtos;
+      drinks = data.bebidas ?? [];
+      create.hidden = false;
+      search.hidden = false;
+      render();
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const components = profile.value === 'combo' ? {
+        burger_id: burger.value, fries_id: fries.value, drink_id: drink.value,
+        burger_weight: Math.round(Number(burgerPrice.value) * 100),
+        fries_weight: Math.round(Number(friesPrice.value) * 100),
+        drink_weight: Math.round(Number(drinkPrice.value) * 100),
+      } : null;
+      submit.disabled = cancel.disabled = toggle.disabled = create.disabled = true;
+      formStatus.textContent = 'Salvando cadastro fiscal…';
+      try {
+        const { response, data } = await sendFiscal(endpoint, {
+          action: 'salvar_produto_fiscal', pin, product_id: productId,
+          name: name.value.trim(), price: Number(price.value), category: category.value,
+          profile: profile.value, combo: components,
+        });
+        if (!response.ok) throw new Error(data.mensagem || 'Não foi possível salvar.');
+        form.hidden = true;
+        try {
+          await loadCatalog();
+          feedback.textContent = data.mensagem + (data.ativo === false ? ' Produto salvo no cardápio como inativo.' : '');
+        } catch {
+          feedback.textContent = 'Cadastro salvo. Reabra Gestão Fiscal para atualizar a lista.';
+        }
+      } catch (error) {
+        formStatus.textContent = error.message || 'Confira a conexão e tente novamente.';
+      } finally {
+        submit.disabled = cancel.disabled = toggle.disabled = create.disabled = false;
+      }
+    });
+
+    function render() {
+      const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const term = normalize(search.value.trim());
+      const filtered = products.filter(item => normalize(item.name + ' ' + item.category).includes(term));
+      const list = document.createElement('ul');
+      list.style.cssText = 'list-style:none;margin:0;padding:0';
+      for (const product of filtered) {
+        const row = document.createElement('li');
+        row.style.cssText = 'padding:10px 0;border-bottom:1px solid #ddd';
+        const title = document.createElement('strong');
+        title.textContent = product.name + ' · ' + money.format(Number(product.price));
+        const summary = document.createElement('div');
+        summary.textContent = product.category + (product.active ? '' : ' · Inativo');
+        const status = document.createElement('div');
+        const fiscal = product.fiscal;
+        if (product.ficha_duplicada) status.textContent = 'Em revisão · mais de uma ficha vinculada';
+        else if (product.pendencia) status.textContent = product.pendencia;
+        else if (product.combo) status.textContent = 'Composição fiscal disponível';
+        else if (!fiscal) status.textContent = 'Sem ficha fiscal';
+        else if (fiscal.combo_review_required) status.textContent = 'Ficha marcada para revisão';
+        else status.textContent = 'Ficha cadastrada';
+        row.append(title, summary, status);
+        if (fiscal && (fiscal.ncm || fiscal.cfop || fiscal.csosn)) {
+          const codes = document.createElement('div');
+          codes.textContent = 'NCM ' + (fiscal.ncm || '—') + ' · CFOP ' + (fiscal.cfop || '—') +
+            ' · CSOSN ' + (fiscal.csosn || '—');
+          row.append(codes);
+        }
+        if (product.combo) {
+          const combo = document.createElement('div');
+          combo.textContent = [product.combo.lanche, product.combo.batata, product.combo.bebida].join(' + ');
+          row.append(combo);
+        }
+        if (product.pendencia || product.category === 'Combos') {
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.textContent = product.pendencia ? 'Completar ficha' : 'Configurar composição';
+          edit.addEventListener('click', () => {
+            if (!submit.disabled) openForm(product);
+          });
+          row.append(edit);
+        }
+        list.append(row);
+      }
+      results.replaceChildren(list);
+      feedback.textContent = filtered.length ? filtered.length + ' produto(s)' : 'Nenhum produto encontrado.';
+    }
+
+    search.addEventListener('input', render);
+    toggle.addEventListener('click', async () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      toggle.setAttribute('aria-expanded', String(opening));
+      if (!opening) {
+        products = [];
+        pin = null;
+        create.hidden = form.hidden = true;
+        search.value = '';
+        search.hidden = true;
+        results.replaceChildren();
+        return;
+      }
+      pin = sessionStorage.getItem('caseirao_admin_pin') || window.prompt('Digite o PIN da Central.');
+      if (!pin) {
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      toggle.disabled = true;
+      feedback.textContent = 'Consultando cadastro fiscal…';
+      try {
+        await loadCatalog();
+        search.focus();
+      } catch (error) {
+        feedback.textContent = error.message || 'Não foi possível carregar o cadastro. Tente novamente.';
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+
+    panel.append(feedback, create, form, search, results);
+    toolbar.append(toggle, panel);
+  }
+
   function mountFiscalShortcuts(header) {
     if (header.nextElementSibling?.matches('[data-fiscal-toolbar]')) return;
     const toolbar = document.createElement('div');
     toolbar.dataset.fiscalToolbar = 'true';
     toolbar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px';
     for (const [action, label] of [
+      ['conferir_itens', 'Conferir itens fiscais'],
       ['consultar', 'Consultar NFC-e'],
       ['emitir', 'Emitir NFC-e por pedido']
     ]) {
@@ -219,6 +492,7 @@
       bindFiscalShortcut(button, action, label);
       toolbar.append(button);
     }
+    montarGestaoFiscal(toolbar);
     header.after(toolbar);
   }
 
