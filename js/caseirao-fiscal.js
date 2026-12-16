@@ -11,7 +11,7 @@
     const id = String(order.id);
     const panel = document.createElement('section');
     panel.className = 'caseiraoFiscal';
-    panel.setAttribute('aria-label', 'Cupom fiscal em demonstração');
+    panel.setAttribute('aria-label', 'Cupom fiscal');
 
     const button = document.createElement('button');
     button.type = 'button';
@@ -35,6 +35,52 @@
     });
 
     panel.append(button, status);
+
+    const endpoint = 'https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir';
+    if (order.status === 'entregue') {
+      const issue = document.createElement('button');
+      const lookup = document.createElement('button');
+      const receipt = document.createElement('p');
+      issue.type = lookup.type = 'button';
+      issue.textContent = 'Emitir NFC-e';
+      lookup.textContent = 'Consultar NFC-e';
+      receipt.setAttribute('role', 'status');
+
+      async function run(event, action) {
+        event.stopPropagation();
+        if (action === 'emitir' && !window.confirm(
+          'Emitir NFC-e em produção para o pedido #' + (order.order_number || id) +
+          '? Confirme que este pedido ainda não tem cupom emitido por outro sistema.'
+        )) return;
+        const pin = window.prompt('Digite o PIN da Central.');
+        if (!pin) return;
+        issue.disabled = lookup.disabled = true;
+        receipt.textContent = 'Consultando a Focus NFe…';
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_id: id, action, pin })
+          });
+          const data = await response.json();
+          const authorized = response.ok && data.status === 'autorizado';
+          receipt.textContent = authorized
+            ? 'NFC-e autorizada' + (data.numero ? ' · nº ' + data.numero : '') + (data.chave ? ' · chave ' + data.chave : '')
+            : (data.sefaz ? data.sefaz + ' · ' : '') + (data.mensagem || 'Retorno fiscal indisponível.');
+          issue.dataset.authorized = String(authorized);
+        } catch {
+          receipt.textContent = 'Retorno indisponível. Use Consultar NFC-e antes de tentar emitir novamente.';
+        } finally {
+          issue.disabled = issue.dataset.authorized === 'true';
+          lookup.disabled = false;
+        }
+      }
+
+      issue.addEventListener('click', event => run(event, 'emitir'));
+      lookup.addEventListener('click', event => run(event, 'consultar'));
+      panel.append(issue, lookup, receipt);
+    }
+
     if (order.payment === 'Cartão Caseirão' && order.payment_status === 'on_account') {
       const test = document.createElement('button');
       test.type = 'button';
