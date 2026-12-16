@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const states = new Map();
   const endpoint = document.currentScript?.dataset.fiscalEndpoint || 'https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir';
 
   async function sendFiscal(endpoint, payload) {
@@ -40,77 +39,208 @@
   }
 
 
+  const fiscalReturns = new Map();
+  const moneyBR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fiscalDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' });
+
+  function fiscalButton(label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function fiscalPayment(order) {
+    if (order.payment === 'Cartão') {
+      return { credito_pos: 'Cartão de crédito', debito_pos: 'Cartão de débito' }[order.card_received_mode] || 'Cartão';
+    }
+    return order.payment || 'Pagamento não informado';
+  }
+
+  function fiscalPending(order) {
+    const paid = order.payment_status === (order.payment === 'Cartão Caseirão' ? 'on_account' : 'confirmed');
+    if (order.type === 'delivery') {
+      if (['em_rota', 'entregue'].includes(order.status)) {
+        return 'Pedido já saiu. Consulte a nota, se emitida. A emissão pelo fluxo atual fica bloqueada.';
+      }
+      if (order.status !== 'pronto') return 'Aguardando o pedido ficar pronto.';
+      if (['Pix', 'Cartão Caseirão'].includes(order.payment) && !paid) return 'Aguardando confirmação do pagamento.';
+    } else if (order.status !== 'entregue' || !paid) {
+      return 'Aguardando a finalização e a confirmação do pagamento.';
+    }
+    return '';
+  }
+
+  function openFiscalOrder(order) {
+    const id = String(order?.id || '');
+    if (!id || order.status === 'cancelado') return;
+    const active = document.querySelector('dialog[data-fiscal-order]');
+    if (active) return active.focus();
+
+    const dialog = document.createElement('dialog');
+    dialog.dataset.fiscalOrder = id;
+    dialog.setAttribute('aria-label', 'NFC-e do pedido');
+    dialog.style.cssText = 'width:min(94vw,560px);max-height:85vh;overflow:auto;border:1px solid #ddd;border-radius:12px;padding:16px;background:white;color:#21150f';
+    const title = document.createElement('h2');
+    title.textContent = 'NFC-e · Pedido #' + (order.order_number || 'selecionado');
+    const payment = document.createElement('p');
+    payment.textContent = fiscalPayment(order) + ' · ' + moneyBR.format(Number(order.total || 0));
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    feedback.textContent = fiscalReturns.get(id)?.message || fiscalPending(order) || 'Confira o pedido antes de emitir.';
+    const details = document.createElement('div');
+    const buttons = document.createElement('div');
+    buttons.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    let pin;
+    let checked = false;
+    let busy = false;
+
+    function renderPreview(data) {
+      const list = document.createElement('ul');
+      for (const item of data.items || []) {
+        const line = document.createElement('li');
+        line.textContent = item.quantidade_comercial + ' × ' + item.descricao + ' · ' + moneyBR.format(Number(item.valor_bruto));
+        list.append(line);
+      }
+      const totals = document.createElement('p');
+      totals.textContent = [
+        'Produtos ' + moneyBR.format(Number(data.subtotal)),
+        'Desconto ' + moneyBR.format(Number(data.desconto ?? 0)),
+        'Frete ' + moneyBR.format(Number(data.frete ?? 0)),
+        'Total ' + moneyBR.format(Number(data.total)),
+      ].join(' · ');
+      if (data.pagamento) payment.textContent = data.pagamento +
+        (data.pagamento_confirmado ? ' · Confirmado' : ' · Sem confirmação no pedido');
+      details.replaceChildren(list, totals);
+    }
+
+    function syncButtons() {
+      check.disabled = lookup.disabled = busy;
+      issue.disabled = busy || !checked || fiscalReturns.get(id)?.status === 'autorizado';
+    }
+
+    async function run(action) {
+      if (busy) return;
+      if (action === 'emitir') {
+        if (!checked || !window.confirm('Emitir NFC-e em produção para o pedido #' +
+            (order.order_number || id) + '? Confira se já existe cupom emitido por outro sistema.')) return;
+        checked = false;
+      }
+      if (action === 'conferir_itens') {
+        checked = false;
+        details.replaceChildren();
+      }
+      pin ||= sessionStorage.getItem('caseirao_admin_pin') || window.prompt('Digite o PIN da Central.');
+      if (!pin) return;
+      busy = true;
+      syncButtons();
+      feedback.textContent = action === 'conferir_itens' ? 'Conferindo itens do pedido…' : 'Aguardando retorno da Focus…';
+      try {
+        const { response, data } = await sendFiscal(endpoint, { action, order_id: id, pin });
+        if (response.status === 401) pin = null;
+        if (response.ok && data.status === 'conferencia_itens') {
+          renderPreview(data);
+          checked = Object.hasOwn(data, 'bloqueio_emissao') && !data.bloqueio_emissao;
+          feedback.textContent = data.bloqueio_emissao || (checked ? 'Itens conferidos. Você já pode solicitar a emissão.' : 'Itens conferidos.');
+          return;
+        }
+        const authorized = response.ok && data.status === 'autorizado';
+        const message = authorized
+          ? 'NFC-e autorizada' + (data.numero ? ' · nº ' + data.numero : '') + (data.chave ? ' · chave ' + data.chave : '')
+          : (data.sefaz ? data.sefaz + ' · ' : '') + (data.mensagem || 'Retorno fiscal indisponível.');
+        if (action === 'emitir' || (action === 'consultar' && response.ok)) {
+          fiscalReturns.set(id, { status: authorized ? 'autorizado' : data.status, message });
+          document.querySelector('section[aria-label="Fila de NFC-e"]')?.dispatchEvent(new Event('caseirao:fiscal-return'));
+        }
+        feedback.textContent = message;
+      } catch {
+        feedback.textContent = action === 'emitir'
+          ? 'Sem retorno da emissão. Consulte a NFC-e antes de tentar novamente.'
+          : 'Não foi possível conferir agora. Tente novamente.';
+      } finally {
+        busy = false;
+        syncButtons();
+      }
+    }
+
+    const check = fiscalButton('Conferir itens', () => run('conferir_itens'));
+    const lookup = fiscalButton('Consultar NFC-e', () => run('consultar'));
+    const issue = fiscalButton('Emitir NFC-e', () => run('emitir'));
+    const close = fiscalButton('Fechar', () => dialog.close());
+    syncButtons();
+    buttons.append(check, lookup, issue, close);
+    dialog.append(title, payment, feedback, details, buttons);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function mountFiscalQueue(header, toolbar) {
+    const panel = document.createElement('section');
+    panel.hidden = true;
+    panel.setAttribute('aria-label', 'Fila de NFC-e');
+    panel.style.cssText = 'flex:1 0 100%;min-width:0';
+    const status = document.createElement('p');
+    const list = document.createElement('div');
+    list.style.cssText = 'max-height:55vh;overflow:auto';
+    const filter = document.createElement('select');
+    filter.setAttribute('aria-label', 'Filtrar pedidos fiscais');
+    filter.append(new Option('Todos os pedidos do dia', 'all'), new Option('Para conferir', 'check'),
+      new Option('Aguardando ação', 'pending'), new Option('Autorizados consultados', 'authorized'));
+
+    function render() {
+      if (panel.hidden) return;
+      const today = fiscalDay.format(new Date());
+      const orders = (typeof admin === 'undefined' ? [] : admin?.orders || [])
+        .filter(order => order.id && order.status !== 'cancelado' && order.created_at &&
+          Number.isFinite(Date.parse(order.created_at)) && fiscalDay.format(new Date(order.created_at)) === today)
+        .sort((a, b) => Number(b.order_number) - Number(a.order_number));
+      const fragment = document.createDocumentFragment();
+      let shown = 0;
+      for (const order of orders) {
+        const returned = fiscalReturns.get(String(order.id));
+        const pending = fiscalPending(order);
+        const group = returned?.status === 'autorizado' ? 'authorized' : pending ? 'pending' : 'check';
+        if (filter.value !== 'all' && filter.value !== group) continue;
+        shown++;
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:8px 0;border-bottom:1px solid #ddd';
+        const title = document.createElement('strong');
+        title.textContent = '#' + order.order_number + ' · ' + fiscalPayment(order) + ' · ' + moneyBR.format(Number(order.total || 0));
+        const state = document.createElement('p');
+        state.textContent = returned?.message || pending || 'Para conferir';
+        row.append(title, state, fiscalButton('Abrir NFC-e #' + order.order_number, () => openFiscalOrder(order)));
+        fragment.append(row);
+      }
+      status.textContent = shown ? shown + ' pedido(s) na lista.' : 'Nenhum pedido nesse filtro.';
+      list.replaceChildren(fragment);
+    }
+
+    const toggle = fiscalButton('Fila de NFC-e', () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+      render();
+    });
+    toggle.setAttribute('aria-expanded', 'false');
+    filter.addEventListener('change', render);
+    panel.addEventListener('caseirao:fiscal-return', render);
+    toolbar.append(toggle, panel);
+    panel.append(filter, fiscalButton('Atualizar lista', render), status, list);
+
+  }
+
   function addAction(options, order) {
     if (!options || !order?.id || order.status === 'cancelado') return;
-    if (order.payment === 'Cartão Caseirão' && order.payment_status !== 'on_account') return;
     if (options.closest('.orderBody')?.querySelector('.caseiraoFiscal')) return;
-
-    const id = String(order.id);
     const panel = document.createElement('section');
     panel.className = 'caseiraoFiscal';
     panel.setAttribute('aria-label', 'Cupom fiscal');
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Simular emissão de cupom';
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-
-    function render() {
-      const simulated = states.has(id);
-      button.disabled = simulated;
-      const detail = order.payment === 'Cartão Caseirão' ? ' Cartão Caseirão · venda a prazo.' : '';
-      status.textContent = (simulated
-        ? 'Simulação concluída para este pedido. Nenhuma nota fiscal foi emitida.'
-        : 'Demonstração. Emissão fiscal aguardando configuração.') + detail;
-    }
-
-    button.addEventListener('click', event => {
+    panel.append(fiscalButton('Abrir NFC-e do pedido', event => {
       event.stopPropagation();
-      states.set(id, true);
-      render();
-    });
-
-    panel.append(button, status);
-
-    if (order.status === 'entregue' || (order.type === 'delivery' && order.status === 'pronto')) {
-      const issue = document.createElement('button');
-      const lookup = document.createElement('button');
-      const receipt = document.createElement('p');
-      issue.type = lookup.type = 'button';
-      issue.textContent = 'Emitir NFC-e';
-      lookup.textContent = 'Consultar NFC-e';
-      receipt.setAttribute('role', 'status');
-
-      async function run(event, action) {
-        event.stopPropagation();
-        if (action === 'emitir' && !window.confirm(
-          'Emitir NFC-e em produção para o pedido #' + (order.order_number || id) +
-          '? Confirme que este pedido ainda não tem cupom emitido por outro sistema.'
-        )) return;
-        const pin = window.prompt('Digite o PIN da Central.');
-        if (!pin) return;
-        issue.disabled = lookup.disabled = true;
-        receipt.textContent = 'Consultando a Focus NFe…';
-        try {
-          const { response, data } = await sendFiscal(endpoint, { order_id: id, action, pin });
-          const authorized = response.ok && data.status === 'autorizado';
-          receipt.textContent = authorized
-            ? 'NFC-e autorizada' + (data.numero ? ' · nº ' + data.numero : '') + (data.chave ? ' · chave ' + data.chave : '')
-            : (data.sefaz ? data.sefaz + ' · ' : '') + (data.mensagem || 'Retorno fiscal indisponível.');
-          issue.dataset.authorized = String(authorized);
-        } catch {
-          receipt.textContent = 'Retorno indisponível. Use Consultar NFC-e antes de tentar emitir novamente.';
-        } finally {
-          issue.disabled = issue.dataset.authorized === 'true';
-          lookup.disabled = false;
-        }
-      }
-
-      issue.addEventListener('click', event => run(event, 'emitir'));
-      lookup.addEventListener('click', event => run(event, 'consultar'));
-      panel.append(issue, lookup, receipt);
-    }
+      openFiscalOrder(order);
+    }));
 
     if (order.payment === 'Cartão Caseirão' && order.payment_status === 'on_account') {
       const test = document.createElement('button');
@@ -144,7 +274,6 @@
       panel.append(test, result);
     }
     options.append(panel);
-    render();
   }
 
   const anchors = '[data-sale-receipt], [data-fin-payment]';
@@ -503,6 +632,7 @@
       toolbar.append(button);
     }
     montarGestaoFiscal(header, toolbar);
+    mountFiscalQueue(header, toolbar);
     header.after(toolbar);
   }
 
