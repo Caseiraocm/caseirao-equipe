@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'caseirao-equipe-20261211-troco-entregador';
+const CACHE = 'caseirao-equipe-20261216-recebimento';
 const APP_SHELL = ['./css/paleta-caseirao.css','./css/entry.css','./css/central-gestao.css','./js/change-credit.js','./js/roleta-admin.js','./css/roleta-admin.css','./js/feedback-thread.js','./css/feedback-thread.css','./js/feedback-admin.js', './css/central-payment.css', './css/orders-counter.css', './js/orders-counter.js', './js/business-finance-core.js', './js/business-finance-ui.js', './css/business-finance.css', './js/fidelidade-admin.js','./js/tax-reserve.js', './css/tax-reserve.css','./js/chat-media.js','./js/customer-support.js','./css/customer-support.css','./css/order-card-actions.css','./css/driver-dashboard.css','./css/balcao-carrossel.css','./css/balcao-adm.css','./js/balcao-carrossel.js','./js/balcao-adm.js','./js/combo-refrigerantes.js','./css/combo-refrigerantes.css',
   './css/caseirao-card-pilot.css','./js/caseirao-card-pilot.js','./js/caseirao-card-admin.js',
   './css/central-menu.css',
@@ -13,7 +13,7 @@ const APP_SHELL = ['./css/paleta-caseirao.css','./css/entry.css','./css/central-
   './css/appearance.css', './js/appearance.js',
   './css/premium-modelo2.css', './js/premium-modelo2.js', './assets/logo-caseirao.jpg', './css/login-option2-fix.css', './css/central-pedidos-primeiro-v11.css', './css/pedido-selecionado-v13.css', './js/central-pedidos-primeiro-v11.js', './js/printing-auto-final-fix.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './css/base.css', './css/admin.css', './css/premium-v52.css', './css/professional.css', './css/central-compacta.css', './assets/chapeiro-preparo.webp', './css/owner-header.css', './css/caseirao-signature-60.css', './css/order-items-v7.css', './css/alertas-sonoros-v8.css',
-  './js/config.js', './js/foundation.js', './js/admin.js', './js/tables.js', './js/team.js', './js/delivery.js',
+  './js/config.js', './js/foundation.js', './js/confirmar-recebimento.js', './js/admin.js', './js/tables.js', './js/team.js', './js/delivery.js',
   './js/operations.js', './js/management.js', './js/runtime-bridge.js', './js/printing.js', './js/admin-ui.js',
   './js/whatsapp-coexistence.js', './js/professional-shell.js', './js/central-compacta.js', './js/owner-header.js', './js/order-items-v7.js', './js/alertas-sonoros-v8.js'
 ];
