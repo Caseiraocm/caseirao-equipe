@@ -138,16 +138,15 @@
         <h1 id="tableCheckoutTitle" tabindex="-1">Receber · ${esc(name)}</h1>
         <div class="tableCheckoutGrid">
           <section class="tableCheckoutSummary" aria-labelledby="tableCheckoutSummaryTitle">
-            <h2 id="tableCheckoutSummaryTitle">Resumo da mesa</h2>
+            <h2 id="tableCheckoutSummaryTitle">Itens em aberto</h2>
             <div class="tableCheckoutLines"></div>
           </section>
           <section class="tableCheckoutPayment" aria-label="Pagamento">
             <div class="tableCheckoutTotal">
               <span>Saldo em aberto</span>
               <strong id="tableCheckoutAmount">—</strong>
-              <svg viewBox="0 0 230 180" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M2 181 115 34q8-10 22-10h94M44 181l89-109q8-10 22-10h76M86 181l65-70q8-10 22-10h58"/></svg>
             </div>
-            <p id="tableCheckoutSelection" aria-live="polite"></p>
+            <div class="mesaSelectionTotal"><span>Total selecionado</span><strong id="tableCheckoutSelection" aria-live="polite"></strong></div>
             <div id="tableCheckoutControls"></div>
             <p id="tableCheckoutNotice" role="status"></p>
             <button type="button" id="tableCheckoutBack">Voltar para a mesa</button>
@@ -164,7 +163,7 @@
     const lines = view.querySelector('.tableCheckoutLines');
     const back = view.querySelector('#tableCheckoutBack');
     const navigation = [...view.querySelectorAll('[data-checkout-tab]')];
-    view.querySelector('h1').focus();
+    view.querySelector('h1').focus({ preventScroll: true });
 
     function showNotice(message, error = false) {
       notice.textContent = message;
@@ -207,7 +206,7 @@
 
     function updateSelection() {
       const total = selectionTotal();
-      view.querySelector('#tableCheckoutSelection').textContent = 'Selecionado para esta pessoa: ' + money(total);
+      view.querySelector('#tableCheckoutSelection').textContent = money(total);
       const button = controls.querySelector('#tableCheckoutConfirm');
       if (button) {
         button.textContent = 'Receber ' + money(total);
@@ -221,29 +220,45 @@
       view.querySelector('#tableCheckoutAmount').textContent = balance ? money(balance.remaining_cents) : '—';
       const catalog = adminMode ? (admin?.products || data.products || []) : (employeeSnapshot?.products || []);
       const images = new Map(catalog.map(product => [String(product.id), product.image_url]));
-      lines.innerHTML = balance ? `<p>Total da mesa <b>${money(balance.total_cents)}</b></p>` + (balance.items.map((item, index) => {
-        const left = Number(item.remaining_quantity);
+      const rows = (balance?.items || []).flatMap((item, index) => {
         const photo = images.get(String(item.product_id));
-        const value = money(Math.round(Number(item.total_cents) / Number(item.quantity)));
-        return `<div class="tableCheckoutLine mesaPaymentLine">
-          ${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : ''}
-          <span><strong>${esc(item.name)}</strong><small>${value} por unidade · ${left} em aberto</small>
-            ${item.addons?.length ? '<small>' + item.addons.map(esc).join(' · ') + '</small>' : ''}
-            ${Number(item.paid_quantity) ? '<small>' + Number(item.paid_quantity) + ' já pago(s)</small>' : ''}
-          </span>
-          ${left > 0 ? `<label>Qtd. a pagar <input aria-label="Quantidade de ${esc(item.name)} a pagar"
-            type="number" inputmode="numeric" min="0" max="${left}" step="1" value="0" data-mesa-line="${index}"></label>` : '<b>Pago</b>'}
-        </div>`;
-      }).join('') || '<p>Nenhum item lançado.</p>') : '<p>Consultando a comanda…</p>';
-      for (const input of lines.querySelectorAll('[data-mesa-line]')) {
-        input.oninput = () => {
-          const item = balance.items[Number(input.dataset.mesaLine)];
-          const qty = Math.max(0, Math.min(Number(item.remaining_quantity), Math.trunc(Number(input.value) || 0)));
-          if (input.value !== '' && Number(input.value) !== qty) input.value = qty;
-          if (qty) selected.set(item.id, qty);
-          else selected.delete(item.id);
-          updateSelection();
-        };
+        const details = [item.order_number ? 'Pedido #' + item.order_number : '', ...(item.addons || [])].filter(Boolean);
+        return Array.from({ length: Number(item.remaining_quantity) }, (_, unit) => `
+          <label class="mesaPaymentLine">
+            ${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : '<span class="mesaPaymentPhoto" aria-hidden="true"></span>'}
+            <span class="mesaPaymentName"><strong>${esc(item.name)}</strong>
+              ${details.length ? '<small>' + details.map(esc).join(' · ') + '</small>' : ''}
+            </span>
+            <b class="mesaPaymentPrice">${money(shareOfLine(item, unit + 1) - shareOfLine(item, unit))}</b>
+            <input type="checkbox" data-mesa-line="${index}"
+              aria-label="Selecionar ${esc(item.name)}, unidade ${unit + 1}${item.order_number ? ', pedido ' + esc(item.order_number) : ''}">
+          </label>`);
+      });
+      lines.innerHTML = balance ? (rows.join('') || '<p>Nenhum item em aberto.</p>') : '<p>Consultando a comanda…</p>';
+      let rowStart = 0;
+      const checkboxes = [...lines.querySelectorAll('[data-mesa-line]')];
+      const groups = (balance?.items || []).map(item => {
+        const start = rowStart;
+        rowStart += Number(item.remaining_quantity);
+        return checkboxes.slice(start, rowStart);
+      });
+      lines.onchange = event => {
+        const input = event.target.closest('[data-mesa-line]');
+        if (!input || busy || pending || closed || reloadError) return;
+        const index = Number(input.dataset.mesaLine);
+        const item = balance.items[index];
+        const quantity = (selected.get(item.id) || 0) + (input.checked ? 1 : -1);
+        if (quantity) selected.set(item.id, quantity);
+        else selected.delete(item.id);
+        let counted = 0;
+        for (const checkbox of groups[index]) {
+          const before = checkbox.checked ? counted++ : quantity;
+          checkbox.previousElementSibling.textContent = money(shareOfLine(item, before + 1) - shareOfLine(item, before));
+        }
+        updateSelection();
+      };
+      if (balance) {
+        lines.insertAdjacentHTML('beforeend', `<div class="mesaAccountTotal"><span>Total da mesa</span><b>${money(balance.total_cents)}</b></div>`);
       }
       if (Number(balance?.paid_cents) > 0) {
         lines.insertAdjacentHTML('beforeend', `<div class="tableCheckoutLine tableCheckoutPaid"><span>Já recebido</span><b>${money(balance.paid_cents)}</b></div>`);
