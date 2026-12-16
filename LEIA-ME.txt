@@ -1,25 +1,19 @@
-Integração da simulação fiscal no Caseirão Equipe
+CASEIRÃO BURGER
+Pagamento de mesa por itens
 
-Extraia este ZIP em uma pasta separada. Execute na sua cópia de teste da Central:
-python aplicar.py /caminho/para/caseirao-equipe
+Publique juntos index.html, sw.js, css/fechamento-mesas.css e
+js/mesa-pagar-itens.js no repositório Caseiraocm/caseirao-equipe,
+preservando essas pastas. Assim que a atualização estiver no ar,
+reabra o app da Equipe para carregar os novos arquivos.
 
-O comando atualiza o index.html e o arquivo js/central-compacta.js da cópia
-indicada, com backup local. Se os arquivos do simulador estiverem ausentes,
-o comando copia o JS e o CSS incluídos. Para atualizar o Apache, publique
-somente index.html, js/central-compacta.js e os dois arquivos caseirao-fiscal.
-Guarde aplicar.py e os backups fora da pasta pública.
+Na mesa ocupada, abra a cobrança. Informe quantas unidades serão
+pagas, selecione Pix, Dinheiro ou Cartão e confirme após receber.
+O pagamento recebe um identificador M-000000 e baixa as unidades.
+A mesa fecha automaticamente ao quitar toda a comanda.
 
-Atualize o Caseirão Equipe e abra Pedidos. Em um pedido não cancelado,
-use os três pontos de Outras ações e clique em Simular emissão de cupom.
-Essa ação faz uma demonstração na tela e não envia dados à SEFAZ.
+Na Central, abra Mesas e depois Vendas das mesas. Selecione a data
+e expanda um recebimento para consultar os itens. A venda conserva
+o vínculo com os pedidos originais, quando disponível no registro.
+O número com prefixo M é interno, separado do número da NFC-e.
 
-Se for editar direto no painel do Apache:
-1. No index.html, antes da tag que carrega central-compacta.js, coloque
-   as duas linhas abaixo se ainda estiverem ausentes.
-<link rel="stylesheet" href="./css/caseirao-fiscal.css?v=1">
-<script src="./js/caseirao-fiscal.js?v=1"></script>
-2. Na tag de central-compacta.js, troque o parâmetro v por
-   ?v=20261214-simulacao-fiscal para carregar a revisão.
-3. Em js/central-compacta.js, na função que monta o menu Outras ações,
-   logo depois de body.appendChild(dock);, inclua esta linha uma vez:
-window.caseiraoFiscal?.addAction(dock.querySelector('.statusDockOptions'), order);
+O Supabase já recebeu a numeração e a consulta de pagamentos.
