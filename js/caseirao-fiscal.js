@@ -151,14 +151,7 @@
   }
 
 
-  function mountFiscalShortcut(header, action, label) {
-    if (header.querySelector('[data-fiscal-by-number="' + action + '"]')) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'secondary';
-    button.dataset.fiscalByNumber = action;
-    button.textContent = label;
-    header.insertBefore(button, header.querySelector('#adminLogout'));
+  function bindFiscalShortcut(button, action, label) {
     button.addEventListener('click', async () => {
       const number = window.prompt('Número do pedido finalizado (sem #).')?.trim();
       if (!number) return;
@@ -191,9 +184,26 @@
   }
 
   function mountFiscalShortcuts(header) {
-    mountFiscalShortcut(header, 'consultar', 'Consultar NFC-e');
-    mountFiscalShortcut(header, 'emitir', 'Emitir NFC-e por pedido');
+    if (header.nextElementSibling?.matches('[data-fiscal-toolbar]')) return;
+    const toolbar = document.createElement('div');
+    toolbar.dataset.fiscalToolbar = 'true';
+    toolbar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px';
+    for (const [action, label] of [
+      ['consultar', 'Consultar NFC-e'],
+      ['emitir', 'Emitir NFC-e por pedido']
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = label;
+      bindFiscalShortcut(button, action, label);
+      toolbar.append(button);
+    }
+    header.after(toolbar);
   }
+
+  const entryLookup = document.getElementById('teamFiscalLookup');
+  if (entryLookup) bindFiscalShortcut(entryLookup, 'consultar', 'Consultar NFC-e');
 
   function scan(node) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
