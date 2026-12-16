@@ -1,70 +1,29 @@
-CASEIRÃO BURGER | GESTÃO FISCAL PARA HOMOLOGAÇÃO
+CASEIRÃO BURGER | FILA DE NFC-e E CONFERÊNCIA POR PEDIDO
 
-O pacote contém a tela da Central, a função fiscal e uma migração
-para um projeto Supabase de homologação. A produção não foi alterada.
+Publicação no GitHub Pages
+1. Extraia este ZIP.
+2. No repositório Caseiraocm/caseirao-equipe, substitua index.html
+   e js/caseirao-fiscal-v6.js. O index aponta para a versão nova do
+   script para que o navegador recarregue o JavaScript.
+3. Abra Central ADM. Os atalhos Gestão Fiscal e Fila de NFC-e ficam
+   no topo. No card do pedido, use Abrir NFC-e do pedido.
 
-USO NA CENTRAL
+A fila usa os pedidos do dia carregados pela Central. É possível
+filtrar por pedidos para conferir, aguardando ação e notas
+autorizadas consultadas nesta sessão. A consulta à Focus é feita
+por pedido. A lista não presume que um pedido tem ou não tem nota.
 
-1. Na tela inicial da Equipe, Gestão Fiscal aparece após Emitir
-   NFC-e por pedido. Dentro da Central ADM, aparece junto de Sair.
-   Abra Gestão Fiscal, use o PIN da Central e escolha Novo produto
-   ou combo.
-2. Informe nome, preço e categoria. Confirme o tipo de produto.
-3. Quando houver uma regra única no catálogo para o tipo confirmado,
-   a ficha recebe os códigos existentes automaticamente. Os produtos
-   novos são cadastrados como inativos para conferência no cardápio.
-4. Para um combo, selecione o hambúrguer, a batata e a bebida padrão.
-   Informe os valores de referência para o rateio. A bebida efetiva
-   é a selecionada no pedido. A composição usa os valores do pedido
-   e as diferenças de centavos são conciliadas antes da conferência.
-5. Use Conferir itens fiscais e informe o número de um pedido de teste.
-   A tela mostra os itens, descontos, frete e o total calculado.
+A conferência mostra os itens, a forma de pagamento, os descontos,
+o frete e o total. Ela indica bloqueios antes de habilitar a emissão.
+É necessário confirmar explicitamente para enviar uma nota.
+Se a emissão ficar sem retorno, consulte a nota antes de tentar de novo.
 
-FICHAS DE BEBIDAS
+A função do Supabase com os detalhes da conferência já está
+publicada. A cópia do código da função segue neste ZIP para
+referência. Não há migração adicional para instalar.
 
-A consulta inclui a receita padrão de goiaba, acerola e maracujá,
-todos de 300 ml. O NCM proposto da goiaba e as revisões dos outros
-sabores aparecem junto à ficha atualmente cadastrada. A água
-mineral de 510 ml tem anotação própria. As anotações são somente
-para revisão e não substituem os campos usados na NFC-e.
-
-COBERTURA
-
-A classificação automática reaproveita as fichas existentes para
-hambúrguer, batata, misto e suco de tipo compatível. Refrigerantes
-e água cadastrados como itens avulsos, produtos sem perfil inequívoco
-e casos fiscais fora das regras do emissor ficam como pendência.
-O lançamento inativo pode ser completado pela própria aba quando
-se encaixar numa regra disponível. A rotina não exige aprovação
-individual do contador. Os códigos foram reaproveitados do
-cadastro existente do Caseirão.
-
-O combo suportado é composto por um hambúrguer, uma batata e um
-refrigerante vinculado ao checkout. A configuração dos combos
-existentes passa a valer para pedidos feitos depois de salvar.
-O emissor continua a usar a composição anterior para pedidos de
-antes da mudança. A rotina de juros do Cartão Caseirão e os demais
-limites do emissor não foram ampliados.
-
-INSTALAÇÃO EM HOMOLOGAÇÃO
-
-1. Use um Supabase de teste com a estrutura do Caseirão. Aplique
-   supabase/migrations/20261216220000_gestao_fiscal.sql nesse projeto.
-2. Configure GESTAO_FISCAL_HOMOLOGACAO=true e defina
-   GESTAO_FISCAL_ORIGEM para a origem exata da Central de teste.
-   Use dados e PIN de teste. A função bloqueia a comunicação com a
-   Focus enquanto a primeira configuração estiver ativa.
-3. Publique supabase/functions/caseirao-nfce-emitir/index.ts em
-   homologação com a configuração de JWT da função original
-   (verify_jwt=false). A própria função verifica o PIN e o limite
-   de tentativas antes de consultar ou gravar.
-4. Na Central de teste, substitua index.html, js/caseirao-fiscal-v6.js
-   e css/caseirao-fiscal.css pelos arquivos com os mesmos caminhos.
-   Antes de publicar, acrescente data-fiscal-endpoint na tag do
-   script fiscal em index.html, com a URL completa da função do
-   projeto de teste. Sem esse atributo, o JavaScript usa a URL
-   do Supabase atual do Caseirão. O index.html já inclui uma nova
-   versão na URL do JavaScript para forçar a atualização no navegador.
-5. Confira cadastro, ativação pelo cardápio, seleção de refrigerante
-   e pedido. Compare a retirada com desconto e a entrega com frete.
-   A homologação local usou dados simulados e não enviou NFC-e.
+O aplicativo do entregador já registra a forma de pagamento no
+momento da conclusão e a Central usa o pagamento salvo no pedido.
+Uma entrega que já saiu ou foi finalizada pode ser consultada
+pela fila. O emissor atual impede a emissão após a saída.
+Nenhuma NFC-e real foi emitida para testar esta atualização.
