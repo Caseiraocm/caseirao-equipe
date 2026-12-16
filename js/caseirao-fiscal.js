@@ -3,6 +3,23 @@
 
   const states = new Map();
 
+  async function sendFiscal(endpoint, payload) {
+    async function send(body) {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return { response, data: await response.json() };
+    }
+    const initial = await send(payload);
+    if (initial.data.status !== 'detalhe_cartao') return initial;
+    const chosen = window.prompt('No comprovante da maquininha, digite 1 para crédito ou 2 para débito.')?.trim();
+    if (chosen !== '1' && chosen !== '2') return initial;
+    return send({ ...payload, card_mode: chosen === '1' ? 'credito_pos' : 'debito_pos' });
+  }
+
+
   function addAction(options, order) {
     if (!options || !order?.id || order.status === 'cancelado') return;
     if (order.payment === 'Cartão Caseirão' && order.payment_status !== 'on_account') return;
@@ -57,12 +74,7 @@
         issue.disabled = lookup.disabled = true;
         receipt.textContent = 'Consultando a Focus NFe…';
         try {
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ order_id: id, action, pin })
-          });
-          const data = await response.json();
+          const { response, data } = await sendFiscal(endpoint, { order_id: id, action, pin });
           const authorized = response.ok && data.status === 'autorizado';
           receipt.textContent = authorized
             ? 'NFC-e autorizada' + (data.numero ? ' · nº ' + data.numero : '') + (data.chave ? ' · chave ' + data.chave : '')
@@ -161,12 +173,7 @@
       button.disabled = true;
       button.textContent = 'Consultando Focus…';
       try {
-        const response = await fetch('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order_number: number, action: 'emitir', pin })
-        });
-        const data = await response.json();
+        const { response, data } = await sendFiscal('https://jhvtjhjzlljqfzdccrxc.supabase.co/functions/v1/caseirao-nfce-emitir', { order_number: number, action: 'emitir', pin });
         const prefix = 'Pedido #' + number + '\n';
         if (response.ok && data.status === 'autorizado') {
           window.alert(prefix + 'NFC-e autorizada.' + (data.chave ? '\nChave: ' + data.chave : ''));
