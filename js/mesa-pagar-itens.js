@@ -51,9 +51,67 @@
   openRemoteClose = (table, session) => openCheckoutForTable(table, session, true);
   openEmployeeClose = (table, session) => openCheckoutForTable(table, session, false);
 
+  const receiptLabel = number => 'M-' + String(number).padStart(6, '0');
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
+  const shareOfLine = (item, quantity) =>
+    Number(BigInt(item.total_cents) * BigInt(Number(item.paid_quantity) + quantity) / BigInt(item.quantity))
+    - Number(item.paid_cents);
+  const paymentItems = payment => (payment.items || []).map(item =>
+    `<li>${Number(item.qty)}× ${esc(item.name)}${item.addons?.length ? ' · ' + item.addons.map(esc).join(', ') : ''}
+      ${item.order_number ? ' · Pedido #' + esc(item.order_number) : ''} <b>${money(item.amount_cents)}</b></li>`).join('');
+
+  const renderTablesBase = renderRemoteTables;
+  renderRemoteTables = async function (box) {
+    await renderTablesBase(box);
+    if (!box.isConnected || adminTab !== 'mesas' || box.querySelector('#tablePaymentHistory')) return;
+    const button = document.createElement('button');
+    button.id = 'tablePaymentHistory';
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = 'Vendas das mesas';
+    button.onclick = openPaymentHistory;
+    box.prepend(button);
+  };
+
+  function openPaymentHistory() {
+    modal(`<div class="sheeth"><h2>Vendas das mesas</h2></div>
+      <label for="mesaHistoryDay">Data</label><input type="date" id="mesaHistoryDay" class="in">
+      <div id="mesaHistoryRows" aria-live="polite"></div><button type="button" id="mesaHistoryMore" class="secondary" hidden>Ver mais</button>
+      <button type="button" id="mesaHistoryBack" class="secondary">Voltar para mesas</button>`, true);
+    const day = $('#mesaHistoryDay'), rows = $('#mesaHistoryRows'), more = $('#mesaHistoryMore');
+    let offset = 0, request = 0;
+    day.value = today();
+    async function load(reset) {
+      const token = ++request;
+      more.hidden = true;
+      if (reset) { offset = 0; rows.textContent = 'Carregando vendas…'; }
+      try {
+        const result = await employeeApi('table_payment_history', { day: day.value, offset }, true);
+        if (token !== request || !rows.isConnected) return;
+        if (reset) rows.replaceChildren();
+        for (const payment of result.payments) {
+          const table = payment.table_sessions?.restaurant_tables?.table_number;
+          rows.insertAdjacentHTML('beforeend', `<details class="mesaReceipt"><summary><b>${receiptLabel(payment.receipt_number)}</b>
+            · Mesa ${esc(table ?? '—')} · ${esc(payment.method)} · ${money(payment.amount_cents)}</summary>
+            <ul>${paymentItems(payment)}</ul></details>`);
+        }
+        offset += result.payments.length;
+        if (!offset) rows.textContent = 'Nenhuma venda de mesa nesta data.';
+        more.hidden = !result.more;
+      } catch (error) {
+        if (token === request) rows.textContent = error.message || 'Não foi possível consultar as vendas.';
+      }
+    }
+    more.onclick = () => load(false);
+    day.onchange = () => load(true);
+    $('#mesaHistoryBack').onclick = () => { adminTab = 'mesas'; renderAdmin(); };
+    void load(true);
+  }
+
   async function openCheckoutForTable(table, session, adminMode) {
     const name = 'Mesa ' + String(table.table_number).padStart(2, '0');
     const storageKey = 'caseirao_item_payment_' + session.id;
+    const selected = new Map();
     let balance, busy = false, pending = null, closed = false, reloadError = '';
 
     try {
@@ -77,7 +135,7 @@
       </aside>
       <main class="tableCheckoutMain" aria-labelledby="tableCheckoutTitle">
         <p class="tableCheckoutCrumb">Mesas <span>/</span> <strong>${esc(name)}</strong></p>
-        <h1 id="tableCheckoutTitle" tabindex="-1">Fechar ${esc(name.toLowerCase())}</h1>
+        <h1 id="tableCheckoutTitle" tabindex="-1">Receber · ${esc(name)}</h1>
         <div class="tableCheckoutGrid">
           <section class="tableCheckoutSummary" aria-labelledby="tableCheckoutSummaryTitle">
             <h2 id="tableCheckoutSummaryTitle">Resumo da mesa</h2>
@@ -85,10 +143,11 @@
           </section>
           <section class="tableCheckoutPayment" aria-label="Pagamento">
             <div class="tableCheckoutTotal">
-              <span>Total a receber</span>
+              <span>Saldo em aberto</span>
               <strong id="tableCheckoutAmount">—</strong>
               <svg viewBox="0 0 230 180" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M2 181 115 34q8-10 22-10h94M44 181l89-109q8-10 22-10h76M86 181l65-70q8-10 22-10h58"/></svg>
             </div>
+            <p id="tableCheckoutSelection" aria-live="polite"></p>
             <div id="tableCheckoutControls"></div>
             <p id="tableCheckoutNotice" role="status"></p>
             <button type="button" id="tableCheckoutBack">Voltar para a mesa</button>
@@ -136,20 +195,63 @@
       for (const button of navigation) button.disabled = value;
       for (const input of controls.querySelectorAll('input')) input.disabled = value;
       const action = controls.querySelector('button');
-      if (action) action.disabled = value || (action.id === 'tableCheckoutConfirm' && !controls.querySelector('input:checked'));
+      for (const input of lines.querySelectorAll('input')) input.disabled = value || Boolean(pending) || closed || Boolean(reloadError);
+      if (action) action.disabled = value;
+      updateSelection();
+    }
+
+    function selectionTotal() {
+      return (balance?.items || []).reduce((total, item) =>
+        total + (selected.has(item.id) ? shareOfLine(item, selected.get(item.id)) : 0), 0);
+    }
+
+    function updateSelection() {
+      const total = selectionTotal();
+      view.querySelector('#tableCheckoutSelection').textContent = 'Selecionado para esta pessoa: ' + money(total);
+      const button = controls.querySelector('#tableCheckoutConfirm');
+      if (button) {
+        button.textContent = 'Receber ' + money(total);
+        button.disabled = busy || total <= 0 || !controls.querySelector('input:checked');
+      }
     }
 
     function draw() {
       if (!view.isConnected) return;
+      selected.clear();
       view.querySelector('#tableCheckoutAmount').textContent = balance ? money(balance.remaining_cents) : '—';
-      lines.innerHTML = balance ? balance.items.map(item => `<div class="tableCheckoutLine">
-        <span>${Number(item.quantity)}× ${esc(item.name)}
-          ${item.addons?.length ? '<small>' + item.addons.map(esc).join(' · ') + '</small>' : ''}
-          ${Number(item.paid_quantity) ? '<small>' + Number(item.paid_quantity) + ' já pago(s)</small>' : ''}
-        </span><b>${money(item.total_cents)}</b>
-      </div>`).join('') || '<p>Nenhum item lançado.</p>' : '<p>Consultando a comanda…</p>';
+      const catalog = adminMode ? (admin?.products || data.products || []) : (employeeSnapshot?.products || []);
+      const images = new Map(catalog.map(product => [String(product.id), product.image_url]));
+      lines.innerHTML = balance ? `<p>Total da mesa <b>${money(balance.total_cents)}</b></p>` + (balance.items.map((item, index) => {
+        const left = Number(item.remaining_quantity);
+        const photo = images.get(String(item.product_id));
+        const value = money(Math.round(Number(item.total_cents) / Number(item.quantity)));
+        return `<div class="tableCheckoutLine mesaPaymentLine">
+          ${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : ''}
+          <span><strong>${esc(item.name)}</strong><small>${value} por unidade · ${left} em aberto</small>
+            ${item.addons?.length ? '<small>' + item.addons.map(esc).join(' · ') + '</small>' : ''}
+            ${Number(item.paid_quantity) ? '<small>' + Number(item.paid_quantity) + ' já pago(s)</small>' : ''}
+          </span>
+          ${left > 0 ? `<label>Qtd. a pagar <input aria-label="Quantidade de ${esc(item.name)} a pagar"
+            type="number" inputmode="numeric" min="0" max="${left}" step="1" value="0" data-mesa-line="${index}"></label>` : '<b>Pago</b>'}
+        </div>`;
+      }).join('') || '<p>Nenhum item lançado.</p>') : '<p>Consultando a comanda…</p>';
+      for (const input of lines.querySelectorAll('[data-mesa-line]')) {
+        input.oninput = () => {
+          const item = balance.items[Number(input.dataset.mesaLine)];
+          const qty = Math.max(0, Math.min(Number(item.remaining_quantity), Math.trunc(Number(input.value) || 0)));
+          if (input.value !== '' && Number(input.value) !== qty) input.value = qty;
+          if (qty) selected.set(item.id, qty);
+          else selected.delete(item.id);
+          updateSelection();
+        };
+      }
       if (Number(balance?.paid_cents) > 0) {
         lines.insertAdjacentHTML('beforeend', `<div class="tableCheckoutLine tableCheckoutPaid"><span>Já recebido</span><b>${money(balance.paid_cents)}</b></div>`);
+      }
+      if (balance?.payments?.length) {
+        lines.insertAdjacentHTML('beforeend', '<h3>Pagamentos registrados</h3>' + balance.payments.map(payment =>
+          `<details class="mesaReceipt"><summary>${payment.receipt_number ? receiptLabel(payment.receipt_number) : 'Recebimento'}
+          · ${esc(payment.method)} · ${money(payment.amount_cents)}</summary><ul>${paymentItems(payment)}</ul></details>`).join(''));
       }
       if (closed || reloadError) {
         controls.innerHTML = `<button type="button" class="tableCheckoutAction">${closed ? 'Atualizar e voltar para mesas' : 'Atualizar saldo'}</button>`;
@@ -163,24 +265,22 @@
             <input type="radio" name="tableCheckoutMethod" value="${label}">
             <span class="tableCheckoutChoice">${icon(key)}<b>${label}</b><span class="tableCheckoutCheck">${icon('check')}</span></span>
           </label>`).join('')}</div>
-        </fieldset><button type="button" id="tableCheckoutConfirm" class="tableCheckoutAction" disabled>Confirmar e liberar mesa</button>`;
-        controls.querySelector('fieldset').onchange = () => {
-          controls.querySelector('#tableCheckoutConfirm').disabled = false;
-        };
+        </fieldset><button type="button" id="tableCheckoutConfirm" class="tableCheckoutAction" disabled>Receber</button>`;
+        controls.querySelector('fieldset').onchange = updateSelection;
         controls.querySelector('#tableCheckoutConfirm').onclick = () => {
           const method = controls.querySelector('input:checked')?.value;
           if (!method || busy) return;
-          const amount = Number(balance.remaining_cents);
+          const amount = selectionTotal();
+          if (amount <= 0) return;
           try {
-            const items = balance.items.filter(item => Number(item.remaining_quantity) > 0)
-              .map(item => ({ item_id: item.id, qty: Number(item.remaining_quantity) }));
+            const items = Array.from(selected, ([item_id, qty]) => ({ item_id, qty }));
             const payload = {
               table_session_id: session.id,
               client_request_id: paymentRequestId(),
               method,
               expected_cents: amount,
               cash_received_cents: amount,
-              items: fullPaymentItems(items)
+              items
             };
             sessionStorage.setItem(storageKey, JSON.stringify(payload));
             pending = payload;
@@ -273,13 +373,8 @@
       closed = result.closed;
       draw();
       setBusy(false);
-      if (closed) {
-        showNotice('Pagamento registrado. Mesa liberada.');
-        await finish();
-        if (!view.isConnected) showAppToast('Conta quitada. Mesa liberada.', 'ok');
-      } else {
-        showNotice('Pagamento registrado. Ainda há saldo em aberto nesta mesa.');
-      }
+      const receipt = result.receipt_number ? 'Venda ' + receiptLabel(result.receipt_number) + ' registrada.' : 'Pagamento registrado.';
+      showNotice(receipt + (closed ? ' Mesa liberada.' : ' Ainda há saldo em aberto nesta mesa.'));
     }
 
     back.onclick = async () => {
