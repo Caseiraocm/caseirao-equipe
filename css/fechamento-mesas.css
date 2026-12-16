@@ -224,7 +224,7 @@
   .tableCheckoutNav button svg { display: none; }
   .tableCheckoutMain { padding: 16px 12px; }
   .tableCheckoutGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .tableCheckoutPayment { grid-row: 1; }
+
 }
 
 /* Comanda aberta na Central e no atendimento. */
@@ -421,10 +421,79 @@
 }
 #modalRoot .overlay:has(> :is(.tableAccountSheet,.tableCheckoutSheet)) { padding: 0 !important; }
 
-.mesaPaymentLine { flex-wrap: wrap; align-items: center; gap: 10px; }
-.mesaPaymentLine > img { width: 52px; height: 52px; object-fit: contain; flex: none; }
-.mesaPaymentLine > span { flex: 1; min-width: 120px; }
-.mesaPaymentLine label { display: grid; gap: 4px; font-size: .8rem; }
-.mesaPaymentLine input { width: 72px; min-height: 44px; padding: 6px; }
+/* A mesma linha mantém foto, descrição, preço e seleção juntos. */
+.tableCheckoutGrid { grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); align-items: start; }
+.tableCheckoutSummary, .tableCheckoutPayment { border-color: #e9e3df; padding: 14px; }
+.tableCheckoutSummary h2 { font-size: 19px; padding: 0 0 10px; }
+.tableCheckoutPayment .tableCheckoutTotal {
+  min-height: 0;
+  padding: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+}
+.tableCheckoutPayment .tableCheckoutTotal span,
+.tableCheckoutPayment .tableCheckoutTotal strong { font-size: 14px; color: inherit; }
+.mesaPaymentLine {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 32px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 58px;
+  padding: 6px 2px;
+  border-bottom: 1px solid #eee8e4;
+  color: #3b1e0e;
+  cursor: pointer;
+}
+.mesaPaymentLine:has(input:checked) { background: #fff4eb; }
+.mesaPaymentLine > img, .mesaPaymentPhoto {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.mesaPaymentPhoto { background: #f6f2ef; }
+.mesaPaymentName { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.mesaPaymentName small { display: block; font-size: 11px; color: #69564b; margin-top: 2px; }
+.mesaPaymentPrice { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tableCheckout .mesaPaymentLine input[type="checkbox"] {
+  appearance: auto;
+  display: block;
+  position: static;
+  opacity: 1;
+  width: 21px;
+  height: 21px;
+  margin: 0 auto;
+  accent-color: #a33f09;
+  cursor: pointer;
+}
+.mesaAccountTotal, .mesaSelectionTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.mesaSelectionTotal { font-weight: 700; border-top: 1px solid #e9e3df; }
+.mesaSelectionTotal strong { font-size: 22px; white-space: nowrap; }
+.tableCheckoutPayment .tableCheckoutMethods { margin-top: 8px; }
+.tableCheckoutPayment .tableCheckoutChoice { min-height: 48px; font-size: 14px; }
+.tableCheckoutPayment .tableCheckoutChoice > svg { width: 20px; }
+.tableCheckoutPayment button.tableCheckoutAction { margin-top: 12px; padding: 10px 8px; font-size: 16px; }
+@media (max-width: 850px) {
+  .tableCheckoutGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .tableCheckoutMain { padding: 12px 10px; }
+  .tableCheckout h1 { font-size: 25px; margin-bottom: 12px; }
+  .tableCheckoutSummary, .tableCheckoutPayment { padding: 10px; }
+}
 .mesaReceipt { margin: 8px 0; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
 .mesaReceipt summary { cursor: pointer; }
