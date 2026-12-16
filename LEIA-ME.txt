@@ -1,19 +1,15 @@
 CASEIRÃO BURGER
-Pagamento de mesa por itens
+Seleção por caixinhas nas mesas
 
-Publique juntos index.html, sw.js, css/fechamento-mesas.css e
+Substitua index.html, sw.js, css/fechamento-mesas.css e
 js/mesa-pagar-itens.js no repositório Caseiraocm/caseirao-equipe,
-preservando essas pastas. Assim que a atualização estiver no ar,
-reabra o app da Equipe para carregar os novos arquivos.
+preservando as pastas. Publique os quatro arquivos juntos.
+Reabra o app da Equipe para carregar a versão nova.
 
-Na mesa ocupada, abra a cobrança. Informe quantas unidades serão
-pagas, selecione Pix, Dinheiro ou Cartão e confirme após receber.
-O pagamento recebe um identificador M-000000 e baixa as unidades.
-A mesa fecha automaticamente ao quitar toda a comanda.
+Abra a cobrança de uma mesa. Cada unidade em aberto tem sua linha
+com uma caixinha à direita. Marque o que vai receber, confira o total,
+escolha Pix, Dinheiro ou Cartão e confirme. Só as unidades marcadas
+são baixadas. O restante continua em aberto na mesa.
 
-Na Central, abra Mesas e depois Vendas das mesas. Selecione a data
-e expanda um recebimento para consultar os itens. A venda conserva
-o vínculo com os pedidos originais, quando disponível no registro.
-O número com prefixo M é interno, separado do número da NFC-e.
-
-O Supabase já recebeu a numeração e a consulta de pagamentos.
+A atualização usa o mesmo registro de vendas e recebimentos.
+Não precisa executar SQL.
