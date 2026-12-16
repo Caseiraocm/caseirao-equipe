@@ -209,7 +209,7 @@
     });
   }
 
-  function montarGestaoFiscal(header, toolbar) {
+  function montarGestaoFiscal(header, toolbar, entryAnchor = null) {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'secondary';
@@ -394,14 +394,14 @@
     function render() {
       const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
       const term = normalize(search.value.trim());
-      const filtered = products.filter(item => normalize(item.name + ' ' + item.category).includes(term));
+      const filtered = products.filter(item => normalize(item.name + ' ' + item.category + ' ' + (item.revisao_bebida?.name ?? '')).includes(term));
       const list = document.createElement('ul');
       list.style.cssText = 'list-style:none;margin:0;padding:0';
       for (const product of filtered) {
         const row = document.createElement('li');
         row.style.cssText = 'padding:10px 0;border-bottom:1px solid #ddd';
         const title = document.createElement('strong');
-        title.textContent = product.name + ' · ' + money.format(Number(product.price));
+        title.textContent = (product.revisao_bebida?.name ?? product.name) + ' · ' + money.format(Number(product.price));
         const summary = document.createElement('div');
         summary.textContent = product.category + (product.active ? '' : ' · Inativo');
         const status = document.createElement('div');
@@ -413,9 +413,16 @@
         else if (fiscal.combo_review_required) status.textContent = 'Ficha marcada para revisão';
         else status.textContent = 'Ficha cadastrada';
         row.append(title, summary, status);
+        if (product.revisao_bebida) {
+          const recipe = document.createElement('div');
+          recipe.textContent = product.revisao_bebida.description;
+          const proposal = document.createElement('div');
+          proposal.textContent = product.revisao_bebida.proposal;
+          row.append(recipe, proposal);
+        }
         if (fiscal && (fiscal.ncm || fiscal.cfop || fiscal.csosn)) {
           const codes = document.createElement('div');
-          codes.textContent = 'NCM ' + (fiscal.ncm || '—') + ' · CFOP ' + (fiscal.cfop || '—') +
+          codes.textContent = (product.revisao_bebida ? 'Ficha atual · NCM ' : 'NCM ') + (fiscal.ncm || '—') + ' · CFOP ' + (fiscal.cfop || '—') +
             ' · CSOSN ' + (fiscal.csosn || '—');
           row.append(codes);
         }
@@ -473,8 +480,8 @@
     });
 
     panel.append(feedback, create, form, search, results);
-    const logout = header.querySelector(':scope > #adminLogout');
-    header.insertBefore(toggle, logout);
+    if (entryAnchor) entryAnchor.after(toggle);
+    else header.insertBefore(toggle, header.querySelector(':scope > #adminLogout'));
     toolbar.append(panel);
   }
 
@@ -501,6 +508,11 @@
 
   const entryLookup = document.getElementById('teamFiscalLookup');
   if (entryLookup) bindFiscalShortcut(entryLookup, 'consultar', 'Consultar NFC-e');
+
+  const fiscalEntryAnchor = document.getElementById('teamFiscalIssue') || entryLookup;
+  if (fiscalEntryAnchor?.parentElement) {
+    montarGestaoFiscal(fiscalEntryAnchor.parentElement, fiscalEntryAnchor.parentElement, fiscalEntryAnchor);
+  }
 
   const entryIssue = document.getElementById('teamFiscalIssue');
   if (entryIssue) {
