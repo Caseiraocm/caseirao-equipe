@@ -118,6 +118,7 @@
         'Produtos ' + moneyBR.format(Number(data.subtotal)),
         'Desconto ' + moneyBR.format(Number(data.desconto ?? 0)),
         'Frete ' + moneyBR.format(Number(data.frete ?? 0)),
+        ...(Number(data.acrescimo) > 0 ? ['Acréscimo do Cartão Caseirão ' + moneyBR.format(Number(data.acrescimo))] : []),
         'Total ' + moneyBR.format(Number(data.total)),
       ].join(' · ');
       if (data.pagamento) payment.textContent = data.pagamento +
