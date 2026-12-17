@@ -2,7 +2,7 @@
 (()=>{
   'use strict';
   const sections=[
-    {group:'Operação',items:[['visao','⌂','Visão geral'],['pedidos','⚡','Pedidos'],['atendimento_chat','◌','Atendimento'],['faturas_pagas','▤','Faturas pagas'],['feedback','★','Feedback'],['agendados','▣','Agendados'],['mesas','▦','Mesas'],['producao','🍔','Produção'],['entregas','🛵','Entregas'],['caixa','$','Caixa']]},
+    {group:'Operação',items:[['visao','⌂','Visão geral'],['pedidos','⚡','Pedidos'],['fiscal_finalizados','▤','Finalizados · NFC-e'],['atendimento_chat','◌','Atendimento'],['faturas_pagas','▤','Faturas pagas'],['feedback','★','Feedback'],['agendados','▣','Agendados'],['mesas','▦','Mesas'],['producao','🍔','Produção'],['entregas','🛵','Entregas'],['caixa','$','Caixa']]},
     {group:'Clientes e vendas',items:[['cartao_caseirao','▣','Cartão Caseirão'],['cashback','◆','Cashback'],['creditos_troco','$','Créditos de troco'],['premiado','🎁','Pedido premiado'],['fidelidade_pontos','★','Clube Pontos'],['promocoes','🔥','Promoções']]},
     {group:'Gestão',items:[['gestao','▥','Indicadores'],['relatorios','▥','Relatórios'],['financeiro','▤','Financeiro'],['reserva_impostos','%','Reserva de impostos'],['consumo','▤','Consumo funcionários'],['pagamentos_equipe','▣','Pagamentos da equipe'],['estoque','▥','Estoque'],['produtos','🍔','Produtos'],['adicionais','＋','Adicionais'],['bairros','⌖','Bairros e taxas'],['cupons','%','Cupons'],['banner','▣','Banners'],['funcionarios','♟','Funcionários'],['loja','⚙','Loja e expediente']]}
   ];
@@ -303,6 +303,11 @@
     const manualOrder=$('#proManualOrder');
     if(manualOrder)manualOrder.onclick=()=>openManualOrder();
     if (adminTab === 'faturas_pagas') renderPaidInvoices();
+    else if (adminTab === 'fiscal_finalizados') {
+      const box = $('#admContent');
+      if (window.caseiraoFiscal?.renderFinalized) window.caseiraoFiscal.renderFinalized(box);
+      else box.textContent = 'Atualize a Central para carregar os pedidos finalizados.';
+    }
     else if (adminTab === 'cartao_caseirao') openCardPanel($('#admContent'));
     else if (adminTab === 'reserva_impostos') openTaxReserve($('#admContent'));
     else if (adminTab === 'financeiro') {

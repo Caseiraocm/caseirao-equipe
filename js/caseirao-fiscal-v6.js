@@ -73,7 +73,7 @@
     return '';
   }
 
-  function openFiscalOrder(order) {
+  function openFiscalOrder(order, initialAction) {
     const id = String(order?.id || '');
     if (!id || order.status === 'cancelado') return;
     const active = document.querySelector('dialog[data-fiscal-order]');
@@ -170,6 +170,7 @@
         if (action === 'emitir' || (action === 'consultar' && response.ok)) {
           fiscalReturns.set(id, { status: authorized ? 'autorizado' : data.status, message });
           document.querySelector('section[aria-label="Fila de NFC-e"]')?.dispatchEvent(new Event('caseirao:fiscal-return'));
+          document.querySelector('[data-finalized-fiscal-orders]')?.dispatchEvent(new Event('caseirao:fiscal-finalized-return'));
         }
         feedback.textContent = message;
       } catch {
@@ -200,6 +201,78 @@
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
+    if (initialAction) run(initialAction);
+  }
+
+  let finalizedDay;
+
+  function renderFinalized(container) {
+    if (!container) return;
+    const panel = document.createElement('section');
+    panel.dataset.finalizedFiscalOrders = 'true';
+    panel.setAttribute('aria-label', 'Finalizados · NFC-e');
+    const dayLabel = document.createElement('label');
+    dayLabel.textContent = 'Data do expediente ';
+    const day = document.createElement('input');
+    day.type = 'date';
+    day.value = finalizedDay || fiscalDay.format(new Date(Date.now() - 6 * 3_600_000));
+    dayLabel.append(day);
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    const list = document.createElement('div');
+    const refresh = fiscalButton('Atualizar', load);
+    let orders = [];
+    let request = 0;
+
+    function render() {
+      const types = { counter: 'Balcão', pickup: 'Retirada', local: 'Salão', delivery: 'Entrega' };
+      const fragment = document.createDocumentFragment();
+      for (const order of orders) {
+        const result = fiscalReturns.get(String(order.id));
+        const lookupOnly = order.type === 'delivery' || result?.status === 'autorizado';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd';
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = '#' + order.order_number + ' · ' + (order.customer_name || types[order.type] || 'Pedido');
+        const detail = document.createElement('div');
+        detail.textContent = [types[order.type], fiscalPayment(order), moneyBR.format(Number(order.total))].filter(Boolean).join(' · ');
+        const state = document.createElement('small');
+        state.textContent = result?.message || fiscalPending(order) || 'Pronto para conferir';
+        info.append(name, detail, state);
+        row.append(info, fiscalButton(lookupOnly ? 'Consultar NFC-e' : 'Emitir NFC-e', () => {
+          openFiscalOrder(order, lookupOnly ? 'consultar' : 'conferir_itens');
+        }));
+        fragment.append(row);
+      }
+      list.replaceChildren(fragment);
+    }
+
+    async function load() {
+      const current = ++request;
+      finalizedDay = day.value;
+      orders = [];
+      render();
+      status.textContent = 'Carregando pedidos finalizados…';
+      refresh.disabled = true;
+      try {
+        const data = await adminCall('fiscal_finalized_orders', { day: day.value });
+        if (current !== request || !panel.isConnected) return;
+        orders = data.orders || [];
+        status.textContent = orders.length ? orders.length + ' pedido(s) finalizado(s).' : 'Nenhum pedido finalizado nesse expediente.';
+        render();
+      } catch (error) {
+        if (current === request) status.textContent = error.message || 'Não foi possível carregar os pedidos.';
+      } finally {
+        if (current === request) refresh.disabled = false;
+      }
+    }
+
+    day.addEventListener('change', load);
+    panel.addEventListener('caseirao:fiscal-finalized-return', render);
+    panel.append(dayLabel, refresh, status, list);
+    container.replaceChildren(panel);
+    load();
   }
 
   function mountFiscalQueue(header, toolbar) {
@@ -683,7 +756,7 @@
     node.querySelectorAll(anchors).forEach(mount);
   }
 
-  window.caseiraoFiscal = Object.freeze({ addAction });
+  window.caseiraoFiscal = Object.freeze({ addAction, renderFinalized });
   const observer = new MutationObserver(records => {
     for (const record of records) record.addedNodes.forEach(scan);
   });
