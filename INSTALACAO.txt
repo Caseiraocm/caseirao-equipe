@@ -1,17 +1,18 @@
-Central do Caseirão | Teste de NFC-e do Cartão Caseirão
+NFC-e com acréscimo do Cartão Caseirão
 
-1. No Supabase da Central, publique supabase/functions/caseirao-nfce-teste/index.ts
-   como Edge Function caseirao-nfce-teste. Desative a verificação JWT para
-   essa função. Ela autentica cada teste com a senha fiscal própria abaixo.
-2. Em Edge Functions > Secrets, configure:
-   FOCUS_NFE_HOMOLOGACAO_TOKEN = token de homologação da Focus.
-   CASEIRAO_FISCAL_TEST_KEY = senha aleatória própria de no mínimo 24 caracteres.
-   FOCUS_NFE_CARTAO_CASEIRAO_TPAG = 05 ou 91, conforme orientação fiscal confirmada.
-3. Na Central, substitua index.html e js/caseirao-fiscal.js.
-   Base usada: branch main, commit 8965612. Preserve alterações locais mais novas.
-4. Num pedido aprovado no Cartão Caseirão, toque em Testar NFC-e do cartão
-   (Sujinho) e digite a senha fiscal criada no passo 2.
+1. No Supabase, abra Edge Functions > caseirao-nfce-emitir. Substitua
+   o index.ts pelo arquivo em supabase/functions/caseirao-nfce-emitir/
+   e publique na função existente, mantendo suas configurações.
+2. No site da Central, substitua index.html, js/professional-shell.js
+   e js/caseirao-fiscal-v6.js nos respectivos caminhos.
+3. Na Central, abra um pedido do dia com compra aprovada no Cartão Caseirão.
+   Em entrega, faça a conferência com o pedido Pronto e ainda na loja.
+   Em retirada, balcão ou salão, abra Finalizados · NFC-e.
+4. Clique em Conferir itens. Confira produtos, frete, desconto, acréscimo
+   e total da fatura. Se estiverem corretos, clique em Emitir NFC-e e confirme.
+   A autorização, o número e a chave aparecem quando a Focus retorna o resultado.
 
-O botão sempre envia um Sujinho simulado de R$ 14,00 em homologação.
-Nenhum dado do pedido real é enviado e não há disparo automático.
-Rejeição 245 depende da regularização do emitente no ambiente de testes.
+O emissor lê os centavos do acréscimo gravados na cobrança vinculada ao pedido.
+A instalação não altera o cálculo do Cartão Caseirão nem o prazo de 10 dias.
+O teste local verificou a montagem da nota. A autorização em produção depende
+do resultado da emissão manual.
