@@ -1,29 +1,17 @@
-CASEIRÃO BURGER | FILA DE NFC-e E CONFERÊNCIA POR PEDIDO
+CASEIRÃO | RECEBIMENTO NO CARD DO PEDIDO
 
-Publicação no GitHub Pages
-1. Extraia este ZIP.
-2. No repositório Caseiraocm/caseirao-equipe, substitua index.html
-   e js/caseirao-fiscal-v6.js. O index aponta para a versão nova do
-   script para que o navegador recarregue o JavaScript.
-3. Abra Central ADM. Os atalhos Gestão Fiscal e Fila de NFC-e ficam
-   no topo. No card do pedido, use Abrir NFC-e do pedido.
+Extraia o ZIP e substitua os arquivos nos mesmos caminhos no
+repositório Caseiraocm/caseirao-equipe. O index.html carrega
+as novas versões do CSS e dos dois scripts. A atualização usa
+a função financeira e o emissor já publicados no Supabase.
 
-A fila usa os pedidos do dia carregados pela Central. É possível
-filtrar por pedidos para conferir, aguardando ação e notas
-autorizadas consultadas nesta sessão. A consulta à Focus é feita
-por pedido. A lista não presume que um pedido tem ou não tem nota.
+No card de um pedido, toque em Receber ou Ver pagamento.
+O botão Confirmar recebimento fica no topo do painel.
+Confira o valor e a forma antes de confirmar. Após a gravação,
+o painel atualizado oferece Conferir NFC-e quando o pagamento
+já estiver confirmado. Essa ação abre a prévia do pedido.
 
-A conferência mostra os itens, a forma de pagamento, os descontos,
-o frete e o total. Ela indica bloqueios antes de habilitar a emissão.
-É necessário confirmar explicitamente para enviar uma nota.
-Se a emissão ficar sem retorno, consulte a nota antes de tentar de novo.
-
-A função do Supabase com os detalhes da conferência já está
-publicada. A cópia do código da função segue neste ZIP para
-referência. Não há migração adicional para instalar.
-
-O aplicativo do entregador já registra a forma de pagamento no
-momento da conclusão e a Central usa o pagamento salvo no pedido.
-Uma entrega que já saiu ou foi finalizada pode ser consultada
-pela fila. O emissor atual impede a emissão após a saída.
-Nenhuma NFC-e real foi emitida para testar esta atualização.
+Pedidos de mesa preservam o fechamento próprio. Pagamentos
+mistos levam ao fluxo de conferência de pagamentos na NFC-e.
+O Cartão Caseirão mantém o acesso à fatura. A confirmação
+continua registrada pelo fluxo financeiro existente.
