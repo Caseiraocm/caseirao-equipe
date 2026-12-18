@@ -230,6 +230,43 @@
     const feedback = document.createElement('p');
     feedback.setAttribute('role', 'status');
     feedback.textContent = fiscalReturns.get(id)?.message || fiscalPending(order) || 'Confira o pedido antes de emitir.';
+    feedback.style.overflowWrap = 'anywhere';
+    const documentActions = document.createElement('div');
+    documentActions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    function showAuthorizedDocument(data) {
+      documentActions.replaceChildren();
+      if (!data?.authorized) return;
+      if (data.url) {
+        const url = new URL(data.url, location.href);
+        if (url.protocol === 'https:' && (url.hostname === 'focusnfe.com.br' || url.hostname.endsWith('.focusnfe.com.br'))) {
+          const link = document.createElement('a');
+          link.className = 'secondary';
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Abrir DANFE nº ' + (data.number || 'da nota');
+          documentActions.append(link);
+        }
+      }
+      if (/^\d{44}$/.test(data.key)) {
+        const key = document.createElement('input');
+        key.type = 'text';
+        key.readOnly = true;
+        key.value = data.key;
+        key.setAttribute('aria-label', 'Chave de acesso da NFC-e');
+        const copy = fiscalButton('Copiar chave', async () => {
+          try {
+            await navigator.clipboard.writeText(data.key);
+            copy.textContent = 'Chave copiada';
+          } catch {
+            key.focus();
+            key.select();
+          }
+        });
+        documentActions.append(key, copy);
+      }
+    }
+    showAuthorizedDocument(fiscalReturns.get(id)?.document);
     const details = document.createElement('div');
     const buttons = document.createElement('div');
     buttons.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
@@ -239,6 +276,11 @@
 
     function renderPreview(data, simulation = false) {
       const preview = document.createElement('section');
+      if (!simulation) {
+        const heading = document.createElement('h3');
+        heading.textContent = 'Conferência dos valores do pedido';
+        preview.append(heading);
+      }
       if (simulation) {
         const heading = document.createElement('h3');
         heading.textContent = 'Simulação de NFC-e · sem valor fiscal';
@@ -325,7 +367,12 @@
           ? 'NFC-e autorizada' + (data.numero ? ' · nº ' + data.numero : '') + (data.chave ? ' · chave ' + data.chave : '')
           : (data.sefaz ? data.sefaz + ' · ' : '') + (data.mensagem || 'Retorno fiscal indisponível.');
         if (action === 'emitir' || (action === 'consultar' && response.ok)) {
-          fiscalReturns.set(id, { status: authorized ? 'autorizado' : data.status, message });
+          const authorizationDocument = {
+            authorized, url: data.danfe_url, number: data.numero,
+            key: String(data.chave || '').replace(/^NFe/i, '').trim(),
+          };
+          fiscalReturns.set(id, { status: authorized ? 'autorizado' : data.status, message, document: authorizationDocument });
+          showAuthorizedDocument(authorizationDocument);
           if (authorized || data.status === 'cancelado') {
             try {
               if (authorized) sessionStorage.setItem('caseirao-nfce-authorized:' + id, '1');
@@ -363,7 +410,7 @@
       feedback.textContent = 'Confira o pedido antes de emitir.';
       syncButtons();
     });
-    dialog.append(title, payment, cardField, splitToggle, splitBox, feedback, details, buttons);
+    dialog.append(title, payment, cardField, splitToggle, splitBox, feedback, documentActions, details, buttons);
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
