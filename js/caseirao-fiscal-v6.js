@@ -419,11 +419,177 @@
 
   let finalizedDay;
 
+  function mountFiscalClosing(container, toggle) {
+    const area = document.createElement('section');
+    area.className = 'fiscalClosing';
+    area.hidden = true;
+    area.setAttribute('aria-label', 'Fechamento fiscal');
+    const start = document.createElement('input');
+    const end = document.createElement('input');
+    start.type = end.type = 'date';
+    const today = fiscalDay.format(new Date());
+    start.value = today.slice(0, 8) + '01';
+    end.value = today;
+    const filter = document.createElement('select');
+    filter.setAttribute('aria-label', 'Situação fiscal');
+    const labels = {
+      all: 'Todas', autorizado: 'Autorizada', pendente: 'Pendente',
+      rejeitado: 'Rejeitada', nao_conferido: 'Ainda não consultada',
+      processando: 'Processando', bloqueado: 'Bloqueada na Central', cancelado: 'NFC-e cancelada', pedido_cancelado: 'Pedido cancelado',
+    };
+    for (const [value, label] of Object.entries(labels)) filter.append(new Option(label, value));
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    const list = document.createElement('div');
+    list.className = 'fiscalClosingRows';
+    const heading = document.createElement('h3');
+    heading.textContent = 'Fechamento fiscal por data do pedido';
+    let records = [];
+    let pin;
+    let busy = false;
+
+    function currentStatus(order) {
+      const note = order.caseirao_nfce_fechamento;
+      if (note && note.status !== 'sem_nota') return note.status;
+      if (order.status === 'cancelado') return 'pedido_cancelado';
+      return note ? 'pendente' : 'nao_conferido';
+    }
+    function reason(order) {
+      const note = order.caseirao_nfce_fechamento;
+      if (currentStatus(order) === 'pedido_cancelado') return 'Pedido cancelado na Central.';
+      if (note && note.status !== 'sem_nota') {
+        return [note.codigo_sefaz, note.motivo].filter(Boolean).join(' · ');
+      }
+      const paid = order.payment_status === (order.payment === 'Cartão Caseirão' ? 'on_account' : 'confirmed');
+      let operational = '';
+      if (order.type === 'delivery' && order.status !== 'pronto') {
+        operational = ['em_rota', 'entregue'].includes(order.status)
+          ? 'Entrega já saiu. Emissão bloqueada no fluxo atual.' : 'Pedido de entrega ainda não está pronto.';
+      } else if (order.type !== 'delivery' && order.status !== 'entregue') {
+        operational = 'Pedido ainda não finalizado.';
+      } else if (!paid && (order.type !== 'delivery' || ['Pix', 'Misto', 'Cartão Caseirão'].includes(order.payment))) {
+        operational = 'Pagamento ainda não confirmado.';
+      }
+      return [note?.motivo || 'Referência ainda não consultada na Focus.', operational].filter(Boolean).join(' ');
+    }
+    function dataRow(order) {
+      const note = order.caseirao_nfce_fechamento;
+      return [
+        order.order_number, new Date(order.created_at).toLocaleString('pt-BR', {timeZone:'America/Fortaleza'}),
+        fiscalPayment(order), moneyBR.format(Number(order.total)), labels[currentStatus(order)],
+        note?.numero || '', note?.chave || '', reason(order),
+        note?.consultado_em ? new Date(note.consultado_em).toLocaleString('pt-BR', {timeZone:'America/Fortaleza'}) : '',
+      ];
+    }
+    function render() {
+      const filtered = records.filter(order => filter.value === 'all' || currentStatus(order) === filter.value);
+      const rows = document.createDocumentFragment();
+      for (const order of filtered) {
+        const [number, date, pay, total, status, note, , detail] = dataRow(order);
+        const row = document.createElement('div');
+        row.className = 'fiscalClosingRow';
+        const title = document.createElement('strong');
+        title.textContent = '#' + number + ' · ' + status + (note ? ' · NFC-e nº ' + note : '');
+        const when = document.createElement('div');
+        when.textContent = [date, pay, total].join(' · ');
+        const explanation = document.createElement('small');
+        explanation.textContent = detail;
+        row.append(title, when, explanation);
+        row.append(fiscalButton('Consultar #' + number + ' na Focus', () => sync([order.id])));
+        rows.append(row);
+      }
+      list.replaceChildren(rows);
+    }
+    async function request(action, params) {
+      pin ||= sessionStorage.getItem('caseirao_admin_pin') || window.prompt('Digite o PIN da Central.');
+      if (!pin) throw new Error('Informe o PIN para consultar.');
+      const { response, data } = await sendFiscal(endpoint, {action, pin, ...params});
+      if (response.status === 401) pin = null;
+      if (!response.ok) throw new Error(data.mensagem || 'Consulta indisponível.');
+      return data;
+    }
+    async function load() {
+      const data = await request('fechamento_fiscal', {inicio:start.value, fim:end.value});
+      records = data.pedidos;
+      render();
+      return records.length + ' pedido(s) no período. Exibindo conforme o filtro.';
+    }
+    async function run(work) {
+      if (busy) return;
+      busy = true;
+      search.disabled = refresh.disabled = exportCsv.disabled = start.disabled = end.disabled = true;
+      feedback.textContent = 'Consultando…';
+      try { feedback.textContent = await work(); }
+      catch (error) { feedback.textContent = error.message || 'Consulta indisponível.'; }
+      finally {
+        busy = false;
+        search.disabled = refresh.disabled = start.disabled = end.disabled = false;
+        exportCsv.disabled = !records.length;
+      }
+    }
+    function sync(ids) {
+      if (!ids.length) { feedback.textContent = 'Nenhum pedido sem consulta neste período.'; return; }
+      return run(async () => {
+        const data = await request('atualizar_fechamento_fiscal', {ids});
+        const summary = await load();
+        const failures = data.indisponiveis?.length || 0;
+        return data.consultados + ' pedido(s) conferido(s) na Focus. ' +
+          (failures ? failures + ' consulta(s) indisponível(is). ' : '') + summary;
+      });
+    }
+    const search = fiscalButton('Carregar período', () => run(load));
+    const refresh = fiscalButton('Consultar próximos 30 na Focus', () => sync(
+      records.filter(order => ['nao_conferido', 'processando'].includes(currentStatus(order))).slice(0, 30).map(order => order.id)
+    ));
+    const exportCsv = fiscalButton('Baixar CSV do período', () => {
+      const quote = item => {
+        let str = String(item ?? '');
+        if (/^[=+\-@\t\r\n]/.test(str)) str = "'" + str;
+        return '"' + str.replaceAll('"', '""') + '"';
+      };
+      const header = ['Pedido','Data do pedido','Pagamento','Total do pedido','Situação da NFC-e','Número da NFC-e','Chave','Motivo / retorno','Consultado em'];
+      const content = [header, ...records.map(dataRow)].map(row => row.map(quote).join(';')).join('\r\n');
+      const url = URL.createObjectURL(new Blob(['\uFEFF', content], {type:'text/csv;charset=utf-8;'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Fechamento-Fiscal-Caseirao-' + start.value + '-a-' + end.value + '.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    });
+    exportCsv.disabled = true;
+    for (const input of [start, end]) input.addEventListener('change', () => {
+      records = [];
+      exportCsv.disabled = true;
+      feedback.textContent = 'Carregue o período selecionado.';
+      render();
+    });
+    filter.addEventListener('change', render);
+    const dates = document.createElement('div');
+    dates.className = 'fiscalClosingControls';
+    for (const [title, input] of [['De', start], ['Até', end]]) {
+      const label = document.createElement('label');
+      label.append(title + ' ', input);
+      dates.append(label);
+    }
+    dates.append(filter, search, refresh, exportCsv);
+    area.append(heading, dates, feedback, list);
+    container.append(area);
+    toggle.addEventListener('click', () => {
+      area.hidden = !area.hidden;
+      toggle.setAttribute('aria-expanded', String(!area.hidden));
+      if (!area.hidden && !records.length) void run(load);
+    });
+  }
+
   function renderFinalized(container) {
     if (!container) return;
     const panel = document.createElement('section');
     panel.dataset.finalizedFiscalOrders = 'true';
     panel.setAttribute('aria-label', 'Finalizados · NFC-e');
+    const closingToggle = fiscalButton('Fechamento fiscal', () => {});
+    closingToggle.setAttribute('aria-expanded', 'false');
+    panel.append(closingToggle);
+    mountFiscalClosing(panel, closingToggle);
     const dayLabel = document.createElement('label');
     dayLabel.textContent = 'Data do expediente ';
     const day = document.createElement('input');
