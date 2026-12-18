@@ -955,7 +955,7 @@
     node.querySelectorAll(anchors).forEach(mount);
   }
 
-  window.caseiraoFiscal = Object.freeze({ addAction, renderFinalized });
+  window.caseiraoFiscal = Object.freeze({ addAction, renderFinalized, openOrder: openFiscalOrder });
   const observer = new MutationObserver(records => {
     for (const record of records) record.addedNodes.forEach(scan);
   });
