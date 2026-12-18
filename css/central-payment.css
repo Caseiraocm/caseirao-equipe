@@ -55,3 +55,27 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Atalho de recebimento na comanda e ações no topo do painel. */
+.orderSummary .finQuickReceipt {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.finQuickActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+.finQuickActions button {
+  min-height: 42px;
+}
+@media (max-width: 540px) {
+  .orderSummary .finQuickReceipt {
+    white-space: normal;
+    max-width: 7.5rem;
+  }
+}
