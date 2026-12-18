@@ -1,17 +1,24 @@
-CASEIRÃO | RECEBIMENTO NO CARD DO PEDIDO
+CASEIRÃO | FECHAMENTO FISCAL
 
-Extraia o ZIP e substitua os arquivos nos mesmos caminhos no
-repositório Caseiraocm/caseirao-equipe. O index.html carrega
-as novas versões do CSS e dos dois scripts. A atualização usa
-a função financeira e o emissor já publicados no Supabase.
+No repositório Caseiraocm/caseirao-equipe, substitua index.html,
+css/caseirao-fiscal.css e js/caseirao-fiscal-v6.js, mantendo os
+mesmos caminhos. O index.html atualiza a versão dos arquivos.
 
-No card de um pedido, toque em Receber ou Ver pagamento.
-O botão Confirmar recebimento fica no topo do painel.
-Confira o valor e a forma antes de confirmar. Após a gravação,
-o painel atualizado oferece Conferir NFC-e quando o pagamento
-já estiver confirmado. Essa ação abre a prévia do pedido.
+Na Central ADM, abra Finalizados → Fechamento fiscal.
+Escolha o período pela data dos pedidos. Use Carregar período.
+A situação fiscal e o número da nota ficam junto de cada pedido.
 
-Pedidos de mesa preservam o fechamento próprio. Pagamentos
-mistos levam ao fluxo de conferência de pagamentos na NFC-e.
-O Cartão Caseirão mantém o acesso à fatura. A confirmação
-continua registrada pelo fluxo financeiro existente.
+Para notas anteriores à atualização, use Consultar próximos 30
+na Focus. A ação só consulta referências, sem emitir notas.
+Também é possível consultar ou atualizar um pedido individual.
+Uma referência sem retorno não deve ser tratada como nota ausente.
+"Sem nota pela referência" quer dizer que a Focus não encontrou
+nota pela referência deste sistema. Se a nota saiu por outro
+emissor, confira antes de emitir.
+
+Baixar CSV do período inclui todos os pedidos carregados,
+independentemente do filtro da tela. O total é o do pedido.
+A planilha separa pedido cancelado de NFC-e cancelada. O relatório
+não substitui os XMLs das notas para o fechamento contábil.
+
+O Supabase já está atualizado. A pasta supabase é só para referência.
