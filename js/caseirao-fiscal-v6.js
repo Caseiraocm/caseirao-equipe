@@ -22,8 +22,8 @@
         continue;
       }
       if (result.data.status === 'detalhe_entrega' && !body.confirm_delivery_dispatch) {
-        const customer = window.prompt('CPF do cliente para a NFC-e de entrega.')?.trim();
-        if (!customer) return result;
+        const customer = result.data.cpf_cadastrado ? undefined : window.prompt('CPF do cliente para a NFC-e de entrega.')?.trim();
+        if (!result.data.cpf_cadastrado && !customer) return result;
         const carrierName = window.prompt('Nome completo do entregador.')?.trim();
         if (!carrierName) return result;
         const carrier = window.prompt('CPF do entregador.')?.trim();
