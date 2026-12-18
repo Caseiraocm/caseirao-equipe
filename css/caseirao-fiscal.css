@@ -7,3 +7,31 @@
   margin: 0;
   font-size: .875rem;
 }
+
+.fiscalClosing {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #d8d1c8;
+  border-radius: 10px;
+}
+.fiscalClosingControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fiscalClosingControls button, .fiscalClosingRow button {
+  min-height: 40px;
+}
+.fiscalClosingRows {
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.fiscalClosingRow {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 9px 0;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
