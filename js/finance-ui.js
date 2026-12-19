@@ -39,7 +39,7 @@
   box.querySelector('#finLoad').onclick=load;box.querySelector('#finToday').onclick=()=>{box.querySelector('#finStart').value=today();box.querySelector('#finEnd').value=today();load();};box.querySelector('#finMonth').onclick=()=>{box.querySelector('#finStart').value=today().slice(0,8)+'01';box.querySelector('#finEnd').value=today();load();};load();
  };
  const receiptButton=o=>['cancelado','agendado','agendado_confirmado'].includes(o.status)||(!o.table_session_id&&o.payment_status!=='confirmed')?'':`<button type="button" class="secondary" data-sale-receipt="${esc(o.id)}">Recibo da venda</button>`;
- async function openPayment(id){
+ async function openPayment(id,onReceived){
   try{
    const result=await call('payment_detail',{order_id:id}),o=result.order,events=result.events||[],history=result.audit||[],net=events.reduce((sum,e)=>sum+(e.kind==='refund'?-1:1)*F.cents(e.amount),0);
    if(o.payment==='Cartão Caseirão'){adminTab='cartao_caseirao';renderAdmin();return;}
@@ -68,7 +68,7 @@
     if(operation==='receive'&&!confirm('Você conferiu o recebimento de '+fmt(o.additional_payment_due>0?o.additional_payment_due:Math.max(0,Number(o.total)-net/100))+' em '+o.payment+'?'))return;
     if(operation==='refund'&&!confirm('Confirma que já devolveu '+money(net)+' ao cliente? Este registro não executa devolução automática.'))return;
     busy=true;document.querySelectorAll('.finPaymentActions button').forEach(b=>b.disabled=true);
-    try{await call('payment',{order_id:o.id,operation,method,change_for:$('#finChange').value.trim(),reason,expected_updated_at:o.updated_at});admin=await adminCall('snapshot');showAppToast(operation==='change'?'Forma de pagamento atualizada.':operation==='refund'?'Devolução registrada.':'Recebimento confirmado.','ok');await openPayment(id);}
+    try{await call('payment',{order_id:o.id,operation,method,change_for:$('#finChange').value.trim(),reason,expected_updated_at:o.updated_at});admin=await adminCall('snapshot');showAppToast(operation==='change'?'Forma de pagamento atualizada.':operation==='refund'?'Devolução registrada.':'Recebimento confirmado.','ok');if(operation==='receive'&&typeof onReceived==='function'){const fresh=admin?.orders?.find(x=>String(x.id)===String(id));if(fresh){renderAdmin();onReceived(fresh);return;}}await openPayment(id,onReceived);}
     catch(e){$('#finPaymentError').innerHTML='<div class="err">'+esc(e.message)+'</div>';busy=false;$('#finSaveMethod').disabled=net>0||o.payment_status==='confirmed'||o.status==='cancelado';$('#finReceive').disabled=['cancelado','agendado','agendado_confirmado'].includes(o.status)||(o.payment_status==='confirmed'&&net>=F.cents(o.total));if($('#finRefund'))$('#finRefund').disabled=false;}
    };
    $('#finSaveMethod').onclick=()=>save('change');$('#finReceive').onclick=()=>save('receive');if($('#finRefund'))$('#finRefund').onclick=()=>save('refund');
@@ -92,8 +92,10 @@
    : withShortcut+actions;
  };
 
+ window.caseiraoOpenPayment=openPayment;
  document.addEventListener('click',e=>{const b=e.target.closest('[data-fin-payment]');if(b){e.preventDefault();e.stopPropagation();openPayment(b.dataset.finPayment);}});
  // Encaminha o botão operacional antigo ao mesmo fluxo auditado.
  const previousOps=opsCall;opsCall=async function(action,payload={}){if(action==='payment'){const d=await call('payment_detail',{order_id:payload.order_id});if(payload.status!=='confirmed')throw new Error('Use Pagamento · Alterar / conferir na comanda.');return call('payment',{order_id:payload.order_id,operation:'receive',expected_updated_at:d.order.updated_at});}return previousOps(action,payload);};
  window.CaseiraoFinanceUI={openPayment,exportCsv,printReport};
 })();
+

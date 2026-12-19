@@ -40,6 +40,7 @@
 
 
   const fiscalReturns = new Map();
+  const persistedFiscal = new Map();
   const moneyBR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const fiscalDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' });
 
@@ -70,6 +71,7 @@
   function fiscalAuthorized(id) {
     const status = fiscalReturns.get(String(id))?.status;
     if (status) return status === 'autorizado';
+    if (persistedFiscal.get(String(id))?.status === 'autorizado') return true;
     try { return sessionStorage.getItem('caseirao-nfce-authorized:' + id) === '1'; }
     catch { return false; }
   }
@@ -88,7 +90,7 @@
         return 'Pedido já saiu. Consulte a nota, se emitida. A emissão pelo fluxo atual fica bloqueada.';
       }
       if (order.status !== 'pronto') return 'Aguardando o pedido ficar pronto.';
-      if (['Pix', 'Cartão Caseirão'].includes(order.payment) && !paid) return 'Aguardando confirmação do pagamento.';
+      if (['Pix', 'Misto', 'Cartão online crédito', 'Cartão online débito', 'Cartão Caseirão'].includes(order.payment) && !paid) return 'Aguardando confirmação do pagamento.';
     } else if (order.status !== 'entregue' || !paid) {
       return 'Aguardando a finalização e a confirmação do pagamento.';
     }
@@ -118,6 +120,51 @@
     cardMode.value = hasRecordedMode ? order.card_received_mode : '';
     cardField.append(cardMode);
     cardField.hidden = order.payment !== 'Cartão';
+    // Os dados de entrega são carregados pela conferência fiscal autenticada.
+    const deliveryBox = document.createElement('section');
+    deliveryBox.hidden = true;
+    deliveryBox.style.cssText = 'border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0';
+    const deliveryTitle = document.createElement('h3');
+    deliveryTitle.textContent = 'Dados da entrega';
+    function deliveryField(label, placeholder, inputMode) {
+      const wrap = document.createElement('label');
+      wrap.style.cssText = 'display:block;margin:8px 0';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'input';
+      input.placeholder = placeholder;
+      input.autocomplete = 'off';
+      if (inputMode) input.inputMode = inputMode;
+      wrap.append(label, input);
+      deliveryBox.append(wrap);
+      return input;
+    }
+    deliveryBox.append(deliveryTitle);
+    const recipientName = document.createElement('p');
+    deliveryBox.append(recipientName);
+    const recipientCpf = deliveryField('CPF do cliente', '000.000.000-00', 'numeric');
+    const carrierName = deliveryField('Nome do entregador', 'Nome completo');
+    const carrierCpf = deliveryField('CPF do entregador', '000.000.000-00', 'numeric');
+    function validDocument(value) {
+      const cpf = String(value || '').replace(/\D/g, '');
+      if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+      return [9, 10].every(size => {
+        const sum = [...cpf.slice(0, size)].reduce((n, digit, index) => n + Number(digit) * (size + 1 - index), 0);
+        return (sum * 10 % 11) % 10 === Number(cpf[size]);
+      });
+    }
+    function deliveryComplete() {
+      return order.type !== 'delivery' || (!deliveryBox.hidden && validDocument(recipientCpf.value) &&
+        carrierName.value.trim().length >= 2 && carrierName.value.trim().length <= 60 && validDocument(carrierCpf.value));
+    }
+    const paymentShortcut = fiscalButton('Conferir pagamento', () => {
+      if (typeof window.caseiraoOpenPayment !== 'function') {
+        feedback.textContent = 'Abra a opção Receber no pedido para conferir o pagamento.';
+        return;
+      }
+      dialog.close();
+      void window.caseiraoOpenPayment(id, fresh => openFiscalOrder(fresh));
+    });
     const splitBox = document.createElement('section');
     splitBox.hidden = true;
     splitBox.style.cssText = 'border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0';
@@ -316,6 +363,18 @@
       }
       preview.append(list, totals);
       details.replaceChildren(preview);
+      if (data.entrega && data.dados_entrega) {
+        const d = data.dados_entrega;
+        recipientName.textContent = d.recipient_name ? 'Cliente · ' + d.recipient_name : '';
+        if (d.recipient_cpf) {
+          recipientCpf.value = d.recipient_cpf;
+          recipientCpf.readOnly = true;
+        } else {
+          recipientCpf.readOnly = false;
+        }
+        if (!carrierName.value && d.carrier_name) carrierName.value = d.carrier_name;
+        deliveryBox.hidden = false;
+      }
     }
 
     function syncButtons() {
@@ -323,7 +382,7 @@
       lookup.disabled = busy;
       splitToggle.disabled = busy;
       cardMode.disabled = busy || hasRecordedMode;
-      issue.disabled = busy || splitEditing || !checked || fiscalReturns.get(id)?.status === 'autorizado';
+      issue.disabled = busy || splitEditing || !checked || !deliveryComplete() || fiscalReturns.get(id)?.status === 'autorizado';
     }
 
     async function run(action, simulation = false) {
@@ -334,8 +393,8 @@
         return;
       }
       if (action === 'emitir') {
-        if (!checked || !window.confirm('Emitir NFC-e em produção para o pedido #' +
-            (order.order_number || id) + '? Confira se já existe cupom emitido por outro sistema.')) return;
+        if (!checked || !deliveryComplete() || !window.confirm('Emitir NFC-e em produção para o pedido #' +
+            (order.order_number || id) + '? Confira o recebimento, a saída da entrega e se já existe cupom emitido por outro sistema.')) return;
         checked = false;
       }
       if (action === 'conferir_itens') {
@@ -350,6 +409,12 @@
       try {
         const request = { action, order_id: id, pin };
         if (action !== 'consultar' && !cardField.hidden) request.card_mode = cardMode.value;
+        if (action === 'emitir' && order.type === 'delivery') {
+          request.recipient_cpf = recipientCpf.value.replace(/\D/g, '');
+          request.carrier_cpf = carrierCpf.value.replace(/\D/g, '');
+          request.carrier_name = carrierName.value.trim();
+          request.confirm_delivery_dispatch = true;
+        }
         const { response, data } = await sendFiscal(endpoint, request);
         if (response.status === 401) pin = null;
         if (response.ok && data.status === 'conferencia_itens') {
@@ -401,7 +466,8 @@
     const close = fiscalButton('Fechar', () => dialog.close());
     if (order.payment === 'Misto') splitToggle.textContent = 'Editar pagamento misto';
     syncButtons();
-    buttons.append(check, simulate, lookup, issue, close);
+    buttons.append(issue, lookup, check, simulate, close);
+    for (const input of [recipientCpf, carrierName, carrierCpf]) input.addEventListener('input', syncButtons);
     cardMode.addEventListener('change', () => {
       checked = false;
       details.replaceChildren();
@@ -410,11 +476,12 @@
       feedback.textContent = 'Confira o pedido antes de emitir.';
       syncButtons();
     });
-    dialog.append(title, payment, cardField, splitToggle, splitBox, feedback, documentActions, details, buttons);
+    dialog.append(title, payment, paymentShortcut, cardField, splitToggle, splitBox, feedback, documentActions, details, deliveryBox, buttons);
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
-    if (initialAction) run(initialAction);
+    // Conferência local do pedido na abertura, sem transmissão fiscal.
+    void run(initialAction === 'consultar' ? 'consultar' : 'conferir_itens');
   }
 
   let finalizedDay;
@@ -680,10 +747,16 @@
     const status = document.createElement('p');
     const list = document.createElement('div');
     list.style.cssText = 'max-height:55vh;overflow:auto';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'input';
+    search.placeholder = 'Buscar número do pedido';
+    search.setAttribute('aria-label', search.placeholder);
     const filter = document.createElement('select');
     filter.setAttribute('aria-label', 'Filtrar pedidos fiscais');
     filter.append(new Option('Para conferir', 'check'), new Option('Pedidos do dia e do expediente', 'all'),
-      new Option('Aguardando ação', 'pending'), new Option('Autorizados consultados', 'authorized'));
+      new Option('Aguardando ação', 'pending'), new Option('Atenção fiscal', 'attention'),
+      new Option('Autorizados registrados', 'authorized'));
 
     function render() {
       if (panel.hidden) return;
@@ -694,7 +767,10 @@
       for (const order of orders) {
         const returned = fiscalReturns.get(String(order.id));
         const pending = fiscalPending(order);
-        const group = fiscalAuthorized(order.id) ? 'authorized' : pending ? 'pending' : 'check';
+        const stored = persistedFiscal.get(String(order.id));
+        const attention = ['rejeitado', 'bloqueado', 'processando', 'cancelado'].includes(stored?.status);
+        const group = fiscalAuthorized(order.id) ? 'authorized' : attention ? 'attention' : pending ? 'pending' : 'check';
+        if (search.value.trim() && !String(order.order_number).includes(search.value.trim().replace(/^#/, ''))) continue;
         if (filter.value !== 'all' && filter.value !== group) continue;
         shown++;
         const row = document.createElement('div');
@@ -702,7 +778,10 @@
         const title = document.createElement('strong');
         title.textContent = '#' + order.order_number + ' · ' + fiscalPayment(order) + ' · ' + moneyBR.format(Number(order.total || 0));
         const state = document.createElement('p');
-        state.textContent = returned?.message || (fiscalAuthorized(order.id) ? 'NFC-e autorizada' : pending || fiscalNotice(order));
+        const statusLabels = { rejeitado: 'NFC-e rejeitada', bloqueado: 'Emissão bloqueada',
+          processando: 'NFC-e em processamento', cancelado: 'NFC-e cancelada' };
+        state.textContent = returned?.message || (fiscalAuthorized(order.id) ? 'NFC-e autorizada' :
+          statusLabels[stored?.status] || pending || fiscalNotice(order));
         row.append(title, state, fiscalButton('Abrir NFC-e #' + order.order_number, () => openFiscalOrder(order)));
         fragment.append(row);
       }
@@ -710,18 +789,40 @@
       list.replaceChildren(fragment);
     }
 
+    let loading = false;
+    async function refreshStatuses() {
+      if (loading) return;
+      const pin = sessionStorage.getItem('caseirao_admin_pin');
+      const ids = fiscalQueueOrders().map(order => String(order.id));
+      if (!pin || !ids.length) { render(); return; }
+      loading = true;
+      try {
+        for (let i = 0; i < ids.length; i += 250) {
+          const chunk = ids.slice(i, i + 250);
+          const { response, data } = await sendFiscal(endpoint, { action: 'listar_status_fiscais', order_ids: chunk, pin });
+          if (!response.ok || data.status !== 'status_fiscais') throw new Error('Consulta indisponível');
+          chunk.forEach(id => persistedFiscal.delete(id));
+          for (const row of data.pedidos || []) persistedFiscal.set(String(row.order_id), row);
+        }
+        render();
+      } catch {
+        status.textContent = 'Não foi possível atualizar os estados fiscais locais. Tente novamente.';
+      } finally { loading = false; }
+    }
     const toggle = fiscalButton('Fila de NFC-e', () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
       render();
+      if (!panel.hidden) void refreshStatuses();
     });
     toggle.setAttribute('aria-expanded', 'false');
     toggle.dataset.fiscalQueueToggle = 'true';
     updateFiscalQueueCount(toggle);
     filter.addEventListener('change', render);
-    panel.addEventListener('caseirao:fiscal-return', render);
+    search.addEventListener('input', render);
+    panel.addEventListener('caseirao:fiscal-return', () => { render(); void refreshStatuses(); });
     toolbar.append(toggle, panel);
-    panel.append(filter, fiscalButton('Atualizar lista', render), status, list);
+    panel.append(search, filter, fiscalButton('Atualizar lista', refreshStatuses), status, list);
 
   }
 
@@ -1176,3 +1277,4 @@
   scan(document.body);
   window.setInterval(refreshFiscalOrderNotices, 3000);
 })();
+
