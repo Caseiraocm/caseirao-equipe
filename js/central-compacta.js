@@ -62,9 +62,10 @@
     if(!row){
       row=document.createElement('div');
       row.className='centralPixPending';
-      row.innerHTML='<span>Pix pendente</span>';
+      row.innerHTML=`<span>${String(order.payment||'').toLowerCase()==='pix'?'Pix pendente':'Cartão online aguardando aprovação'}</span>`;
       summary.querySelector(':scope > .centralOrderInfo').after(row);
     }
+    if(String(order.payment||'').toLowerCase()!=='pix')return;
     if(row.querySelector('[data-pay]'))return;
     const button=card.querySelector('.orderBody .opsOrder button[data-pay]');
     if(!button?.onclick||button.dataset.pay!==String(order.id))return;

@@ -6,7 +6,9 @@ function shiftOrders(){
   return (admin.orders||[]).filter(o=>!o.archived_at&&(o.shift_id===admin.open_shift.id||!opened||Date.parse(o.created_at)>=opened));
 }
 function orderPaymentConfirmed(o){
-  return String(o?.payment||'').toLowerCase()!=='pix'||String(o?.payment_status||'').toLowerCase()==='confirmed';
+  const method=String(o?.payment||'').trim().toLowerCase();
+  const requiresConfirmation=['pix','cartão online crédito','cartão online débito'].includes(method);
+  return !requiresConfirmation||(String(o?.payment_status||'').toLowerCase()==='confirmed'&&Number(o?.additional_payment_due||0)<=0);
 }
 function orderCountsAsSale(o){return o?.status!=='cancelado'&&orderPaymentConfirmed(o)}
 function customerWhatsAppNumber(phone){
@@ -617,7 +619,7 @@ renderOrders=function(box){
     if(!card)return;
     card.classList.add('paymentPendingOrder');
     const body=card.querySelector('.orderBody');
-    if(body&&!body.querySelector('.pixPendingWarning'))body.insertAdjacentHTML('afterbegin','<div class="err pixPendingWarning"><b>PIX PENDENTE</b><br>Não entra no caixa, produção, impressão automática ou entregador até a confirmação.</div>');
+    if(body&&!body.querySelector('.pixPendingWarning'))body.insertAdjacentHTML('afterbegin',`<div class="err pixPendingWarning"><b>${String(o.payment).toLowerCase()==='pix'?'PIX':'CARTÃO ONLINE'} PENDENTE</b><br>Aguarde a confirmação do pagamento para liberar a produção e a impressão.</div>`);
     card.querySelectorAll('[data-st]').forEach(button=>{if(!['novo','cancelado'].includes(button.dataset.st))button.disabled=true});
     card.querySelectorAll('[data-webprint],[data-btprint]').forEach(button=>button.disabled=true);
   });

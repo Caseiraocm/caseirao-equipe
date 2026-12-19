@@ -120,12 +120,12 @@ function eligibleForAutoPrint(o){
      automática. Manual de balcão/telefone continua fora para não duplicar. */
   if(o.source==='manual'&&!o.table_session_id)return false;
   const pay=String(o.payment||'').toLowerCase();
-  if(pay==='pix')return String(o.payment_status||'').toLowerCase()==='confirmed';
+  if(['pix','cartão online crédito','cartão online débito'].includes(pay))return String(o.payment_status||'').toLowerCase()==='confirmed'&&Number(o.additional_payment_due||0)<=0;
   return true;
 }
 const checkNewOrdersPrintDedupeBase=checkNewOrders;
 checkNewOrders=async function(){
-  const before=new Set((admin?.orders||[]).map(o=>String(o.id)));
+  const before=new Set((admin?.orders||[]).filter(eligibleForAutoPrint).map(o=>String(o.id)));
   await checkNewOrdersPrintDedupeBase();
   if(!printerPrefs().auto)return;
   const candidates=(admin?.orders||[]).filter(o=>!before.has(String(o.id))&&eligibleForAutoPrint(o)&&!wasAutoPrinted(o.id));
@@ -342,7 +342,7 @@ escposBytes=async function(o){
 };
 printOrderBluetoothAuto=async function(id,sourceOrders=null,silent=false){
   let o=(sourceOrders||admin?.orders||[]).find(x=>String(x.id)===String(id));
-  if(!o||['cancelado','entregue'].includes(String(o.status||''))){unqueueAutoPrint(id);return false}
+  if(!o||['cancelado','entregue'].includes(String(o.status||''))||!orderPaymentConfirmed(o)){unqueueAutoPrint(id);return false}
   if(!caseiraoOrderHasItems(o))o=await caseiraoRefreshUntilItems(id,8,500);
   if(!caseiraoOrderHasItems(o)){queueAutoPrint(id);setPrinterState('Pedido recebido; aguardando os itens sincronizarem.','error');return false}
   try{if(!printerConnected())await caseiraoPrintV3Ensure();setPrinterState(`Imprimindo pedido #${o.order_number}...`,'connected');await btWrite(await escposBytes(o));markAutoPrinted(id);unqueueAutoPrint(id);setPrinterState(`🟢 CONECTADA • Pedido #${o.order_number} impresso`,'connected');return true}catch(e){setPrinterState(`Erro ao imprimir: ${e.message||e}`,'error');if(!silent)alert(e.message||String(e));return false}
@@ -358,6 +358,7 @@ async function flushPendingAutoPrint(){
 printOrderBrowser=async function(id,sourceOrders=null){
   let order=(sourceOrders||admin?.orders||[]).find(item=>String(item.id)===String(id));
   if(!order)return alert('Pedido não encontrado.');
+  if(!orderPaymentConfirmed(order))return alert('Aguarde a confirmação do pagamento para imprimir.');
   if(!caseiraoOrderHasItems(order))order=await caseiraoRefreshUntilItems(id,8,500);
   if(!caseiraoOrderHasItems(order))return alert('Os itens e adicionais ainda estão sincronizando. Aguarde alguns segundos e tente novamente.');
   document.querySelector('#caseiraoPrintFrame')?.remove();
