@@ -86,10 +86,12 @@
     if (!fiscalOrderInCurrentPeriod(order)) return 'Pedido fora do dia ou do expediente atual.';
     const paid = order.payment_status === (order.payment === 'Cartão Caseirão' ? 'on_account' : 'confirmed');
     if (order.type === 'delivery') {
-      if (['em_rota', 'entregue'].includes(order.status)) {
+      const receivedOnMachine = order.card_delivery_switch && paid;
+      if (['em_rota', 'entregue'].includes(order.status) && !receivedOnMachine) {
         return 'Pedido já saiu. Consulte a nota, se emitida. A emissão pelo fluxo atual fica bloqueada.';
       }
-      if (order.status !== 'pronto') return 'Aguardando o pedido ficar pronto.';
+      if (order.status !== 'pronto' && !(receivedOnMachine && ['em_rota','entregue'].includes(order.status))) return 'Aguardando o pedido ficar pronto.';
+      if (order.card_delivery_switch && !paid) return 'Confirme o recebimento na maquininha antes de emitir.';
       if (['Pix', 'Misto', 'Cartão online crédito', 'Cartão online débito', 'Cartão Caseirão'].includes(order.payment) && !paid) return 'Aguardando confirmação do pagamento.';
     } else if (order.status !== 'entregue' || !paid) {
       return 'Aguardando a finalização e a confirmação do pagamento.';
@@ -530,8 +532,10 @@
       const paid = order.payment_status === (order.payment === 'Cartão Caseirão' ? 'on_account' : 'confirmed');
       let operational = '';
       if (order.type === 'delivery' && order.status !== 'pronto') {
-        operational = ['em_rota', 'entregue'].includes(order.status)
-          ? 'Entrega já saiu. Emissão bloqueada no fluxo atual.' : 'Pedido de entrega ainda não está pronto.';
+        if (!(order.card_delivery_switch && paid && ['em_rota','entregue'].includes(order.status))) {
+          operational = ['em_rota', 'entregue'].includes(order.status)
+            ? 'Entrega já saiu. Emissão bloqueada no fluxo atual.' : 'Pedido de entrega ainda não está pronto.';
+        }
       } else if (order.type !== 'delivery' && order.status !== 'entregue') {
         operational = 'Pedido ainda não finalizado.';
       } else if (!paid && (order.type !== 'delivery' || ['Pix', 'Misto', 'Cartão Caseirão'].includes(order.payment))) {

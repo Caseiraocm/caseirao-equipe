@@ -7,11 +7,11 @@
     dialog = document.createElement('dialog');
     dialog.style.cssText = 'max-width:min(440px,92vw);border:1px solid #ddd;border-radius:16px;padding:20px;color:#222;background:white';
     const title = document.createElement('h2');
-    title.textContent = receive ? 'Confirmar pagamento na maquininha' : 'Enviar maquininha';
+    title.textContent = receive ? 'Confirmar pagamento na maquininha' : order.type === 'delivery' ? 'Enviar maquininha' : 'Trocar para maquininha';
     const explanation = document.createElement('p');
     explanation.textContent = receive
-      ? 'Selecione a modalidade realmente recebida no comprovante do entregador.'
-      : 'O sistema consultará o Mercado Pago e encerrará o link online antes de liberar o pedido para pagamento na entrega.';
+      ? 'Selecione a modalidade realmente recebida no comprovante da maquininha.'
+      : 'O sistema consultará o Mercado Pago e encerrará o link online antes de liberar o pagamento na maquininha.';
     const label = document.createElement('label');
     label.textContent = 'Modalidade do cartão ';
     const select = document.createElement('select');
@@ -29,7 +29,7 @@
     close.type = 'button'; close.className = 'secondary'; close.textContent = 'Voltar';
     close.onclick = () => dialog.close();
     submit.onclick = async () => {
-      if (receive && !window.confirm('O entregador confirmou o recebimento no cartão e você conferiu o comprovante?')) return;
+      if (receive && !window.confirm('O pagamento foi recebido na maquininha e você conferiu o comprovante?')) return;
       submit.disabled = close.disabled = select.disabled = true;
       feedback.textContent = 'Conferindo…';
       try {
@@ -54,10 +54,11 @@
       const order = admin.orders.find(o => String(o.id) === card.dataset.orderId);
       const body = card.querySelector('.orderBody');
       if (!order || !body) return;
-      const switchable = order.type === 'delivery' && online.has(order.payment) &&
-        order.payment_status === 'pending' && ['novo','confirmado'].includes(order.status);
+      const switchable = ['delivery','counter','pickup'].includes(order.type) && online.has(order.payment) &&
+        order.payment_status === 'pending' && ['novo','confirmado','pronto'].includes(order.status);
       const receivable = order.card_delivery_switch && order.payment_status === 'pay_on_delivery' &&
-        ['pronto','em_rota','entregue'].includes(order.status);
+        (['pronto','em_rota','entregue'].includes(order.status) ||
+          (['counter','pickup'].includes(order.type) && ['novo','confirmado'].includes(order.status)));
       const existing = body.querySelector('[data-card-delivery-action]');
       const kind = switchable ? 'switch' : receivable ? 'receive' : '';
       if (existing?.dataset.cardDeliveryAction === kind) return;
@@ -66,7 +67,7 @@
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'secondary';
       button.dataset.cardDeliveryAction = kind;
-      button.textContent = switchable ? 'Enviar maquininha ao entregador' : 'Confirmar cartão recebido na maquininha';
+      button.textContent = switchable ? (order.type === 'delivery' ? 'Enviar maquininha ao entregador' : 'Trocar para maquininha') : 'Confirmar cartão recebido na maquininha';
       button.onclick = () => open(order, receivable);
       body.prepend(button);
     });
