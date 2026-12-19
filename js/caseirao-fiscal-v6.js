@@ -28,7 +28,7 @@
         if (!carrierName) return result;
         const carrier = window.prompt('CPF do entregador.')?.trim();
         if (!carrier || !window.confirm('Emitir NFC-e de entrega agora? Total R$ ' +
-          result.data.total + ', com R$ ' + result.data.frete + ' de frete. Confirme que o pedido ainda está na loja e que não há nota emitida por fora.')) return result;
+          result.data.total + ', com R$ ' + result.data.frete + ' de frete. Confirme os dados da entrega, o recebimento e que não há nota emitida por fora.')) return result;
         Object.assign(body, { recipient_cpf: customer, carrier_cpf: carrier,
           carrier_name: carrierName, confirm_delivery_dispatch: true });
         continue;
@@ -394,7 +394,7 @@
       }
       if (action === 'emitir') {
         if (!checked || !deliveryComplete() || !window.confirm('Emitir NFC-e em produção para o pedido #' +
-            (order.order_number || id) + '? Confira o recebimento, a saída da entrega e se já existe cupom emitido por outro sistema.')) return;
+            (order.order_number || id) + '? Confira o recebimento, os dados da entrega e se já existe cupom emitido por outro sistema.')) return;
         checked = false;
       }
       if (action === 'conferir_itens') {
