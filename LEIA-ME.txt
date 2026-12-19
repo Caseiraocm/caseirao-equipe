@@ -1,14 +1,5 @@
-CASEIRÃO — Melhorias da Central Fiscal
+Atualização da Central Caseirão
 
-Base: arquivos da branch main de Caseiraocm/caseirao-equipe consultados em 19/12/2026.
+Substitua index.html e os três arquivos da pasta js pelos correspondentes deste ZIP no projeto caseirao-equipe. Faça uma cópia dos arquivos anteriores antes de substituir. Recarregue a Central após publicar.
 
-1. Extraia o ZIP.
-2. Faça uma cópia dos arquivos atuais do repositório.
-3. Substitua index.html, js/caseirao-fiscal-v6.js e js/finance-ui.js nos mesmos caminhos.
-4. Publique a alteração na branch utilizada pelo GitHub Pages.
-5. Atualize a Central e abra a Fila de NFC-e.
-
-A prévia abre automaticamente, sem transmitir nota. O pagamento abre o fluxo de recebimento existente. A entrega mostra os campos do cliente e do entregador na mesma tela. A emissão segue exigindo confirmação.
-
-O backend do Supabase foi atualizado separadamente. Pedidos antigos sem CPF ainda exigem preenchimento. Antes de publicar, confira se os arquivos do repositório não foram alterados depois desta versão.
-
+O cartão online pendente fica fora da produção e não pode ser impresso. A liberação depende da confirmação do Mercado Pago registrada no sistema. Pix continua com a mesma exigência. Cartões presenciais mantêm o fluxo atual.
