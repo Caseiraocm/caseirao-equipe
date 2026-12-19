@@ -2,7 +2,7 @@
 (()=>{
   'use strict';
   const sections=[
-    {group:'Operação',items:[['visao','⌂','Visão geral'],['pedidos','⚡','Pedidos'],['fiscal_finalizados','▤','Finalizados · NFC-e'],['atendimento_chat','◌','Atendimento'],['faturas_pagas','▤','Faturas pagas'],['feedback','★','Feedback'],['agendados','▣','Agendados'],['mesas','▦','Mesas'],['producao','🍔','Produção'],['entregas','🛵','Entregas'],['caixa','$','Caixa']]},
+    {group:'Operação',items:[['visao','⌂','Visão geral'],['pedidos','⚡','Pedidos'],['fiscal_finalizados','▤','Finalizados · NFC-e'],['notas_fiscais','▤','Notas Fiscais'],['atendimento_chat','◌','Atendimento'],['faturas_pagas','▤','Faturas pagas'],['feedback','★','Feedback'],['agendados','▣','Agendados'],['mesas','▦','Mesas'],['producao','🍔','Produção'],['entregas','🛵','Entregas'],['caixa','$','Caixa']]},
     {group:'Clientes e vendas',items:[['cartao_caseirao','▣','Cartão Caseirão'],['cashback','◆','Cashback'],['creditos_troco','$','Créditos de troco'],['premiado','🎁','Pedido premiado'],['fidelidade_pontos','★','Clube Pontos'],['promocoes','🔥','Promoções']]},
     {group:'Gestão',items:[['gestao','▥','Indicadores'],['relatorios','▥','Relatórios'],['financeiro','▤','Financeiro'],['reserva_impostos','%','Reserva de impostos'],['consumo','▤','Consumo funcionários'],['pagamentos_equipe','▣','Pagamentos da equipe'],['estoque','▥','Estoque'],['produtos','🍔','Produtos'],['adicionais','＋','Adicionais'],['bairros','⌖','Bairros e taxas'],['cupons','%','Cupons'],['banner','▣','Banners'],['funcionarios','♟','Funcionários'],['loja','⚙','Loja e expediente']]}
   ];
@@ -241,7 +241,7 @@
     </header><aside class="proSidebar" id="proSidebar" hidden><div class="proSidebarHead"><b>MENU PRINCIPAL</b><button type="button" id="proMenuClose" aria-label="Fechar menu">×</button></div><nav class="proSectionNav" aria-label="Menu principal">${navHtml()}</nav><section class="proNavGroup proSessionActions" aria-label="Sessão">
       <button type="button" id="proHome" class="proNavButton"><span aria-hidden="true">⌂</span><b>Início</b></button>
       <button type="button" id="adminLogout" class="proNavButton"><span aria-hidden="true">↪</span><b>Sair</b></button>
-    </section><div class="proSidebarFoot"><span class="${opened?'on':'off'}"></span><div><b>${opened?'Expediente aberto':'Expediente fechado'}</b><small>O Caseirão Burger</small></div></div></aside><button type="button" class="proBackdrop" id="proBackdrop" aria-label="Fechar menu" tabindex="-1" hidden></button><main class="proMain"><div class="invoiceNotice" aria-live="polite"><button type="button" id="proInvoiceNotice" hidden></button></div><section class="proPageTitle"><div><small>PAINEL ADMINISTRATIVO</small><h1 tabindex="-1">${title}</h1></div>${['estoque','cartao_caseirao','reserva_impostos','faturas_pagas'].includes(adminTab)?'':'<button type="button" id="proManualOrder">＋ Novo pedido</button>'}</section>${adminTab==='caixa'?cashMetrics():''}<section class="proContent" id="admContent" aria-live="polite"></section></main></div>`,true);
+    </section><div class="proSidebarFoot"><span class="${opened?'on':'off'}"></span><div><b>${opened?'Expediente aberto':'Expediente fechado'}</b><small>O Caseirão Burger</small></div></div></aside><button type="button" class="proBackdrop" id="proBackdrop" aria-label="Fechar menu" tabindex="-1" hidden></button><main class="proMain"><div class="invoiceNotice" aria-live="polite"><button type="button" id="proInvoiceNotice" hidden></button></div><section class="proPageTitle"><div><small>PAINEL ADMINISTRATIVO</small><h1 tabindex="-1">${title}</h1></div>${['estoque','cartao_caseirao','reserva_impostos','faturas_pagas','notas_fiscais'].includes(adminTab)?'':'<button type="button" id="proManualOrder">＋ Novo pedido</button>'}</section>${adminTab==='caixa'?cashMetrics():''}<section class="proContent" id="admContent" aria-live="polite"></section></main></div>`,true);
     bindClose();
     const menu = $('#proMenu');
     const closeMenu = $('#proMenuClose');
@@ -303,6 +303,11 @@
     const manualOrder=$('#proManualOrder');
     if(manualOrder)manualOrder.onclick=()=>openManualOrder();
     if (adminTab === 'faturas_pagas') renderPaidInvoices();
+    else if (adminTab === 'notas_fiscais') {
+      const box = $('#admContent');
+      if (window.caseiraoFiscal?.renderIssuedNotes) window.caseiraoFiscal.renderIssuedNotes(box);
+      else box.textContent = 'Atualize a Central para carregar as notas fiscais.';
+    }
     else if (adminTab === 'fiscal_finalizados') {
       const box = $('#admContent');
       if (window.caseiraoFiscal?.renderFinalized) window.caseiraoFiscal.renderFinalized(box);

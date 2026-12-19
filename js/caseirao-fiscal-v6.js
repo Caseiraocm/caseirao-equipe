@@ -1269,7 +1269,152 @@
     node.querySelectorAll(anchors).forEach(mount);
   }
 
-  window.caseiraoFiscal = Object.freeze({ addAction, renderFinalized, openOrder: openFiscalOrder });
+  function renderIssuedNotes(container) {
+    if (!container) return;
+    const panel = document.createElement('section');
+    panel.setAttribute('aria-label', 'Notas Fiscais');
+    panel.className = 'fiscalClosing';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Notas Fiscais emitidas';
+    const intro = document.createElement('p');
+    intro.textContent = 'NFC-e do Caseirão por data e horário de emissão. Notas canceladas aparecem identificadas.';
+    const controls = document.createElement('div');
+    controls.className = 'fiscalClosingControls';
+    const start = document.createElement('input'), end = document.createElement('input');
+    start.type = end.type = 'date';
+    const today = fiscalDay.format(new Date());
+    start.value = today.slice(0, 8) + '01';
+    end.value = today;
+    for (const [name, input] of [['De', start], ['Até', end]]) {
+      const label = document.createElement('label');
+      label.append(name + ' ', input);
+      controls.append(label);
+    }
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Número da nota, pedido ou chave';
+    search.setAttribute('aria-label', 'Buscar nota fiscal');
+    const feedback = document.createElement('p');
+    feedback.setAttribute('role', 'status');
+    const summary = document.createElement('p');
+    const list = document.createElement('div');
+    list.className = 'fiscalClosingRows';
+    let records = [], pin, busy = false;
+    const formatDate = date => new Date(date).toLocaleString('pt-BR', {timeZone:'America/Fortaleza'});
+    async function request(action, params) {
+      pin ||= sessionStorage.getItem('caseirao_admin_pin') || window.prompt('Digite o PIN da Central.');
+      if (!pin) throw new Error('Informe o PIN para consultar.');
+      const {response, data} = await sendFiscal(endpoint, {action, pin, ...params});
+      if (response.status === 401) pin = null;
+      if (!response.ok) throw new Error(data.mensagem || 'Consulta indisponível.');
+      return data;
+    }
+    function safeDocument(path) {
+      if (!path) return null;
+      try {
+        const url = new URL(path, 'https://api.focusnfe.com.br');
+        return url.protocol === 'https:' && !url.username && !url.password &&
+          (url.hostname === 'focusnfe.com.br' || url.hostname.endsWith('.focusnfe.com.br')) ? url.href : null;
+      } catch { return null; }
+    }
+    function filtered() {
+      const query = search.value.trim().replace(/^#/, '').toLowerCase();
+      return records.filter(row => !query || [row.numero, row.chave, row.orders?.order_number]
+        .some(value => String(value ?? '').toLowerCase().includes(query)));
+    }
+    function render() {
+      const visible = filtered();
+      const authorized = visible.filter(row => row.status === 'autorizado');
+      const total = authorized.reduce((sum, row) => sum + Number(row.orders?.total || 0), 0);
+      summary.textContent = visible.length + ' nota(s) · ' + authorized.length + ' autorizada(s) · ' +
+        moneyBR.format(total) + ' em pedidos com nota autorizada';
+      const fragment = document.createDocumentFragment();
+      for (const row of visible) {
+        const item = document.createElement('article');
+        item.className = 'fiscalClosingRow';
+        const title = document.createElement('strong');
+        title.textContent = 'NFC-e nº ' + (row.numero || '—') + ' · Pedido #' + (row.orders?.order_number || '—') +
+          (row.status === 'cancelado' ? ' · Cancelada' : ' · Autorizada');
+        const detail = document.createElement('p');
+        detail.textContent = [formatDate(row.emitida_em), row.orders?.payment,
+          moneyBR.format(Number(row.orders?.total || 0))].filter(Boolean).join(' · ');
+        const key = document.createElement('small');
+        key.textContent = row.chave || '';
+        item.append(title, detail, key);
+        const url = safeDocument(row.danfe_path);
+        if (url && row.status === 'autorizado') {
+          const link = document.createElement('a');
+          link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          link.textContent = ' Abrir DANFC-e';
+          item.append(link);
+        }
+        fragment.append(item);
+      }
+      list.replaceChildren(fragment);
+    }
+    async function load(backfill = false) {
+      if (busy) return;
+      busy = true;
+      const dates = {inicio:start.value, fim:end.value};
+      for (const el of [start,end,loadButton,todayButton,monthButton,exportButton]) el.disabled = true;
+      feedback.textContent = 'Consultando notas…';
+      try {
+        let data = await request('listar_notas_emitidas', dates);
+        if (backfill) {
+          const attempted = new Set();
+          while (data.sem_data?.length) {
+            const ids = data.sem_data.filter(id => !attempted.has(id));
+            if (!ids.length) break;
+            ids.forEach(id => attempted.add(id));
+            await request('atualizar_fechamento_fiscal', {ids});
+            data = await request('listar_notas_emitidas', dates);
+          }
+        }
+        records = data.notas || [];
+        render();
+        feedback.textContent = data.sem_data?.length
+          ? 'Há notas sem data de emissão recuperada. Consulte novamente para sincronizar com a Focus.'
+          : (records.length ? 'Consulta concluída.' : 'Nenhuma nota emitida neste período.');
+      } catch (error) {
+        feedback.textContent = error.message || 'Consulta indisponível.';
+      } finally {
+        busy = false;
+        for (const el of [start,end,loadButton,todayButton,monthButton,exportButton]) el.disabled = false;
+      }
+    }
+    const loadButton = fiscalButton('Consultar / sincronizar', () => void load(true));
+    const todayButton = fiscalButton('Hoje', () => {
+      const day = fiscalDay.format(new Date()); start.value = end.value = day; void load(true);
+    });
+    const monthButton = fiscalButton('Este mês', () => {
+      const day = fiscalDay.format(new Date()); start.value = day.slice(0,8) + '01'; end.value = day; void load(true);
+    });
+    const exportButton = fiscalButton('Exportar CSV', () => {
+      const quote = value => {
+        let str = String(value ?? '');
+        if (/^[=+\-@\t\r\n]/.test(str)) str = "'" + str;
+        return '"' + str.replaceAll('"','""') + '"';
+      };
+      const rows = [['Número','Pedido','Emissão','Situação','Pagamento','Total do pedido','Chave'],
+        ...filtered().map(row => [row.numero,row.orders?.order_number,formatDate(row.emitida_em),row.status,
+          row.orders?.payment,row.orders?.total,row.chave])];
+      const url = URL.createObjectURL(new Blob(['\uFEFF', rows.map(row => row.map(quote).join(';')).join('\r\n')],
+        {type:'text/csv;charset=utf-8;'}));
+      const link = document.createElement('a'); link.href = url;
+      link.download = 'Notas-Fiscais-' + start.value + '-a-' + end.value + '.csv'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    });
+    controls.append(todayButton, monthButton, loadButton, exportButton, search);
+    search.addEventListener('input', render);
+    for (const input of [start,end]) input.addEventListener('change', () => {
+      records = []; render(); feedback.textContent = 'Consulte o período selecionado.';
+    });
+    panel.append(heading, intro, controls, feedback, summary, list);
+    container.replaceChildren(panel);
+    void load(true);
+  }
+
+  window.caseiraoFiscal = Object.freeze({ addAction, renderFinalized, renderIssuedNotes, openOrder: openFiscalOrder });
   const observer = new MutationObserver(records => {
     for (const record of records) record.addedNodes.forEach(scan);
   });
