@@ -375,10 +375,6 @@
           recipientCpf.readOnly = false;
         }
         if (!carrierName.value && d.carrier_name) carrierName.value = d.carrier_name;
-        if (!carrierCpf.value && d.carrier_cpf && d.carrier_name &&
-            carrierName.value.trim().toLocaleLowerCase('pt-BR') === d.carrier_name.trim().toLocaleLowerCase('pt-BR')) {
-          carrierCpf.value = d.carrier_cpf;
-        }
         deliveryBox.hidden = false;
       }
     }
