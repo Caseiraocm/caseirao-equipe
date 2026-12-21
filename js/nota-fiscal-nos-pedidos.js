@@ -12,6 +12,10 @@
     cancelado: 'Nota cancelada',
     sem_nota: 'Nota não emitida'
   };
+  const shortLabels = {
+    autorizado: 'Emitida', processando: 'Processando', rejeitado: 'Rejeitada',
+    bloqueado: 'Bloqueada', cancelado: 'Cancelada', sem_nota: 'Pendente'
+  };
   function paint(card) {
     const id = card.dataset.orderId;
     const summary = card.querySelector('.summaryRight');
@@ -33,8 +37,12 @@
       }
       const tone = pin && !failed && entry?.status === 'autorizado' ? 'ok' :
         pin && !failed && ['rejeitado','bloqueado','cancelado'].includes(entry?.status) ? 'error' : 'pending';
-      const text = 'NFC-e · ' + label;
+      const compact = cls === 'nfceCardBadge';
+      const short = !pin || failed ? 'Indisp.' : entry ? (shortLabels[entry.status] || 'Revisão') : 'Sem registro';
+      const text = compact ? 'NF · ' + short : 'NFC-e · ' + label;
       if (badge.textContent !== text) badge.textContent = text;
+      if (badge.title !== label) badge.title = label;
+      if (badge.getAttribute('aria-label') !== 'NFC-e · ' + label) badge.setAttribute('aria-label', 'NFC-e · ' + label);
       if (badge.dataset.tone !== tone) badge.dataset.tone = tone;
     }
   }
@@ -80,3 +88,4 @@
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();
 })();
+
