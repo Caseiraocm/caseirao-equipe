@@ -56,3 +56,28 @@
   .cbReceive .cbMethods { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cbReceive .cbOrder, .cbReceive .cbAmount { font-size:17px; }
 }
+
+/* Janela central sobre a central de pedidos. */
+body.cbReceiveOpen { overflow:hidden !important; }
+dialog.cbReceiveDialog[open] {
+  position:fixed !important; inset:0 !important; margin:auto !important;
+  display:block !important; width:min(540px, calc(100vw - 28px)) !important;
+  height:fit-content !important; max-height:calc(100dvh - 28px) !important;
+  max-width:none !important; padding:0 !important; border:0 !important;
+  border-radius:20px !important; background:#fff !important;
+  color:#29241f !important; overflow:auto !important;
+  box-shadow:0 18px 65px rgba(34,24,15,.28) !important;
+  z-index:2147483647 !important;
+}
+dialog.cbReceiveDialog::backdrop { background:rgba(35,29,23,.48); }
+.cbReceiveDialog .cbReceive {
+  width:100%; max-width:none; margin:0; border:0; box-shadow:none;
+  padding:20px; border-radius:20px;
+}
+.cbReceiveDialog .cbHead { align-items:center; }
+.cbReceiveDialog .cbClose { flex:0 0 36px; }
+.cbReceiveDialog .cbMethod { min-width:0; }
+.cbReceiveDialog .cbMessage:empty { display:none; }
+@media(max-width:480px) {
+  .cbReceiveDialog .cbReceive { padding:14px; }
+}
