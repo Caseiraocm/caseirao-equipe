@@ -11,7 +11,7 @@
     const explanation = document.createElement('p');
     explanation.textContent = receive
       ? 'Selecione a modalidade realmente recebida no comprovante da maquininha.'
-      : 'O sistema consultará o Mercado Pago e encerrará o link online antes de liberar o pagamento na maquininha.';
+      : 'Selecione crédito ou débito para registrar a maquininha.';
     const label = document.createElement('label');
     label.textContent = 'Modalidade do cartão ';
     const select = document.createElement('select');
@@ -55,7 +55,7 @@
       const body = card.querySelector('.orderBody');
       if (!order || !body) return;
       const switchable = ['delivery','counter','pickup'].includes(order.type) && online.has(order.payment) &&
-        order.payment_status === 'pending' && ['novo','confirmado','pronto'].includes(order.status);
+        order.payment_status === 'pending' && ['novo','confirmado','preparando','pronto','em_rota'].includes(order.status);
       const receivable = order.card_delivery_switch && order.payment_status === 'pay_on_delivery' &&
         (['pronto','em_rota','entregue'].includes(order.status) ||
           (['counter','pickup'].includes(order.type) && ['novo','confirmado'].includes(order.status)));
@@ -64,6 +64,35 @@
       if (existing?.dataset.cardDeliveryAction === kind) return;
       existing?.remove();
       if (!kind) return;
+      if (switchable) {
+        const field = document.createElement('label');
+        field.dataset.cardDeliveryAction = 'switch';
+        field.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-weight:700';
+        field.append(document.createTextNode('Trocar para maquininha '));
+        const select = document.createElement('select');
+        select.className = 'sel';
+        select.append(new Option('Escolha a modalidade',''), new Option('Crédito','credito_pos'), new Option('Débito','debito_pos'));
+        const feedback = document.createElement('span');
+        feedback.setAttribute('role','status');
+        select.onchange = async () => {
+          if (!select.value) return;
+          select.disabled = true;
+          feedback.textContent = 'Alterando…';
+          try {
+            const result = await adminCall('switch_card_delivery', {order_id:order.id, mode:select.value});
+            if (result.warning) window.alert(result.warning);
+            admin = await adminCall('snapshot');
+            renderAdmin();
+          } catch (error) {
+            feedback.textContent = error.message || 'Não foi possível alterar.';
+            select.disabled = false;
+            select.value = '';
+          }
+        };
+        field.append(select, feedback);
+        body.prepend(field);
+        return;
+      }
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'secondary';
       button.dataset.cardDeliveryAction = kind;
