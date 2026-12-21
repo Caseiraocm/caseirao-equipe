@@ -20,23 +20,33 @@
   }
   function details(id) {
     close();
-    if (typeof window.caseiraoOpenPayment === 'function') window.caseiraoOpenPayment(id);
+    if (typeof window.caseiraoOpenPayment === 'function') {
+      window.caseiraoOpenPayment(id);
+      return;
+    }
+    const notice = element('p','cbMessage','Abra o histórico de pagamento pelo menu do pedido.');
+    notice.setAttribute('role','status');
+    document.body.append(notice);
   }
   async function open(card, id) {
     if (active?.dataset.orderId === String(id)) { close(); return; }
     close();
-    const host = card.querySelector('.orderBody');
-    if (!host) return details(id);
+    const host = card.querySelector('.orderBody') || card;
     card.open = true;
     const panel = element('section', 'cbReceive');
     panel.dataset.orderId = String(id);
     panel.setAttribute('aria-label', 'Recebimento rápido');
     panel.append(element('p', 'cbLoading', 'Consultando pagamento…'));
     active = panel;
-    host.prepend(panel);
+    if (host === card) host.append(panel); else host.prepend(panel);
     try {
-      const result = await request('payment_detail', {order_id:id});
-      const o = result.order;
+      // Abre com os dados já exibidos na central. A consulta fica para a confirmação.
+      let o = typeof admin !== 'undefined' && Array.isArray(admin?.orders)
+        ? admin.orders.find(item => String(item.id) === String(id)) : null;
+      if (!o) {
+        const result = await request('payment_detail', {order_id:id});
+        o = result.order;
+      }
       if (!panel.isConnected || active !== panel) return;
       if (!o || o.table_session_id || ['Misto','Cartão Caseirão'].includes(o.payment) ||
           ['cancelado','entregue','agendado','agendado_confirmado'].includes(o.status) ||
@@ -106,6 +116,13 @@
         const mode = selected === 'Cartão de crédito' ? 'credito_pos' : 'debito_pos';
         try {
           let operationResult;
+          // Atualiza os dados antes de registrar para evitar uma confirmação desatualizada.
+          const fresh = await request('payment_detail', {order_id:id});
+          if (!fresh.order || fresh.order.updated_at !== o.updated_at ||
+              ['confirmed','on_account'].includes(fresh.order.payment_status)) {
+            message.textContent = 'O pedido mudou. Feche e abra o recebimento novamente.';
+            busy = false; sync(); confirm.disabled = true; return;
+          }
           if (isOnline || pos) {
             operationResult = await adminCall(isOnline ? 'switch_card_delivery' : 'receive_card_delivery',
               {order_id:id, mode, ...(pos ? {received:true} : {})});
@@ -139,16 +156,26 @@
   }
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
-    const button = target?.closest('[data-fin-payment], [data-card-delivery-action="receive"]');
-    if (!button) return;
-    const card = button.closest('details.orderDetailed, details[data-order-id]');
-    const id = button.dataset.finPayment || card?.dataset.orderId;
-    if (!card || !id || typeof admin === 'undefined' || !Array.isArray(admin?.orders)) return;
-    const order = admin.orders.find(o => String(o.id) === String(id));
-    if (!order || order.table_session_id || ['Misto','Cartão Caseirão'].includes(order.payment) ||
+    const button = target?.closest('button, [role="button"], [data-fin-payment], [data-card-delivery-action="receive"]');
+    if (!button || button.closest('.cbReceive')) return;
+    const label = (button.textContent || '').trim().toLowerCase();
+    const known = button.hasAttribute('data-fin-payment') ||
+      button.dataset.cardDeliveryAction === 'receive';
+    if (!known && !/^receber(?: pedido)?$/.test(label)) return;
+    const card = button.closest('details.orderDetailed, .orderDetailed, [data-order-id]');
+    if (!card) return;
+    const orders = typeof admin !== 'undefined' && Array.isArray(admin?.orders) ? admin.orders : [];
+    const number = card.querySelector('summary')?.textContent?.match(/#(\d+)/)?.[1];
+    const id = button.dataset.finPayment || button.dataset.orderId || button.dataset.id ||
+      card.dataset.orderId || card.dataset.id ||
+      (number && orders.find(item => String(item.order_number) === number)?.id);
+    if (!id) return;
+    const order = orders.find(item => String(item.id) === String(id));
+    if (order && (order.table_session_id || ['Misto','Cartão Caseirão'].includes(order.payment) ||
         ['cancelado','entregue','agendado','agendado_confirmado'].includes(order.status) ||
-        ['confirmed','on_account'].includes(order.payment_status)) return;
-    event.preventDefault(); event.stopImmediatePropagation();
+        ['confirmed','on_account'].includes(order.payment_status))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
     void open(card, id);
   }, true);
 })();
