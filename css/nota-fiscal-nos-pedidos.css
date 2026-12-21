@@ -18,3 +18,15 @@
   background: #fee2e2; color: #8b1d1d; border-color: #e89a9a;
 }
 .orderBody [data-fiscal-order-notice] { display: none !important; }
+
+/* Etiqueta curta no resumo. O pedido aberto mantém a descrição completa. */
+.nfceCardBadge {
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
