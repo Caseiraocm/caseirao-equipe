@@ -1,0 +1,20 @@
+.nfceCardBadge, .nfceCardDetail {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d6a64d;
+  background: #fff3d6;
+  color: #684200;
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.nfceCardDetail { margin: 4px 0 10px; }
+.nfceCardBadge[data-tone="ok"], .nfceCardDetail[data-tone="ok"] {
+  background: #d9f5e4; color: #14532d; border-color: #74be8d;
+}
+.nfceCardBadge[data-tone="error"], .nfceCardDetail[data-tone="error"] {
+  background: #fee2e2; color: #8b1d1d; border-color: #e89a9a;
+}
+.orderBody [data-fiscal-order-notice] { display: none !important; }
