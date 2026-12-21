@@ -1,0 +1,58 @@
+.cbReceive {
+  box-sizing:border-box;
+  width:100%;
+  max-width:640px;
+  margin:10px 0 14px;
+  padding:18px;
+  border:1px solid #e6dfd5;
+  border-radius:18px;
+  background:#fff;
+  color:#29241f;
+  box-shadow:0 4px 18px rgba(66,43,20,.09);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.35;
+}
+.cbReceive *, .cbReceive *::before, .cbReceive *::after { box-sizing:border-box; }
+.cbReceive .cbHead { display:flex; align-items:center; gap:10px; }
+.cbReceive .cbTitle { display:grid; gap:3px; flex:1; min-width:0; }
+.cbReceive .cbEyebrow { font-size:11px; font-weight:750; letter-spacing:.09em; color:#92501e; }
+.cbReceive .cbOrder { font-size:21px; color:#29241f; }
+.cbReceive .cbAmount { font-size:20px; color:#29241f; white-space:nowrap; }
+.cbReceive button { font-family:inherit; cursor:pointer; box-shadow:none; text-transform:none; letter-spacing:normal; }
+.cbReceive .cbClose {
+  width:36px; height:36px; border:1px solid #e5dfd7; border-radius:10px;
+  background:#fff; color:#64594e; font-size:23px; padding:0; line-height:1;
+}
+.cbReceive .cbHint { font-size:13px; color:#62594e; margin:9px 0 14px; }
+.cbReceive .cbLabel { border-top:1px solid #eee8e0; padding-top:13px; margin-bottom:8px; font-size:14px; font-weight:650; }
+.cbReceive .cbMethods { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.cbReceive .cbMethod {
+  min-height:44px; padding:8px 6px; border:1px solid #dcd6cd; border-radius:11px;
+  background:#fff; color:#3d342b; font-size:14px; font-weight:650;
+}
+.cbReceive .cbMethod[aria-pressed="true"] { border-color:#d56b16; background:#fff0df; color:#803c0c; }
+.cbReceive .cbChange { display:block; font-size:13px; font-weight:600; margin-top:12px; color:#554b41; }
+.cbReceive [hidden] { display:none !important; }
+.cbReceive .cbInput {
+  display:block; width:100%; margin-top:5px; min-height:42px; border:1px solid #dcd6cd;
+  border-radius:10px; background:#fff; color:#29241f; padding:9px 12px; font:inherit;
+}
+.cbReceive .cbConfirm {
+  display:block; width:100%; min-height:46px; padding:10px 12px; margin-top:15px;
+  border:0; border-radius:11px; background:#187b43; color:#fff; font-size:15px; font-weight:700;
+}
+.cbReceive .cbConfirm:disabled { opacity:.52; cursor:not-allowed; }
+.cbReceive .cbFoot, .cbReceive .cbMessage, .cbReceive .cbLoading { font-size:12px; margin:8px 0 0; }
+.cbReceive .cbFoot { color:#62594e; }
+.cbReceive .cbMessage { color:#a12820; }
+.cbReceive .cbMessage:empty { display:none; }
+.cbReceive .cbHistory {
+  border:0; background:transparent; color:#745034; padding:7px 0 0;
+  font-size:12px; font-weight:600; text-decoration:underline;
+}
+.cbReceive button:focus-visible, .cbReceive input:focus-visible { outline:2px solid #b85c12; outline-offset:2px; }
+@media(max-width:480px) {
+  .cbReceive { padding:13px; border-radius:14px; }
+  .cbReceive .cbMethods { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cbReceive .cbOrder, .cbReceive .cbAmount { font-size:17px; }
+}
